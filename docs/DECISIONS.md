@@ -4,6 +4,27 @@ ADR minimalistes : titre, contexte, décision, conséquences. Une entrée par d�
 qui aurait pu raisonnablement être prise autrement. But : que la raison derrière un choix
 survive au contributeur qui l'a fait, sans avoir à fouiller `roadmap.md` ou l'historique git.
 
+## Déploiement chiffré : FTPS avec le compte limité, SFTP écarté (29/11/2026)
+
+**Contexte** — Les deux déploiements et la maintenance envoyaient le mot de passe FTP de production en
+clair. L'hébergeur recommande le SFTP et juge le FTPS acceptable. Le SFTP n'y est ouvert qu'au compte
+principal, depuis des adresses autorisées : les machines GitHub changent d'adresse, il aurait fallu
+leur confier un jeton cPanel, sans limitation possible de ses droits, et une clé SSH du compte.
+
+**Décision** — FTPS avec le compte FTP limité au dossier du site, en deux temps.
+1. Chiffrer sans vérifier le certificat (`security: loose`, `curl --ssl-reqd --insecure`) : le
+   certificat ne porte pas le nom de serveur utilisé, et l'action ne sait pas épingler une clé.
+2. Plus tard, remplacer l'action par un script `curl` qui n'accepte qu'une clé épinglée.
+
+**Conséquences**
+- Le mot de passe et les fichiers ne circulent plus en clair. Quelqu'un capable de **se faire passer**
+  pour le serveur pourrait encore les obtenir jusqu'au temps 2.
+- Une fuite des secrets GitHub n'ouvre que le dossier du site, ni les emails, ni les bases, ni les
+  autres sites ; du code PHP déposé s'exécuterait toutefois sous le compte.
+- La voie de fuite la plus réaliste étant une action tierce compromise, toutes les actions sont
+  désignées par leur commit et le jeton des workflows est en lecture seule. Leurs mises à jour sont
+  donc volontaires.
+
 ## Export de données (art. 20 RGPD) : format JSON, sans mot de passe ni identifiants internes
 
 **Contexte** — Le droit à la portabilité (RGPD art. 20) exige un format structuré et lisible par

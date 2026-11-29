@@ -7,13 +7,17 @@ on:
   pull_request:
   workflow_call:
 
+# Jeton GitHub en lecture seule : aucun workflow n'écrit sur le dépôt ni n'appelle l'API.
+permissions:
+  contents: read
+
 jobs:
   backend-tests:
     name: Backend (Pest)
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # Historique complet nécessaire à scripts/docs-sync-check.sh (git log sur
           # app/routes/database/config pour la fraîcheur d'ARCHITECTURE.md) — un
@@ -23,13 +27,13 @@ jobs:
       - name: Vérifier la synchronisation de la documentation (Docs #10)
         run: ./scripts/docs-sync-check.sh
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: "8.4"
           extensions: mbstring, dom, fileinfo, mysql, sqlite3, bcmath, intl, pcntl, zip, gd
           coverage: none
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22"
           cache: "npm"
@@ -45,7 +49,7 @@ jobs:
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Composer packages
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
@@ -99,9 +103,9 @@ jobs:
       DB_PASSWORD: odc
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: "8.4"
           extensions: mbstring, dom, fileinfo, pdo_mysql, bcmath, intl, zip
@@ -115,7 +119,7 @@ jobs:
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Composer packages
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}

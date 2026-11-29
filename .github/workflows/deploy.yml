@@ -6,6 +6,10 @@ on:
       - main
   workflow_dispatch:
 
+# Jeton GitHub en lecture seule : aucun workflow n'écrit sur le dépôt ni n'appelle l'API.
+permissions:
+  contents: read
+
 jobs:
   # Le déploiement est conditionné aux tests : jusqu'ici les deux workflows se
   # déclenchaient en parallèle sur un push, donc un commit aux tests rouges partait
@@ -20,10 +24,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
           cache: 'npm'
@@ -34,7 +38,7 @@ jobs:
       # Mode maintenance (18/11/2026) : l'Office est
       # fermé au moment où le premier fichier part, le temps de l'envoi. Fermé APRÈS les tests et la
       # construction des assets — la fermeture ne dure que ce que dure l'envoi. Pas de SSH ici :
-      # scripts/maintenance.sh dépose/retire par FTP le fichier que `artisan down` écrirait.
+      # scripts/maintenance.sh dépose/retire par FTPS le fichier que `artisan down` écrirait.
       #   - déjà fermé à l'arrivée (workflow « Maintenance », action down) : l'Office RESTE fermé, pour
       #     que l'administrateur essaie la nouvelle version par le bypass avant de rouvrir ;
       #   - MAINTENANCE_SECRET absent : déploiement sans maintenance, avec un avertissement.
@@ -60,11 +64,15 @@ jobs:
           fi
 
       - name: Deploy files via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+        uses: SamKirkland/FTP-Deploy-Action@8a24039354ee91000cb948cb4a1dbdf1a1b94a3c # v4.3.4
         with:
           server: ${{ secrets.FTP_BACK_SERVER }}
           username: ${{ secrets.FTP_BACK_USERNAME }}
           password: ${{ secrets.FTP_BACK_PASSWORD }}
+          # FTP chiffré (FTPS explicite). `loose` : le certificat de l'hébergeur ne porte pas le nom
+          # saisi, il n'est donc pas vérifié. Un serveur qui refuse TLS fait échouer l'envoi.
+          protocol: ftps
+          security: loose
           local-dir: ./
           server-dir: /back/
           # Au-delà des dépendances et du stockage : l'outillage et la documentation, sans usage
@@ -76,7 +84,9 @@ jobs:
           # public/vendor/ (ressources publiées des paquets, ex. SweetAlert), jamais déployé —
           # présent en prod par un dépôt manuel ancien, perdu sur un serveur reconstruit.
           # Commentaires ici et non dans le bloc : dans `exclude: |`, un « # » serait un motif.
-          # Le déploiement ne supprime rien côté serveur : ce qui y est déjà se retire à la main.
+          # L'action SUPPRIME sur le serveur ce qu'elle y avait envoyé et qui a disparu du dépôt (suivi
+          # par .ftp-deploy-sync-state.json). Elle ne touche ni à un fichier exclu, même envoyé
+          # autrefois, ni à un fichier ajouté à la main : ceux-là se retirent à la main.
           exclude: |
             **/.git*
             **/.git*/**
@@ -221,7 +231,7 @@ jobs:
       - name: Alerter le salon admin/mod (routes qui ne répondent pas)
         if: steps.routes.outputs.failed != ''
         continue-on-error: true
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         env:
           DISCORD_ADMIN_WEBHOOK_URL: ${{ secrets.DISCORD_ADMIN_WEBHOOK_URL }}
           ROUTES_FAILED: ${{ steps.routes.outputs.failed }}
@@ -249,7 +259,7 @@ jobs:
       - name: Notifier le salon admin/mod (succès ou échec)
         if: always()
         continue-on-error: true
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         env:
           DISCORD_ADMIN_WEBHOOK_URL: ${{ secrets.DISCORD_ADMIN_WEBHOOK_URL }}
         with:
