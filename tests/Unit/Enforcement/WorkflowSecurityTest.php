@@ -71,3 +71,13 @@ test('seul le dossier construit est extrait, et contrôlé avant la fermeture et
         ->and(array_search('Déballer et contrôler les ressources', $names, true))
         ->toBeLessThan(array_search('Fermer l\'Office (mode maintenance)', $names, true));
 });
+
+test('les actions épinglées restent suivies, sauf l\'action d\'envoi', function () {
+    $config = Symfony\Component\Yaml\Yaml::parseFile(dirname(__DIR__, 3).'/.github/dependabot.yml');
+    $actions = array_column($config['updates'], null, 'package-ecosystem')['github-actions'];
+
+    expect($actions['directory'])->toBe('/')
+        ->and($actions['schedule']['interval'])->toBe('monthly')
+        ->and($actions['groups'])->toHaveCount(1)
+        ->and($actions['ignore'])->toBe([['dependency-name' => 'SamKirkland/FTP-Deploy-Action']]);
+});
