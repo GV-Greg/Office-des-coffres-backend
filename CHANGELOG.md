@@ -7,6 +7,14 @@ merge sur `main` déclenche un déploiement, la date de merge fait foi. L'histor
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine
 du workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-11-29] — PR #123 (Déploiement et maintenance chiffrés)
+
+### Security
+- Le déploiement et `scripts/maintenance.sh` envoyaient le mot de passe FTP en clair : FTPS explicite (chiffré ; le certificat n'est pas encore vérifié).
+- Toutes les actions des workflows sont désignées par leur commit, et le jeton GitHub est limité à la lecture.
+
+⚠️ **Production** : aucune commande serveur, aucun `config/*.php`, `.env`, paquet ni secret.
+
 ## [2026-11-28] — PR #122 (Livre des naissances : naissances, prix de la nourriture, espèces)
 
 ### Added
