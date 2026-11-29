@@ -1,0 +1,133 @@
+name: Essai d'envoi FTPS
+
+# Essai JETABLE : cette branche n'est jamais fusionnée.
+#
+# Prouve qu'une machine GitHub ENVOIE des fichiers en FTPS (chiffré, certificat non vérifié) avec les
+# deux outils du déploiement, `curl` et l'action d'envoi. Tout se passe dans `ftps-essai/`, à la
+# racine du compte FTP, à côté de `front/` et `back/` : aucun fichier de production n'est touché.
+# Le dossier n'est créé que s'il n'existe pas, et il est effacé même après un échec.
+
+on:
+  push:
+    branches:
+      - test/ftps-probe
+
+permissions:
+  contents: read
+
+concurrency: ftps-probe
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # `--ssl-reqd` : sans TLS, curl s'arrête avant d'envoyer l'identifiant. Jamais de repli en clair.
+      - name: Préparer l'outil et les fichiers témoins
+        run: |
+          cat > "$RUNNER_TEMP/ftps.sh" <<'EOF'
+          ftps() {
+            curl --silent --show-error --fail --max-time 120 --ssl-reqd --insecure \
+              --user "${FTP_USERNAME}:${FTP_PASSWORD}" "$@"
+          }
+          names() { ftps --list-only "ftp://${FTP_SERVER}/$1" | tr -d '\r'; }
+          EOF
+          mkdir -p ftps-probe-files
+          for i in $(seq -w 1 20); do echo "temoin $i - essai ${GITHUB_RUN_ID}" > "ftps-probe-files/temoin-$i.txt"; done
+          head -c 5242880 /dev/urandom > ftps-probe-files/gros.bin
+
+      - name: Vérifier la racine du compte et l'absence du dossier d'essai
+        id: absent
+        env:
+          FTP_SERVER: ${{ secrets.FTP_BACK_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_BACK_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_BACK_PASSWORD }}
+        run: |
+          . "$RUNNER_TEMP/ftps.sh"
+          root="$(names '')"
+          for expected in front back; do
+            grep -qx "$expected" <<< "$root" || { echo "::error::« $expected » absent de la racine du compte : arrêt."; exit 1; }
+          done
+          if grep -qx 'ftps-essai' <<< "$root"; then
+            echo "::error::« ftps-essai » existe déjà : arrêt, on n'efface pas ce qu'on n'a pas créé."
+            exit 1
+          fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      # Les commandes de scripts/maintenance.sh : envoi (-T), listage, suppression (DELE).
+      - name: curl - envoyer, relire, supprimer un témoin
+        env:
+          FTP_SERVER: ${{ secrets.FTP_BACK_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_BACK_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_BACK_PASSWORD }}
+        run: |
+          . "$RUNNER_TEMP/ftps.sh"
+          sent=ftps-probe-files/temoin-01.txt
+          ftps --ftp-create-dirs -T "$sent" "ftp://${FTP_SERVER}/ftps-essai/curl/temoin"
+          names 'ftps-essai/curl/' | grep -qx temoin
+          ftps -o "$RUNNER_TEMP/relu" "ftp://${FTP_SERVER}/ftps-essai/curl/temoin"
+          cmp "$sent" "$RUNNER_TEMP/relu"
+          ftps -Q "DELE ftps-essai/curl/temoin" "ftp://${FTP_SERVER}/" > /dev/null
+          if names 'ftps-essai/curl/' | grep -qx temoin; then
+            echo "::error::Le témoin est toujours là après suppression."
+            exit 1
+          fi
+          echo "✅ curl : envoi, relecture et suppression en FTPS."
+
+      - name: Action d'envoi - 21 fichiers
+        uses: SamKirkland/FTP-Deploy-Action@8a24039354ee91000cb948cb4a1dbdf1a1b94a3c # v4.3.4
+        with:
+          server: ${{ secrets.FTP_BACK_SERVER }}
+          username: ${{ secrets.FTP_BACK_USERNAME }}
+          password: ${{ secrets.FTP_BACK_PASSWORD }}
+          protocol: ftps
+          security: loose
+          local-dir: ./ftps-probe-files/
+          server-dir: /ftps-essai/action/
+
+      - name: Relire et comparer les 21 fichiers
+        env:
+          FTP_SERVER: ${{ secrets.FTP_BACK_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_BACK_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_BACK_PASSWORD }}
+        run: |
+          . "$RUNNER_TEMP/ftps.sh"
+          mkdir -p "$RUNNER_TEMP/retour"
+          count=0
+          for sent in ftps-probe-files/*; do
+            name="$(basename "$sent")"
+            ftps -o "$RUNNER_TEMP/retour/$name" "ftp://${FTP_SERVER}/ftps-essai/action/$name"
+            cmp "$sent" "$RUNNER_TEMP/retour/$name"
+            count=$((count + 1))
+          done
+          [ "$count" = "21" ]
+          echo "✅ Action d'envoi : $count fichiers relus à l'identique."
+
+      - name: Effacer le dossier d'essai
+        if: always() && steps.absent.outputs.ok == 'true'
+        env:
+          FTP_SERVER: ${{ secrets.FTP_BACK_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_BACK_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_BACK_PASSWORD }}
+        run: |
+          . "$RUNNER_TEMP/ftps.sh"
+          remove() { ftps -Q "$1 $2" "ftp://${FTP_SERVER}/" > /dev/null 2>&1 || true; }
+          for folder in ftps-essai/curl ftps-essai/action; do
+            # Le fichier d'état de l'action commence par un point : un listage peut le taire.
+            remove DELE "$folder/.ftp-deploy-sync-state.json"
+            for name in $(names "$folder/" 2> /dev/null || true); do
+              case "$name" in . | ..) ;; *) remove DELE "$folder/$name" ;; esac
+            done
+            remove RMD "$folder"
+          done
+          remove RMD ftps-essai
+          if names '' | grep -qx 'ftps-essai'; then
+            echo "::error::« ftps-essai » n'a pas pu être effacé : à supprimer à la main (FileZilla)."
+            names 'ftps-essai/' || true
+            exit 1
+          fi
+          echo "✅ Dossier d'essai effacé."
