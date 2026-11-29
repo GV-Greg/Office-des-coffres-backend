@@ -4,6 +4,17 @@ ADR minimalistes : titre, contexte, décision, conséquences. Une entrée par d�
 qui aurait pu raisonnablement être prise autrement. But : que la raison derrière un choix
 survive au contributeur qui l'a fait, sans avoir à fouiller `roadmap.md` ou l'historique git.
 
+## Construire sans secret, envoyer sans paquet (29/11/2026)
+
+**Contexte** — Un seul job installait les paquets npm, construisait puis envoyait. Un paquet compromis
+y aurait pu altérer les étapes suivantes et lire les identifiants de production.
+
+**Décision** — Deux jobs. `build` ne reçoit aucun secret ; `deploy` reçoit le seul dossier construit,
+en archive, extrait hors de portée du reste du dépôt et contrôlé avant tout envoi.
+
+**Conséquences** — Les identifiants ne côtoient plus le code des paquets. Le contenu construit reste,
+lui, à la merci d'un paquet compromis. Un envoi demande un transfert de plus entre les deux jobs.
+
 ## Déploiement chiffré : FTPS avec le compte limité, SFTP écarté (29/11/2026)
 
 **Contexte** — Les deux déploiements et la maintenance envoyaient le mot de passe FTP de production en
@@ -23,7 +34,8 @@ leur confier un jeton cPanel, sans limitation possible de ses droits, et une cl�
   autres sites ; du code PHP déposé s'exécuterait toutefois sous le compte.
 - La voie de fuite la plus réaliste étant une action tierce compromise, toutes les actions sont
   désignées par leur commit et le jeton des workflows est en lecture seule. Leurs mises à jour sont
-  donc volontaires.
+  donc volontaires : Dependabot les propose chaque mois en une PR groupée, relue à la main, sauf
+  l'action d'envoi, gardée dans sa version essayée (`.github/dependabot.yml`).
 
 ## Export de données (art. 20 RGPD) : format JSON, sans mot de passe ni identifiants internes
 

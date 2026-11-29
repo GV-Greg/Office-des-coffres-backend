@@ -18,7 +18,10 @@ jobs:
   tests:
     uses: ./.github/workflows/tests.yml
 
-  build-and-deploy:
+  # Construction SANS aucun secret : `npm ci` exécute le code de centaines de paquets, qui ne doit
+  # jamais côtoyer les identifiants de production. vendor/ n'est pas construit ici (il l'est sur le
+  # serveur).
+  build:
     needs: tests
     runs-on: ubuntu-latest
 
@@ -34,6 +37,42 @@ jobs:
 
       - name: Build Vite assets
         run: npm ci && npm run build
+
+      - name: Empaqueter les ressources construites
+        run: tar -cf assets.tar public/build
+
+      - name: Transmettre le résultat au job d'envoi
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: assets
+          path: assets.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  # Envoi, avec les secrets : aucun paquet n'est installé ici.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # Reçu à part, hors du dépôt : ce que fabrique le job de construction ne peut rien y écraser.
+      - name: Recevoir le résultat de la construction
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: assets
+          path: ${{ runner.temp }}/construction
+
+      # Seul public/build est extrait. Avant la fermeture : une construction incomplète ne ferme rien et
+      # n'est pas envoyée (l'action SUPPRIME du serveur les fichiers qu'elle ne trouve plus).
+      - name: Déballer et contrôler les ressources
+        run: |
+          tar -xf "$RUNNER_TEMP/construction/assets.tar" public/build
+          [ -f public/build/manifest.json ] || { echo "::error::public/build/manifest.json absent : rien n'est envoyé."; exit 1; }
+          [ -n "$(ls -A public/build/assets)" ] || { echo "::error::public/build/assets est vide : rien n'est envoyé."; exit 1; }
+          [ -z "$(find public/build -type l)" ] || { echo "::error::Lien symbolique dans les ressources construites : rien n'est envoyé."; exit 1; }
 
       # Mode maintenance (18/11/2026) : l'Office est
       # fermé au moment où le premier fichier part, le temps de l'envoi. Fermé APRÈS les tests et la
