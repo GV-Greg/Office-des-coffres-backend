@@ -1,0 +1,16 @@
+# Les actions des workflows sont désignées par commit : sans ce suivi, elles ne recevraient plus ni
+# correctif ni passage à un Node récent. Une PR groupée par mois au plus, relue et fusionnée à la main.
+# Les PR de sécurité des autres écosystèmes ne dépendent pas de ce fichier (réglage du dépôt).
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      actions:
+        patterns:
+          - "*"
+    ignore:
+      # Gardée dans la version essayée en FTPS jusqu'à son remplacement par un script.
+      - dependency-name: "SamKirkland/FTP-Deploy-Action"

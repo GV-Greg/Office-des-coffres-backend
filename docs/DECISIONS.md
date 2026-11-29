@@ -34,7 +34,8 @@ leur confier un jeton cPanel, sans limitation possible de ses droits, et une cl�
   autres sites ; du code PHP déposé s'exécuterait toutefois sous le compte.
 - La voie de fuite la plus réaliste étant une action tierce compromise, toutes les actions sont
   désignées par leur commit et le jeton des workflows est en lecture seule. Leurs mises à jour sont
-  donc volontaires.
+  donc volontaires : Dependabot les propose chaque mois en une PR groupée, relue à la main, sauf
+  l'action d'envoi, gardée dans sa version essayée (`.github/dependabot.yml`).
 
 ## Export de données (art. 20 RGPD) : format JSON, sans mot de passe ni identifiants internes
 
