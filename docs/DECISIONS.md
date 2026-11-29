@@ -4,6 +4,18 @@ ADR minimalistes : titre, contexte, décision, conséquences. Une entrée par d�
 qui aurait pu raisonnablement être prise autrement. But : que la raison derrière un choix
 survive au contributeur qui l'a fait, sans avoir à fouiller `roadmap.md` ou l'historique git.
 
+## Aucune commande destructrice de base en production (29/11/2026)
+
+**Contexte** — La procédure Passport du README, section « Production », finissait par
+`migrate:fresh --seed`, qui efface toutes les tables ; seule la demande de confirmation de Laravel
+protégeait la base, et `--force` passe outre.
+
+**Décision** — `DB::prohibitDestructiveCommands` en production, et une procédure qui remplace les clés
+dans `.env` puis ne rejoue que le seeder du client OAuth.
+
+**Conséquences** — `migrate:rollback` est refusé aussi : un retour en arrière se fait par une nouvelle
+migration (ou par la restauration d'une sauvegarde).
+
 ## Construire sans secret, envoyer sans paquet (29/11/2026)
 
 **Contexte** — Un seul job installait les paquets npm, construisait puis envoyait. Un paquet compromis
