@@ -39,11 +39,14 @@ Breeze standard, non modifié.
 
 Déploiement automatique via **GitHub Actions** sur push `main` :
 1. Build des assets Vite (`npm run build`)
-2. Transfert FTP vers `odc-admin.creacube.be` (O2Switch) — `vendor/` exclu
+2. Transfert **FTPS** (chiffré, certificat non vérifié) vers `odc-admin.creacube.be` (O2Switch) — `vendor/` exclu.
+   Les fichiers envoyés auparavant et retirés du dépôt sont **supprimés** du serveur ; un fichier exclu (même envoyé
+   autrefois) ou ajouté à la main reste. Secrets GitHub : `FTP_BACK_SERVER`, `FTP_BACK_USERNAME`,
+   `FTP_BACK_PASSWORD`. Voir `docs/DECISIONS.md`.
 
 **Mode maintenance** (18/11/2026) : le déploiement **ferme l'Office** (l'API répond 503 `maintenance`, le site des
-joueurs affiche sa page) juste avant l'envoi FTP et le **rouvre** juste après — sans SSH, `scripts/maintenance.sh`
-dépose/retire `storage/framework/down` par FTP. Il exige le secret GitHub **`MAINTENANCE_SECRET`** (16 caractères
+joueurs affiche sa page) juste avant l'envoi et le **rouvre** juste après — sans SSH, `scripts/maintenance.sh`
+dépose/retire `storage/framework/down` par FTPS. Il exige le secret GitHub **`MAINTENANCE_SECRET`** (16 caractères
 minimum, `[A-Za-z0-9_-]`) : absent, le déploiement part sans maintenance, avec un avertissement. Un Office **déjà
 fermé** à l'arrivée le **reste** (pour essayer une mise à jour avant d'ouvrir) : workflow **Maintenance**
 (`workflow_dispatch`, `down` puis `up`). Un envoi en échec laisse l'Office fermé. Bypass : `/{secret}` sur l'API
@@ -58,7 +61,7 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:clear
 ```
-- **`vendor/` n'est jamais déployé par FTP** : toute modification de `composer.lock` — **y compris chaque montée Dependabot**
+- **`vendor/` n'est jamais déployé** : toute modification de `composer.lock` — **y compris chaque montée Dependabot**
   (ex. `laravel/framework` 12.71.0, resté inactif en prod du 17 au 18/11/2026) — reste sans effet tant que ce
   `composer install` n'est pas relancé. Sous PHP 8.2 l'extension `sodium` manquait (d'où l'ancien drapeau
   `--ignore-platform-req=ext-sodium`) ; **sous PHP 8.4 elle est présente** (vérifié en SSH le 18/11/2026) : le drapeau n'est plus nécessaire.
