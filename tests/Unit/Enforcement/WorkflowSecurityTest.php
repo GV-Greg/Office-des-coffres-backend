@@ -44,3 +44,30 @@ test('la maintenance exige le chiffrement', function () {
     expect($script)->toContain('--ssl-reqd')
         ->and(substr_count($script, 'CURL=('))->toBe(1);
 });
+
+function deployJobs(): array
+{
+    return Symfony\Component\Yaml\Yaml::parseFile(workflowFiles()['deploy.yml'][0])['jobs'];
+}
+
+test('la construction ne reçoit aucun secret', function () {
+    expect(json_encode(deployJobs()['build']))->not->toContain('secrets');
+});
+
+test('le job qui détient les secrets n\'installe ni ne construit aucun paquet', function () {
+    $commands = implode("\n", array_column(deployJobs()['deploy']['steps'], 'run'));
+
+    expect(deployJobs()['deploy']['needs'])->toBe('build')
+        ->and($commands)->not->toMatch('/\b(npm|npx|yarn|pnpm|composer)\b/');
+});
+
+test('seul le dossier construit est extrait, et contrôlé avant la fermeture et l\'envoi', function () {
+    $steps = array_column(deployJobs()['deploy']['steps'], null, 'name');
+    $names = array_keys($steps);
+
+    expect($steps['Recevoir le résultat de la construction']['with']['path'])->toStartWith('${{ runner.temp }}/')
+        ->and($steps['Déballer et contrôler les ressources']['run'])
+        ->toContain('assets.tar" public/build', 'public/build/manifest.json')
+        ->and(array_search('Déballer et contrôler les ressources', $names, true))
+        ->toBeLessThan(array_search('Fermer l\'Office (mode maintenance)', $names, true));
+});
