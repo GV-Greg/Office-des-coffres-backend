@@ -349,6 +349,10 @@ Envoi par `SamKirkland/FTP-Deploy-Action` (`protocol: ftps`, `security: loose`) 
 
 **Construction et envoi séparés** : le job `build` (`npm ci`, Vite) ne reçoit **aucun secret** et transmet `public/build` en archive ; le job `deploy`, qui détient les secrets, n'installe aucun paquet, n'extrait que ce dossier et le contrôle **avant** de fermer l'Office (un fichier manquant serait supprimé du serveur). Cela protège les secrets, pas le contenu : un paquet compromis pourrait encore altérer les ressources construites.
 
+## Commandes destructrices en production
+
+`DB::prohibitDestructiveCommands` (`AppServiceProvider`) : `migrate:fresh`, `migrate:refresh`, `migrate:reset`, **`migrate:rollback`** et `db:wipe` sont refusées en production, `--force` compris. Une migration se défait donc par une nouvelle migration. Garde-fou `Feature/Enforcement/DestructiveCommandsTest`. Client OAuth : `db:seed --class=PassportClientSeeder --force` (README, « Production »).
+
 ## Sondes de routes après déploiement (25/11/2026)
 
 Piste 4 de `admin/echanges/ameliorations-cc/` (arbitrée par Cowork). Une route **ajoutée** reste en **404** en production tant que `php artisan route:cache` n'est pas lancé en SSH **après** le déploiement (back #57, #110, #113) ; le workflow n'a pas de SSH. `scripts/probe-routes.txt` (une ligne par route : `MÉTHODE chemin code-attendu`) est lu par `scripts/probe-routes.sh`, appelé par l'étape « Sonder les routes de l'API » de `deploy.yml` : elle **ne bloque pas** (une route neuve en 404 est attendue), écrit un avertissement et **alerte le salon admin/mod** avec la liste. 🔴 **Toute PR qui ajoute une route ajoute sa ligne** (le seul geste à ne pas oublier) ; vérifier le code réel avec le script avant de commiter. Jamais `auth/login` dans la liste (limiteur anti-force-brute, et O2Switch laisse les 429 pendre) ; jamais une route qui écrit ou envoie un email avec un corps vide. ⚠️ `route:cache` **une fois le « Deploy » vert** : lancé pendant l'envoi des fichiers, il ne voit pas les nouvelles routes (vécu le 25/11/2026). Après lui : `bash scripts/probe-routes.sh`.

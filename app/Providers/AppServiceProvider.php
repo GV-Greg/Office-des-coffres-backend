@@ -11,6 +11,7 @@ use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Console\KeyGenerateCommand;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -127,6 +128,9 @@ class AppServiceProvider extends ServiceProvider
         // "remember_me" n'est pas coché, Passport n'ayant pas de notion de durée conditionnelle
         // à l'émission.
         $this->protectKeyGenerateInProduction();
+
+        // migrate:fresh, refresh, reset, rollback et db:wipe : refusées en production, --force compris.
+        DB::prohibitDestructiveCommands($this->app->isProduction());
 
         Passport::enablePasswordGrant();
         Passport::tokensExpireIn(now()->addHour());
