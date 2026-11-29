@@ -152,7 +152,7 @@ test('les workflows se lisent comme du YAML valide, avec les étapes de maintena
         expect($workflow)->toBeArray()->toHaveKey('jobs');
     }
 
-    $steps = collect(Yaml::parseFile(base_path('.github/workflows/deploy.yml'))['jobs']['build-and-deploy']['steps'])->pluck('name');
+    $steps = collect(Yaml::parseFile(base_path('.github/workflows/deploy.yml'))['jobs']['deploy']['steps'])->pluck('name');
 
     expect($steps->all())->toContain('Fermer l\'Office (mode maintenance)', 'Rouvrir l\'Office', 'Deploy files via FTP');
 });

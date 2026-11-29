@@ -7,6 +7,14 @@ merge sur `main` déclenche un déploiement, la date de merge fait foi. L'histor
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine
 du workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-11-29] — PR #124 (Construire sans secret, envoyer sans paquet)
+
+### Security
+- Le déploiement est scindé : la construction ne reçoit plus aucun secret, et le job d'envoi n'installe aucun paquet ; il reçoit le seul dossier construit et le contrôle avant la mise en maintenance.
+- Dependabot propose chaque mois les mises à jour des actions des workflows (sauf l'action d'envoi).
+
+⚠️ **Production** : aucune commande serveur, aucun `config/*.php`, `.env`, paquet ni secret.
+
 ## [2026-11-29] — PR #123 (Déploiement et maintenance chiffrés)
 
 ### Security
