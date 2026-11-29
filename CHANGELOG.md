@@ -7,6 +7,16 @@ merge sur `main` déclenche un déploiement, la date de merge fait foi. L'histor
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine
 du workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-11-29] — PR #126 (Base protégée en production, procédure Passport corrigée)
+
+### Security
+- En production, `migrate:fresh`, `migrate:refresh`, `migrate:reset`, `migrate:rollback` et `db:wipe` sont refusées, `--force` compris.
+
+### Fixed
+- README : la mise en place de Passport en production ne vide plus la base ; les clés sont remplacées dans `.env`, et seul le seeder du client OAuth est rejoué.
+
+⚠️ **Production** : aucune commande serveur. Un retour en arrière de schéma se fait par une nouvelle migration. Aucun `config/*.php`, `.env`, paquet ni secret.
+
 ## [2026-11-29] — PR #124 (Construire sans secret, envoyer sans paquet)
 
 ### Security
