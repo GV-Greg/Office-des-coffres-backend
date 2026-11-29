@@ -3,7 +3,7 @@
 #
 # Le déploiement n'a que du FTP : `php artisan down` n'est pas à portée. Or `artisan down` n'écrit
 # qu'un fichier JSON, `storage/framework/down`, que le middleware de Laravel lit à chaque requête.
-# On le dépose (ou on le retire) donc directement par FTP. `storage/framework/**` est exclu du
+# On le dépose (ou on le retire) donc directement par FTPS. `storage/framework/**` est exclu du
 # déploiement : le fichier ne risque pas d'être écrasé par un envoi, ni de survivre à un `up`.
 #
 # Usage : scripts/maintenance.sh down|up|status|payload
@@ -16,8 +16,9 @@
 # bypass : `/{secret}` sur l'API et en-tête X-Maintenance-Bypass pour le site des joueurs).
 # `down`, `up` et `status` impriment l'état final (`closed` ou `open`) en dernière ligne.
 #
-# Le protocole est le FTP simple, comme l'action de déploiement (SamKirkland, `protocol` par
-# défaut) : même hébergeur, mêmes identifiants, rien de plus exposé qu'aujourd'hui.
+# Connexion chiffrée (FTPS explicite, comme l'action de déploiement) : `--ssl-reqd` coupe avant
+# l'envoi de l'identifiant si le serveur ne propose pas TLS. `--insecure` : le certificat de
+# l'hébergeur ne porte pas le nom saisi, il n'est donc pas vérifié.
 set -euo pipefail
 
 RETRY_SECONDS=300
@@ -40,7 +41,8 @@ payload() {
 
 ftp_setup() {
   : "${FTP_SERVER:?FTP_SERVER manquant}" "${FTP_USERNAME:?FTP_USERNAME manquant}" "${FTP_PASSWORD:?FTP_PASSWORD manquant}"
-  CURL=(curl --silent --show-error --fail --max-time 60 --user "${FTP_USERNAME}:${FTP_PASSWORD}")
+  CURL=(curl --silent --show-error --fail --max-time 60 --ssl-reqd --insecure
+    --user "${FTP_USERNAME}:${FTP_PASSWORD}")
 }
 
 # 0 si le fichier « down » est présent sur le serveur.

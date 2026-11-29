@@ -5,7 +5,7 @@
 > quelques semaines.
 
 Laravel 13 (PHP 8.4) + Passport (OAuth2) + Spatie Permission + MariaDB 11.4.13. Hébergement
-mutualisé O2Switch (cPanel, déploiement FTP via GitHub Actions).
+mutualisé O2Switch (cPanel, déploiement FTPS via GitHub Actions).
 
 ## Modèles & relations
 
@@ -335,13 +335,17 @@ Brief `brief-icones-items.md`. Table `item_icons` : nom → `game_item_id` Celsi
 
 ## Mode maintenance (18/11/2026, back #89, mergée le 18/11/2026)
 
-Brief `brief-mode-maintenance.md`. **Pas de SSH** : `scripts/maintenance.sh` dépose/retire `storage/framework/down` **par FTP**. `deploy.yml` : ferme avant envoi, rouvre après (sauf si déjà fermé → mode `held`). `maintenance.yml` : ferme/rouvre à la main.
+Brief `brief-mode-maintenance.md`. **Pas de SSH** : `scripts/maintenance.sh` dépose/retire `storage/framework/down` **par FTPS**. `deploy.yml` : ferme avant envoi, rouvre après (sauf si déjà fermé → mode `held`). `maintenance.yml` : ferme/rouvre à la main.
 
 🔴 **Secret** : `MAINTENANCE_SECRET` (GitHub Secret, 16+ car. `[A-Za-z0-9_-]`). Absent → déploiement sans maintenance.
 - API : 503 JSON `{message: "maintenance", retry_after: 300}` + `Retry-After`. `HandleCors` **avant** maintenance (sinon erreur réseau). Bypass : cookie natif (Blade) + header `X-Maintenance-Bypass` (site joueurs, `hash_equals`).
 - Page 503 Blade avec accès administrateur (champ masqué → `/{secret}`).
 - Tests : `MaintenanceModeTest`.
 - ⚠️ Prod : créer `MAINTENANCE_SECRET` dans GitHub Secrets.
+
+## Déploiement chiffré (FTPS)
+
+Envoi par `SamKirkland/FTP-Deploy-Action` (`protocol: ftps`, `security: loose`) et `maintenance.sh` (`--ssl-reqd --insecure`) : **chiffré, certificat non vérifié** (voir `DECISIONS.md`). L'action tient `.ftp-deploy-sync-state.json` sur le serveur : elle n'envoie que ce qui change et **supprime** ce qu'elle avait envoyé et qui a disparu du dépôt ; un fichier **exclu** (même envoyé autrefois) ou ajouté à la main n'est jamais touché. Sans ce fichier d'état, elle renvoie tout, et son premier envoi en FTPS a échoué à l'essai (`ECONNRESET`) : ne pas le supprimer. Tous les workflows désignent leurs actions **par commit** (version en commentaire) avec un jeton `contents: read` — gardé par `Unit/Enforcement/WorkflowSecurityTest`.
 
 ## Sondes de routes après déploiement (25/11/2026)
 
