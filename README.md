@@ -72,29 +72,42 @@ php artisan view:clear
   (`composer show` n'accepte qu'un paquet à la fois sans `grep`), puis une sonde `curl` sur `/api/v1/map` (200) et sur une
   route protégée en JSON (`-H "Accept: application/json"`, 401 attendu sans jeton, jamais 404).
 
-**Une seule fois** (première mise en place de Passport, ou si les clés/le client OAuth doivent
-être régénérés) — génère les clés + le client OAuth et les écrit dans `.env` sans jamais afficher
-la clé privée en clair dans le terminal :
+**Une seule fois** (première mise en place de Passport, ou si les clés ou le secret du client OAuth
+doivent être régénérés) — génère les clés et les écrit dans `.env` sans jamais afficher la clé
+privée dans le terminal. Les lignes sont **remplacées**, jamais ajoutées en double ; la base n'est
+**pas** vidée. Régénérer les clés invalide les jetons d'accès en cours.
 ```bash
 cd /chemin/vers/le/déploiement/back
+cp -p .env ~/env-avant-passport && chmod 600 ~/env-avant-passport   # contient les secrets
+
 openssl genrsa -out /tmp/oauth-private.key 4096
 openssl rsa -in /tmp/oauth-private.key -pubout -out /tmp/oauth-public.key
 PRIV=$(awk 'BEGIN{ORS="\\n"}1' /tmp/oauth-private.key)
 PUB=$(awk 'BEGIN{ORS="\\n"}1' /tmp/oauth-public.key)
+sed -i -E '/^PASSPORT_(PRIVATE_KEY|PUBLIC_KEY|PASSWORD_CLIENT_SECRET)=/d' .env
+sed -i -e '$a\' .env   # garantit un retour à la ligne final
 printf 'PASSPORT_PRIVATE_KEY="%s"\n' "$PRIV" >> .env
 printf 'PASSPORT_PUBLIC_KEY="%s"\n' "$PUB" >> .env
 rm /tmp/oauth-private.key /tmp/oauth-public.key
 
-echo "PASSPORT_PASSWORD_CLIENT_ID=$(uuidgen)" >> .env
 echo "PASSPORT_PASSWORD_CLIENT_SECRET=$(openssl rand -base64 30)" >> .env
+# L'identifiant du client est conservé s'il existe : un nouveau laisserait l'ancien client actif.
+if ! grep -q '^PASSPORT_PASSWORD_CLIENT_ID=.' .env; then
+  sed -i '/^PASSPORT_PASSWORD_CLIENT_ID=/d' .env
+  echo "PASSPORT_PASSWORD_CLIENT_ID=$(uuidgen)" >> .env
+fi
 
-php artisan migrate:fresh --seed   # recrée aussi le client OAuth (PassportClientSeeder)
+php artisan config:cache   # AVANT le seeder, qui lit la configuration
+php artisan db:seed --class=PassportClientSeeder --force   # crée ou met à jour le client OAuth
 ```
 **Format attendu** : le PEM tient sur **une seule ligne**, sauts de ligne réels remplacés par des
 `\n` littéraux (`config/passport.php` fait `str_replace('\\n', "\n", ...)` à la lecture) — **pas**
-de base64. Si `.env` ne se termine pas par un retour à la ligne avant ce bloc, vérifier après coup
-qu'aucune ligne ne s'est retrouvée collée à la précédente (`grep -c '^PASSPORT_' .env` doit
-retourner 4).
+de base64. Contrôle : `grep -c '^PASSPORT_' .env` doit retourner 4. Une fois la connexion vérifiée
+sur le site, supprimer la copie (`rm ~/env-avant-passport`).
+
+⚠️ En production, les commandes qui détruisent des données (`migrate:fresh`, `migrate:refresh`,
+`migrate:reset`, `migrate:rollback`, `db:wipe`) sont **refusées**, `--force` compris
+(`AppServiceProvider`).
 
 ### Développement local
 
@@ -168,8 +181,8 @@ SWEET_ALERT_ALWAYS_LOAD_JS=true
 ```
 
 `PASSPORT_PASSWORD_CLIENT_ID`/`_SECRET` : identifiants du client OAuth interne utilisé par
-`AuthController` pour émettre les tokens de connexion (`PassportClientSeeder`, rejoué à chaque
-`migrate:fresh --seed`). `PASSPORT_PRIVATE_KEY`/`PASSPORT_PUBLIC_KEY` : clés de chiffrement
+`AuthController` pour émettre les tokens de connexion (`PassportClientSeeder` : en développement,
+rejoué à chaque `migrate:fresh --seed` ; en production, voir « Une seule fois » ci-dessus). `PASSPORT_PRIVATE_KEY`/`PASSPORT_PUBLIC_KEY` : clés de chiffrement
 Passport en variables d'environnement plutôt qu'en fichiers `storage/oauth-*.key` — évite un
 problème de permissions sous WSL/DrvFs en dev, rien à déposer en plus de `.env` en prod. Voir
 `docs/DECISIONS.md` pour le détail, et la commande de génération ci-dessous.
