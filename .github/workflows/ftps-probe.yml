@@ -78,7 +78,49 @@ jobs:
           fi
           echo "✅ curl : envoi, relecture et suppression en FTPS."
 
-      - name: Action d'envoi - 21 fichiers
+      # Second essai (le premier : l'action s'est arrêtée sur « ECONNRESET (data socket) »).
+      # Les deux voies sont jouées même si l'une échoue ; le verdict est rendu à la fin.
+      - name: curl seul - 21 fichiers en une connexion, relus
+        id: bulk
+        timeout-minutes: 3
+        continue-on-error: true
+        env:
+          FTP_SERVER: ${{ secrets.FTP_BACK_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_BACK_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_BACK_PASSWORD }}
+        run: |
+          . "$RUNNER_TEMP/ftps.sh"
+          transfers=()
+          for sent in ftps-probe-files/*; do
+            transfers+=(-T "$sent" "ftp://${FTP_SERVER}/ftps-essai/curl/$(basename "$sent")")
+          done
+          ftps --ftp-create-dirs "${transfers[@]}"
+          mkdir -p "$RUNNER_TEMP/retour-curl"
+          count=0
+          for sent in ftps-probe-files/*; do
+            name="$(basename "$sent")"
+            ftps -o "$RUNNER_TEMP/retour-curl/$name" "ftp://${FTP_SERVER}/ftps-essai/curl/$name"
+            cmp "$sent" "$RUNNER_TEMP/retour-curl/$name"
+            count=$((count + 1))
+          done
+          [ "$count" = "21" ]
+          echo "✅ curl seul : $count fichiers envoyés et relus à l'identique."
+
+      # Contournement signalé par d'autres utilisateurs de l'action. En production, ce fichier existe déjà.
+      - name: Créer le fichier d'état vide de l'action
+        env:
+          FTP_SERVER: ${{ secrets.FTP_BACK_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_BACK_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_BACK_PASSWORD }}
+        run: |
+          . "$RUNNER_TEMP/ftps.sh"
+          : > "$RUNNER_TEMP/etat-vide"
+          ftps --ftp-create-dirs -T "$RUNNER_TEMP/etat-vide" "ftp://${FTP_SERVER}/ftps-essai/action/.ftp-deploy-sync-state.json"
+
+      - name: Action d'envoi - premier envoi
+        id: first
+        timeout-minutes: 3
+        continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@8a24039354ee91000cb948cb4a1dbdf1a1b94a3c # v4.3.4
         with:
           server: ${{ secrets.FTP_BACK_SERVER }}
@@ -89,7 +131,33 @@ jobs:
           local-dir: ./ftps-probe-files/
           server-dir: /ftps-essai/action/
 
-      - name: Relire et comparer les 21 fichiers
+      # Le cas de la production : un fichier modifié, un ajouté, un retiré.
+      - name: Modifier les fichiers témoins
+        run: |
+          echo "modifie - essai ${GITHUB_RUN_ID}" > ftps-probe-files/temoin-02.txt
+          echo "ajoute - essai ${GITHUB_RUN_ID}" > ftps-probe-files/temoin-21.txt
+          rm ftps-probe-files/temoin-20.txt
+
+      - name: Action d'envoi - second envoi
+        id: second
+        if: steps.first.outcome == 'success'
+        timeout-minutes: 3
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@8a24039354ee91000cb948cb4a1dbdf1a1b94a3c # v4.3.4
+        with:
+          server: ${{ secrets.FTP_BACK_SERVER }}
+          username: ${{ secrets.FTP_BACK_USERNAME }}
+          password: ${{ secrets.FTP_BACK_PASSWORD }}
+          protocol: ftps
+          security: loose
+          local-dir: ./ftps-probe-files/
+          server-dir: /ftps-essai/action/
+
+      - name: Relire ce que l'action a envoyé
+        id: check
+        if: steps.second.outcome == 'success'
+        timeout-minutes: 3
+        continue-on-error: true
         env:
           FTP_SERVER: ${{ secrets.FTP_BACK_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_BACK_USERNAME }}
@@ -105,7 +173,11 @@ jobs:
             count=$((count + 1))
           done
           [ "$count" = "21" ]
-          echo "✅ Action d'envoi : $count fichiers relus à l'identique."
+          if names 'ftps-essai/action/' | grep -qx temoin-20.txt; then
+            echo "::error::Le fichier retiré est toujours sur le serveur."
+            exit 1
+          fi
+          echo "✅ Action : $count fichiers à jour, le fichier retiré a disparu."
 
       - name: Effacer le dossier d'essai
         if: always() && steps.absent.outputs.ok == 'true'
@@ -131,3 +203,15 @@ jobs:
             exit 1
           fi
           echo "✅ Dossier d'essai effacé."
+
+      - name: Verdict
+        if: always()
+        env:
+          BULK: ${{ steps.bulk.outcome }}
+          FIRST: ${{ steps.first.outcome }}
+          SECOND: ${{ steps.second.outcome }}
+          CHECK: ${{ steps.check.outcome }}
+        run: |
+          echo "curl seul : $BULK | action, 1er envoi : $FIRST | 2d envoi : $SECOND | relecture : $CHECK"
+          [ "$BULK $FIRST $SECOND $CHECK" = "success success success success" ]
+
