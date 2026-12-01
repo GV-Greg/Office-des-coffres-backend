@@ -1,7 +1,7 @@
 # Architecture technique — Backend (Laravel 13)
 
 > Référence structurelle chargée automatiquement (voir `CLAUDE.md` racine). Mise à jour :
-> 27/11/2026. Vérifier le code avant de citer un détail précis si ce fichier date de plus de
+> 02/12/2026. Vérifier le code avant de citer un détail précis si ce fichier date de plus de
 > quelques semaines.
 
 Laravel 13 (PHP 8.4) + Passport (OAuth2) + Spatie Permission + MariaDB 11.4.13. Hébergement
@@ -335,7 +335,7 @@ Brief `brief-icones-items.md`. Table `item_icons` : nom → `game_item_id` Celsi
 
 ## Mode maintenance (18/11/2026, back #89, mergée le 18/11/2026)
 
-Brief `brief-mode-maintenance.md`. **Pas de SSH** : `scripts/maintenance.sh` dépose/retire `storage/framework/down` **par FTPS**. `deploy.yml` : ferme avant envoi, rouvre après (sauf si déjà fermé → mode `held`). `maintenance.yml` : ferme/rouvre à la main.
+Brief `brief-mode-maintenance.md`. **Pas de SSH** : `scripts/maintenance.sh` dépose/retire `storage/framework/down` directement sur le serveur, **clé du serveur épinglée** (`FTP_PINNED_PUBKEY`, relevée par l'action d'envoi juste avant) ; un échec de lecture de l'état est « état inconnu » (arrêt), jamais « open » (`Unit/Enforcement/MaintenanceScriptTest`, faux `curl`). `deploy.yml` : ferme avant envoi, rouvre après (sauf si déjà fermé → mode `held`). `maintenance.yml` : ferme/rouvre à la main.
 
 🔴 **Secret** : `MAINTENANCE_SECRET` (GitHub Secret, 16+ car. `[A-Za-z0-9_-]`). Absent → déploiement sans maintenance.
 - API : 503 JSON `{message: "maintenance", retry_after: 300}` + `Retry-After`. `HandleCors` **avant** maintenance (sinon erreur réseau). Bypass : cookie natif (Blade) + header `X-Maintenance-Bypass` (site joueurs, `hash_equals`).
@@ -343,11 +343,15 @@ Brief `brief-mode-maintenance.md`. **Pas de SSH** : `scripts/maintenance.sh` dé
 - Tests : `MaintenanceModeTest`.
 - ⚠️ Prod : créer `MAINTENANCE_SECRET` dans GitHub Secrets.
 
-## Déploiement chiffré (FTPS)
+## Envoi du site
 
-Envoi par `SamKirkland/FTP-Deploy-Action` (`protocol: ftps`, `security: loose`) et `maintenance.sh` (`--ssl-reqd --insecure`) : **chiffré, certificat non vérifié** (voir `DECISIONS.md`). L'action tient `.ftp-deploy-sync-state.json` sur le serveur : elle n'envoie que ce qui change et **supprime** ce qu'elle avait envoyé et qui a disparu du dépôt ; un fichier **exclu** (même envoyé autrefois) ou ajouté à la main n'est jamais touché. Sans ce fichier d'état, elle renvoie tout, et son premier envoi en FTPS a échoué à l'essai (`ECONNRESET`) : ne pas le supprimer. Tous les workflows désignent leurs actions **par commit** (version en commentaire) avec un jeton `contents: read` — gardé par `Unit/Enforcement/WorkflowSecurityTest`.
+`deploy.yml` appelle l'**action d'envoi du dépôt du frontend** (`.github/actions/deploy-site`) par son **commit complet** (commentaire `# front #NNN`), pour l'envoi et pour la commande `pin` : certificat du serveur vérifié (chaîne et nom, OpenSSL ; adresse de connexion d'abord, puis le secret `FTP_CERT_NAME`) et clé publique épinglée, contrôlée à chaque connexion avant tout identifiant. Elle n'envoie que ce qui change, sur 4 connexions ; fichier d'état au format de l'ancienne action (à ne pas supprimer) ; un **état d'intention** est écrit avant le premier transfert, de sorte qu'un envoi interrompu puis un commit annulé ramènent le serveur à l'état voulu. Supprimé seulement ce qui est suivi, non exclu et absent du dépôt (un dossier retiré n'est supprimé que vide) ; un fichier **exclu** ou ajouté à la main n'est jamais touché. Voir `DECISIONS.md` (dont le réépinglage et ses risques : renommage du dépôt du frontend).
+
+**Ordre dans le job `deploy`** : contrôle du secret, `Vérifier le certificat du serveur` (clé relevée), puis fermeture de l'Office (`maintenance.sh`, qui exige cette clé), envoi, réouverture, sondes. Un certificat refusé arrête tout **avant** la fermeture. Le job `retard` (sans accès aux identifiants d'envoi, `continue-on-error`) compare le dossier de l'action entre le commit épinglé et la tête de `main` du frontend et avertit sur Discord, sans bloquer. `concurrency` (`deploy-production`, `queue: max`, jamais d'annulation) commune au déploiement et au workflow « Maintenance ». Tous les workflows désignent leurs actions **par commit** avec un jeton `contents: read` — gardé par `Unit/Enforcement/WorkflowSecurityTest` (le même commit de l'action d'envoi aux trois endroits, certificat vérifié avant la fermeture, file d'attente, délais).
 
 **Construction et envoi séparés** : le job `build` (`npm ci`, Vite) ne reçoit **aucun secret** et transmet `public/build` en archive ; le job `deploy`, qui détient les secrets, n'installe aucun paquet, n'extrait que ce dossier et le contrôle **avant** de fermer l'Office (un fichier manquant serait supprimé du serveur). Cela protège les secrets, pas le contenu : un paquet compromis pourrait encore altérer les ressources construites.
+
+**Redirections** (étape « Vérifier la redirection… ») : nouvel essai (5 fois, 5 s) pour les seules erreurs **réseau** ; une réponse du serveur n'est jamais rejouée (`Unit/Enforcement/RedirectProbeTest`, faux `curl`).
 
 ## Commandes destructrices en production
 

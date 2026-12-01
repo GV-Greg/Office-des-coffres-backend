@@ -7,6 +7,20 @@ merge sur `main` déclenche un déploiement, la date de merge fait foi. L'histor
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine
 du workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-02] — PR #127 (Envoi par l'action du frontend, maintenance corrigée)
+
+### Changed
+- Le déploiement et la maintenance passent par l'action d'envoi du dépôt du frontend, appelée par son commit complet : certificat du serveur vérifié et clé épinglée **avant** de fermer l'Office, `maintenance.sh` refuse de se connecter sans cette clé. Même fichier d'état que l'ancienne action.
+- Même file d'attente (`queue: max`, jamais d'annulation) pour le déploiement et la maintenance, délais sur les travaux, nouvel essai des redirections pour les seules erreurs réseau.
+- Dependabot ignore cette action (mise à jour à la main) ; le job `retard` avertit sur Discord, sans bloquer, quand elle a évolué.
+
+### Fixed
+- `maintenance.sh` lisait un échec de `curl` comme « open », y compris dans `up` : l'Office pouvait rester fermé sans signal. L'état inconnu arrête le script.
+- Le README et `DECISIONS.md` ne portent plus l'identifiant du compte d'hébergement.
+
+### Added
+- Secret GitHub `FTP_CERT_NAME` (nom de la machine d'hébergement), à créer dans chaque dépôt.
+
 ## [2026-11-29] — PR #126 (Base protégée en production, procédure Passport corrigée)
 
 ### Security

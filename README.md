@@ -39,14 +39,40 @@ Breeze standard, non modifié.
 
 Déploiement automatique via **GitHub Actions** sur push `main` :
 1. Build des assets Vite (`npm run build`)
-2. Transfert **FTPS** (chiffré, certificat non vérifié) vers `odc-admin.creacube.be` (O2Switch) — `vendor/` exclu.
-   Les fichiers envoyés auparavant et retirés du dépôt sont **supprimés** du serveur ; un fichier exclu (même envoyé
-   autrefois) ou ajouté à la main reste. Secrets GitHub : `FTP_BACK_SERVER`, `FTP_BACK_USERNAME`,
-   `FTP_BACK_PASSWORD`. Voir `docs/DECISIONS.md`.
+2. Envoi vers l'hébergement (`odc-admin.creacube.be`) par l'**action d'envoi du dépôt du frontend**
+   (`Office-des-coffres-vuejs`, dossier `.github/actions/deploy-site`), appelée **par son commit complet** : le
+   certificat du serveur est **vérifié** et sa clé **épinglée** (connexion chiffrée obligatoire), seuls les fichiers
+   modifiés sont envoyés — `vendor/` exclu. Les fichiers suivis et retirés du dépôt sont **supprimés** du serveur
+   (un dossier seulement vide) ; un fichier exclu (même envoyé autrefois) ou ajouté à la main reste. Un envoi
+   interrompu se rattrape au passage suivant, même si le commit est annulé. Secrets GitHub : `FTP_BACK_SERVER`,
+   `FTP_BACK_USERNAME`, `FTP_BACK_PASSWORD`, `FTP_CERT_NAME`. Voir `docs/DECISIONS.md`.
+
+#### Secret `FTP_CERT_NAME`
+
+Le nom que le certificat du serveur porte **aujourd'hui** : celui de la **machine d'hébergement** (le nom que
+l'hébergeur donne au serveur du compte, volontairement pas écrit ici), **pas** l'adresse de connexion (secret
+`FTP_BACK_SERVER`). **Secret** (une variable s'afficherait dans les journaux publics), à créer dans ce dépôt **et**
+dans le frontend, même valeur. Sans lui, le déploiement et la maintenance s'arrêtent avant tout envoi. Quand la
+vérification échoue (« Certificat du serveur refusé »), relever les noms que le certificat porte avec l'outil de
+lecture de certificats de votre poste (le secret est masqué dans les journaux), puis mettre à jour le secret dans
+les deux dépôts. Si un certificat futur porte l'adresse de connexion, elle est essayée la première et le secret
+devient inutile.
+
+#### Mettre à jour l'action d'envoi (réépinglage)
+
+Le commit de l'action est écrit **trois fois** (deux dans `deploy.yml`, une dans `maintenance.yml`), toujours le même
+(`WorkflowSecurityTest`), avec le commentaire `# front #NNN` (la PR du frontend qui l'a introduit). Dependabot est
+ignoré pour elle. Quand le frontend modifie l'action, sa PR le dit et rappelle celle-ci : remplacer les trois
+commits par le **commit de fusion** de la PR du frontend. Le job `retard` de `deploy.yml` (sans accès aux
+identifiants d'envoi) compare le dossier de l'action au commit épinglé et à la tête de `main` du frontend, puis
+avertit sur Discord s'ils diffèrent, **sans bloquer**. Ne pas renommer le dépôt du frontend (GitHub ne redirige pas
+les actions) ; s'il passait en privé, ouvrir l'accès à ses actions dans ses réglages.
 
 **Mode maintenance** (18/11/2026) : le déploiement **ferme l'Office** (l'API répond 503 `maintenance`, le site des
 joueurs affiche sa page) juste avant l'envoi et le **rouvre** juste après — sans SSH, `scripts/maintenance.sh`
-dépose/retire `storage/framework/down` par FTPS. Il exige le secret GitHub **`MAINTENANCE_SECRET`** (16 caractères
+dépose/retire `storage/framework/down` directement sur le serveur, après avoir vérifié le certificat (clé épinglée,
+étape `Vérifier le certificat du serveur`, avant toute fermeture : un certificat refusé laisse l'Office ouvert).
+Un échec de lecture de l'état n'est jamais lu comme « open » (état inconnu, arrêt). Il exige le secret GitHub **`MAINTENANCE_SECRET`** (16 caractères
 minimum, `[A-Za-z0-9_-]`) : absent, le déploiement part sans maintenance, avec un avertissement. Un Office **déjà
 fermé** à l'arrivée le **reste** (pour essayer une mise à jour avant d'ouvrir) : workflow **Maintenance**
 (`workflow_dispatch`, `down` puis `up`). Un envoi en échec laisse l'Office fermé. Bypass : `/{secret}` sur l'API
@@ -54,7 +80,7 @@ fermé** à l'arrivée le **reste** (pour essayer une mise à jour avant d'ouvri
 
 Après chaque déploiement, lancer manuellement en SSH (PHP 8.4 en prod) :
 ```bash
-cd /home/COMPTE/sites/odc/back
+cd <chemin du backend sur l'hébergement>
 composer install --no-dev --optimize-autoloader
 php artisan migrate
 php artisan config:cache

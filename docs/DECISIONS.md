@@ -4,6 +4,28 @@ ADR minimalistes : titre, contexte, décision, conséquences. Une entrée par d�
 qui aurait pu raisonnablement être prise autrement. But : que la raison derrière un choix
 survive au contributeur qui l'a fait, sans avoir à fouiller `roadmap.md` ou l'historique git.
 
+## Envoi par l'action du frontend, appelée par son commit (01/12/2026)
+
+**Contexte** — Le déploiement et la maintenance n'avaient aucune vérification du serveur (certificat jamais
+contrôlé) et passaient par une action tierce. Le frontend a une action d'envoi vérifiée (`DECISIONS.md` du
+frontend, même titre de date) ; une copie dans chaque dépôt aurait dû rester identique.
+
+**Décision** — Le backend **appelle l'action du frontend par son commit complet** (`.github/actions/deploy-site`).
+Le certificat est vérifié et sa clé épinglée **avant** de fermer l'Office ; `maintenance.sh` n'accepte plus de se
+connecter sans cette clé. Un seul code d'envoi, des essais réalisés sur les deux dépôts.
+
+**Corrigé au passage** — `maintenance.sh` lisait un échec de `curl` comme « open », y compris dans `up` : une
+lecture ratée après un déploiement pouvait laisser l'Office fermé sans signal. L'état inconnu arrête désormais le
+script (test Pest avec un faux `curl`). Même file d'attente (`queue: max`, jamais d'annulation) pour le déploiement
+et la maintenance, délais sur les travaux, nouvel essai des redirections pour les seules erreurs réseau.
+
+**Conséquences** — Le backend peut avoir une version de **retard** sur l'action : Dependabot est ignoré (il
+proposerait la tête de `main` à presque chaque fusion du frontend), le réépinglage est manuel (README) et le job
+`retard` avertit sur Discord, sans bloquer. **Renommer le dépôt du frontend casserait ce déploiement** (GitHub ne
+redirige pas les actions) ; le passer en privé demande d'ouvrir l'accès à ses actions. Le secret `FTP_CERT_NAME`
+(nom de la machine d'hébergement, pas l'adresse de connexion) est à tenir à jour dans les deux dépôts ; c'est un
+secret, pour qu'il n'apparaisse pas dans les journaux publics.
+
 ## Aucune commande destructrice de base en production (29/11/2026)
 
 **Contexte** — La procédure Passport du README, section « Production », finissait par
@@ -48,6 +70,8 @@ leur confier un jeton cPanel, sans limitation possible de ses droits, et une cl�
   désignées par leur commit et le jeton des workflows est en lecture seule. Leurs mises à jour sont
   donc volontaires : Dependabot les propose chaque mois en une PR groupée, relue à la main, sauf
   l'action d'envoi, gardée dans sa version essayée (`.github/dependabot.yml`).
+
+**Suite (01/12/2026)** — Le temps 2 est réalisé : voir l'entrée « Envoi par l'action du frontend » plus haut.
 
 ## Export de données (art. 20 RGPD) : format JSON, sans mot de passe ni identifiants internes
 
@@ -184,7 +208,7 @@ la lenteur, qui se cherche du côté de MySQL (`admin/content/archives/brief-son
 
 ## Reset complet de la base prod plutôt que migration corrective (incident du 05/08/2026)
 
-**Contexte** — Premier test réel d'inscription en prod : la base (`COMPTE_odc`) s'est révélée
+**Contexte** — Premier test réel d'inscription en prod : la base de production s'est révélée
 être celle du projet original de 2021, jamais recréée, avec un décalage de schéma majeur
 (`users.username` legacy, tables Passport OAuth mortes) et 7 tables `anim_*` contenant de vraies
 données communautaires 2022-2024, jamais reprises par le code actuel.
