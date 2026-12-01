@@ -10,6 +10,15 @@ on:
 permissions:
   contents: read
 
+# Un seul envoi (ou une seule maintenance) à la fois, dans l'ordre d'arrivée, sans jamais en annuler un en cours
+# ni un en attente (`queue: max`, jusqu'à 100) : par défaut GitHub ne garde qu'un passage en attente et le remplace
+# par le suivant. Même groupe que le workflow « Maintenance » : une fermeture lancée à la main ne peut pas
+# couper un déploiement ni l'annuler. Le groupe est propre à ce dépôt ; l'envoi du frontend est dans un autre
+# dossier du serveur, avec son propre fichier d'état : les deux peuvent partir en même temps.
+concurrency:
+  group: deploy-production
+  queue: max
+
 jobs:
   # Le déploiement est conditionné aux tests : jusqu'ici les deux workflows se
   # déclenchaient en parallèle sur un push, donc un commit aux tests rouges partait
@@ -18,12 +27,59 @@ jobs:
   tests:
     uses: ./.github/workflows/tests.yml
 
+  # Contrôle de retard, SANS accès aux identifiants d'envoi : seul le webhook Discord lui est confié. Compare le
+  # dossier de l'action d'envoi (dépôt du frontend) entre le commit épinglé ici et la tête de `main` ; s'ils
+  # diffèrent, avertissement au journal et alerte Discord, SANS bloquer : le déploiement ne dépend pas de ce
+  # job, et son propre échec n'arrête rien (README, « Déploiement »).
+  retard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Comparer l'action d'envoi épinglée à celle du frontend
+        env:
+          DISCORD_ADMIN_WEBHOOK_URL: ${{ secrets.DISCORD_ADMIN_WEBHOOK_URL }}
+        run: |
+          set -uo pipefail
+          ACTION_PATH=".github/actions/deploy-site"
+          PINNED=$(grep -oE 'Office-des-coffres-vuejs/\.github/actions/deploy-site@[0-9a-f]{40}' .github/workflows/deploy.yml | head -1 | cut -d@ -f2)
+          [ -n "$PINNED" ] || { echo "::warning::Commit épinglé de l'action d'envoi introuvable : contrôle de retard ignoré."; exit 0; }
+
+          WORK="$RUNNER_TEMP/front-main"
+          git clone --quiet --depth 1 --filter=blob:none --no-checkout https://github.com/GV-Greg/Office-des-coffres-vuejs.git "$WORK" \
+            || { echo "::warning::Dépôt du frontend injoignable : contrôle de retard ignoré."; exit 0; }
+          cd "$WORK"
+          LATEST=$(git rev-parse "HEAD:$ACTION_PATH") \
+            || { echo "::warning::Dossier de l'action introuvable dans le frontend : contrôle de retard ignoré."; exit 0; }
+          git fetch --quiet --depth 1 origin "$PINNED" \
+            || { echo "::warning::Commit épinglé introuvable dans le frontend : contrôle de retard ignoré."; exit 0; }
+          CURRENT=$(git rev-parse "$PINNED:$ACTION_PATH") \
+            || { echo "::warning::Dossier de l'action absent du commit épinglé : contrôle de retard ignoré."; exit 0; }
+
+          if [ "$LATEST" = "$CURRENT" ]; then
+            echo "✅ L'action d'envoi épinglée est à jour."
+            exit 0
+          fi
+          echo "::warning::L'action d'envoi du frontend a évolué depuis le commit épinglé (${PINNED:0:7}) : PR de réépinglage à faire (README, « Déploiement »)."
+          if [ -n "$DISCORD_ADMIN_WEBHOOK_URL" ]; then
+            RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            curl -fsS --max-time 10 -H 'content-type: application/json' \
+              -d "{\"content\":\"⚠️ **Office des coffres — backend** : l'action d'envoi du frontend a évolué depuis le commit épinglé (${PINNED:0:7}). PR de réépinglage à faire. ${RUN_URL}\"}" \
+              "$DISCORD_ADMIN_WEBHOOK_URL" > /dev/null || echo "::warning::Alerte Discord non envoyée."
+          fi
+
   # Construction SANS aucun secret : `npm ci` exécute le code de centaines de paquets, qui ne doit
   # jamais côtoyer les identifiants de production. vendor/ n'est pas construit ici (il l'est sur le
   # serveur).
   build:
     needs: tests
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -53,6 +109,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -74,6 +131,31 @@ jobs:
           [ -n "$(ls -A public/build/assets)" ] || { echo "::error::public/build/assets est vide : rien n'est envoyé."; exit 1; }
           [ -z "$(find public/build -type l)" ] || { echo "::error::Lien symbolique dans les ressources construites : rien n'est envoyé."; exit 1; }
 
+      # Nom que le certificat du serveur porte aujourd'hui : celui de la MACHINE d'hébergement, jamais l'adresse
+      # de connexion (secret FTP_BACK_SERVER, qui reste la seule adresse utilisée pour se connecter). Si un
+      # certificat futur porte l'adresse de connexion, elle est essayée la première et ce secret devient
+      # inutile. Secret GitHub (masqué même dans les journaux publics), à créer dans chaque dépôt : voir README,
+      # « Déploiement ».
+      - name: Contrôler le secret du nom attendu dans le certificat
+        env:
+          FTP_CERT_NAME: ${{ secrets.FTP_CERT_NAME }}
+        run: |
+          [ -n "$FTP_CERT_NAME" ] || { echo "::error::Secret GitHub FTP_CERT_NAME absent : rien n'est envoyé (README, « Déploiement »)."; exit 1; }
+
+      # Certificat du serveur vérifié et clé publique relevée AVANT de fermer l'Office : un certificat refusé
+      # arrête tout ici, l'Office reste ouvert et rien n'est envoyé. La clé sert ensuite à la maintenance
+      # (scripts/maintenance.sh) et à l'envoi, qui la contrôlent à chaque connexion. Action du dépôt du frontend,
+      # appelée par son commit complet : voir « Deploy files » plus bas.
+      - name: Vérifier le certificat du serveur
+        id: pin
+        uses: GV-Greg/Office-des-coffres-vuejs/.github/actions/deploy-site@2c836a0a74c0afd8810b37135b815617b586bd40 # front #183
+        with:
+          command: pin
+          server: ${{ secrets.FTP_BACK_SERVER }}
+          username: ${{ secrets.FTP_BACK_USERNAME }}
+          password: ${{ secrets.FTP_BACK_PASSWORD }}
+          expected-name: ${{ secrets.FTP_CERT_NAME }}
+
       # Mode maintenance (18/11/2026) : l'Office est
       # fermé au moment où le premier fichier part, le temps de l'envoi. Fermé APRÈS les tests et la
       # construction des assets — la fermeture ne dure que ce que dure l'envoi. Pas de SSH ici :
@@ -87,6 +169,7 @@ jobs:
           FTP_SERVER: ${{ secrets.FTP_BACK_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_BACK_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_BACK_PASSWORD }}
+          FTP_PINNED_PUBKEY: ${{ steps.pin.outputs.pinned-pubkey }}
           MAINTENANCE_SECRET: ${{ secrets.MAINTENANCE_SECRET }}
         run: |
           if [ -z "$MAINTENANCE_SECRET" ]; then
@@ -102,16 +185,18 @@ jobs:
             echo "mode=auto" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Deploy files via FTP
-        uses: SamKirkland/FTP-Deploy-Action@8a24039354ee91000cb948cb4a1dbdf1a1b94a3c # v4.3.4
+      # Même action que le frontend (dépôt Office-des-coffres-vuejs), appelée par son COMMIT COMPLET : un seul
+      # code d'envoi. Une modification de l'action n'a AUCUN effet ici avant une PR de réépinglage (les trois
+      # lignes `uses:` de l'action dans deploy.yml et maintenance.yml portent le même commit : gardé par
+      # tests/Unit/Enforcement/WorkflowSecurityTest.php ; le job « retard » avertit quand il a changé).
+      # Renommer ce dépôt ferait échouer ce déploiement (GitHub ne redirige pas les actions).
+      - name: Deploy files
+        uses: GV-Greg/Office-des-coffres-vuejs/.github/actions/deploy-site@2c836a0a74c0afd8810b37135b815617b586bd40 # front #183
         with:
           server: ${{ secrets.FTP_BACK_SERVER }}
           username: ${{ secrets.FTP_BACK_USERNAME }}
           password: ${{ secrets.FTP_BACK_PASSWORD }}
-          # FTP chiffré (FTPS explicite). `loose` : le certificat de l'hébergeur ne porte pas le nom
-          # saisi, il n'est donc pas vérifié. Un serveur qui refuse TLS fait échouer l'envoi.
-          protocol: ftps
-          security: loose
+          expected-name: ${{ secrets.FTP_CERT_NAME }}
           local-dir: ./
           server-dir: /back/
           # Au-delà des dépendances et du stockage : l'outillage et la documentation, sans usage
@@ -123,9 +208,10 @@ jobs:
           # public/vendor/ (ressources publiées des paquets, ex. SweetAlert), jamais déployé —
           # présent en prod par un dépôt manuel ancien, perdu sur un serveur reconstruit.
           # Commentaires ici et non dans le bloc : dans `exclude: |`, un « # » serait un motif.
-          # L'action SUPPRIME sur le serveur ce qu'elle y avait envoyé et qui a disparu du dépôt (suivi
-          # par .ftp-deploy-sync-state.json). Elle ne touche ni à un fichier exclu, même envoyé
-          # autrefois, ni à un fichier ajouté à la main : ceux-là se retirent à la main.
+          # L'action SUPPRIME sur le serveur ce qu'elle y avait envoyé (suivi par son fichier d'état)
+          # et qui a disparu du dépôt. Elle ne touche ni à un fichier exclu, même envoyé autrefois,
+          # ni à un fichier ajouté à la main (un dossier retiré n'est supprimé que vide) : ceux-là se
+          # retirent à la main. Seuls `*`, `?` et `**` sont admis dans ces motifs.
           exclude: |
             **/.git*
             **/.git*/**
@@ -165,6 +251,7 @@ jobs:
           FTP_SERVER: ${{ secrets.FTP_BACK_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_BACK_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_BACK_PASSWORD }}
+          FTP_PINNED_PUBKEY: ${{ steps.pin.outputs.pinned-pubkey }}
         run: ./scripts/maintenance.sh up
 
       - name: L'Office reste fermé (envoi en échec)
@@ -189,7 +276,25 @@ jobs:
           PROBE="/login?verif=1"
           FAILED=0
 
-          STATUS=$(curl -sS -o /dev/null --max-time 15 -w '%{http_code}' "${CANONICAL}${PROBE}")
+          # Nouvel essai pour les seules erreurs RÉSEAU (nom introuvable, délai dépassé, connexion refusée ou
+          # coupée : curl sort en erreur). Une réponse du serveur, bonne ou mauvaise (code, destination), n'est
+          # jamais rejouée. Cinq essais, 5 s entre eux ; sans réponse, le jeton « erreur-réseau » fait échouer
+          # la comparaison.
+          probe() {
+            local out
+            for attempt in 1 2 3 4 5; do
+              if out=$(curl -sS -o /dev/null --max-time 15 -w "$1" "$2"); then
+                printf '%s' "$out"
+                return 0
+              fi
+              echo "Tentative $attempt/5 ($2) : erreur réseau, nouvel essai dans 5s..." >&2
+              sleep 5
+            done
+            echo "erreur-réseau"
+            return 0
+          }
+
+          STATUS=$(probe '%{http_code}' "${CANONICAL}${PROBE}")
           echo "${CANONICAL}${PROBE} → ${STATUS}"
           if [ "$STATUS" != "200" ]; then
             echo "::error::L'origine canonique répond ${STATUS} au lieu de 200 (boucle de redirection ?)."
@@ -198,7 +303,7 @@ jobs:
 
           for VARIANT in https://www.odc-admin.creacube.be http://odc-admin.creacube.be http://www.odc-admin.creacube.be; do
             sleep 2
-            RESULT=$(curl -sS -o /dev/null --max-time 15 -w '%{http_code} %{redirect_url}' "${VARIANT}${PROBE}")
+            RESULT=$(probe '%{http_code} %{redirect_url}' "${VARIANT}${PROBE}")
             echo "${VARIANT}${PROBE} → ${RESULT}"
             case "$RESULT" in
               "301 ${CANONICAL}${PROBE}"|"302 ${CANONICAL}${PROBE}") ;;

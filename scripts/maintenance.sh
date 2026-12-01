@@ -12,13 +12,16 @@
 #   status   affiche `closed` ou `open` ;
 #   payload  imprime le JSON, sans toucher au serveur (testé par Feature/Maintenance).
 #
-# Variables : FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, MAINTENANCE_SECRET (= le secret du
-# bypass : `/{secret}` sur l'API et en-tête X-Maintenance-Bypass pour le site des joueurs).
+# Variables : FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, FTP_PINNED_PUBKEY (clé publique du serveur,
+# `sha256//…`, relevée et vérifiée par l'action d'envoi, commande `pin`, juste avant), MAINTENANCE_SECRET
+# (= le secret du bypass : `/{secret}` sur l'API et en-tête X-Maintenance-Bypass pour le site des joueurs).
 # `down`, `up` et `status` impriment l'état final (`closed` ou `open`) en dernière ligne.
 #
 # Connexion chiffrée (FTPS explicite, comme l'action de déploiement) : `--ssl-reqd` coupe avant
 # l'envoi de l'identifiant si le serveur ne propose pas TLS. `--insecure` : le certificat de
-# l'hébergeur ne porte pas le nom saisi, il n'est donc pas vérifié.
+# l'hébergeur ne porte pas le nom saisi, la vérification du nom est donc remplacée par la clé épinglée
+# (`--pinnedpubkey`, contrôlée à chaque connexion, avant l'envoi de l'identifiant) : un serveur qui
+# n'est pas celui dont l'action a vérifié le certificat est refusé.
 set -euo pipefail
 
 RETRY_SECONDS=300
@@ -41,16 +44,34 @@ payload() {
 
 ftp_setup() {
   : "${FTP_SERVER:?FTP_SERVER manquant}" "${FTP_USERNAME:?FTP_USERNAME manquant}" "${FTP_PASSWORD:?FTP_PASSWORD manquant}"
+  : "${FTP_PINNED_PUBKEY:?FTP_PINNED_PUBKEY manquant : la vérification du certificat (commande pin) doit précéder}"
+  if [[ ! "$FTP_PINNED_PUBKEY" =~ ^sha256//[A-Za-z0-9+/]{43}=$ ]]; then
+    echo "::error::FTP_PINNED_PUBKEY n'a pas la forme attendue (sha256//…)." >&2
+    exit 1
+  fi
   CURL=(curl --silent --show-error --fail --max-time 60 --ssl-reqd --insecure
+    --proto '=ftp' --pinnedpubkey "$FTP_PINNED_PUBKEY"
     --user "${FTP_USERNAME}:${FTP_PASSWORD}")
 }
 
-# 0 si le fichier « down » est présent sur le serveur.
-is_closed() {
-  # Listage capturé d'abord : avec pipefail, un `grep -q` qui sort tôt ferait échouer curl (tube fermé).
+# Affiche « closed » ou « open ». Un échec de curl (clé refusée, identifiants, réseau) n'est PAS « open » :
+# l'état est inconnu et le script s'arrête. Sans cela, un `up` dont la lecture échoue annoncerait
+# « open » alors que l'Office reste fermé.
+current_state() {
   local listing
-  listing="$("${CURL[@]}" --list-only "ftp://${FTP_SERVER}/${REMOTE_DIR}/" | tr -d '\r')"
-  grep -qx "$REMOTE_FILE" <<< "$listing"
+  # Listage capturé d'abord : avec pipefail, un `grep -q` qui sort tôt ferait échouer curl (tube fermé).
+  if ! listing="$("${CURL[@]}" --list-only "ftp://${FTP_SERVER}/${REMOTE_DIR}/")"; then
+    echo "::error::Lecture de l'état de la maintenance impossible (clé refusée, identifiants ou réseau) : état inconnu, arrêt." >&2
+    return 1
+  fi
+  if grep -qx "$REMOTE_FILE" <<< "$(tr -d '\r' <<< "$listing")"; then echo closed; else echo open; fi
+}
+
+# 0 si le fichier « down » est présent sur le serveur ; arrête le script si l'état est inconnu.
+is_closed() {
+  local state
+  state="$(current_state)" || exit 1
+  [ "$state" = closed ]
 }
 
 case "${1:-}" in
