@@ -7,7 +7,7 @@ merge sur `main` déclenche un déploiement, la date de merge fait foi. L'histor
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine
 du workspace ; ce fichier n'en retient que le résumé daté.
 
-## [2026-12-02] — PR #XXX (Envoi par l'action du frontend, maintenance corrigée)
+## [2026-12-02] — PR #127 (Envoi par l'action du frontend, maintenance corrigée)
 
 ### Changed
 - Le déploiement et la maintenance passent par l'action d'envoi du dépôt du frontend, appelée par son commit complet : certificat du serveur vérifié et clé épinglée **avant** de fermer l'Office, `maintenance.sh` refuse de se connecter sans cette clé. Même fichier d'état que l'ancienne action.
