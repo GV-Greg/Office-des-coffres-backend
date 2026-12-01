@@ -25,18 +25,44 @@ on:
 permissions:
   contents: read
 
+# Même groupe que le déploiement (deploy.yml) : une fermeture ou une réouverture lancée à la main attend la fin
+# d'un déploiement en cours au lieu de le couper, et n'annule jamais un déploiement en attente (`queue: max`).
+concurrency:
+  group: deploy-production
+  queue: max
+
 jobs:
   maintenance:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Contrôler le secret du nom attendu dans le certificat
+        env:
+          FTP_CERT_NAME: ${{ secrets.FTP_CERT_NAME }}
+        run: |
+          [ -n "$FTP_CERT_NAME" ] || { echo "::error::Secret GitHub FTP_CERT_NAME absent : rien n'est fait (README, « Déploiement »)."; exit 1; }
+
+      # Certificat du serveur vérifié et clé publique relevée (action du dépôt du frontend, appelée par son commit
+      # complet) : maintenance.sh refuse de se connecter sans elle.
+      - name: Vérifier le certificat du serveur
+        id: pin
+        uses: GV-Greg/Office-des-coffres-vuejs/.github/actions/deploy-site@2c836a0a74c0afd8810b37135b815617b586bd40 # front #183
+        with:
+          command: pin
+          server: ${{ secrets.FTP_BACK_SERVER }}
+          username: ${{ secrets.FTP_BACK_USERNAME }}
+          password: ${{ secrets.FTP_BACK_PASSWORD }}
+          expected-name: ${{ secrets.FTP_CERT_NAME }}
 
       - name: Appliquer l'action demandée
         env:
           FTP_SERVER: ${{ secrets.FTP_BACK_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_BACK_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_BACK_PASSWORD }}
+          FTP_PINNED_PUBKEY: ${{ steps.pin.outputs.pinned-pubkey }}
           MAINTENANCE_SECRET: ${{ secrets.MAINTENANCE_SECRET }}
           ACTION: ${{ inputs.action }}
         run: ./scripts/maintenance.sh "$ACTION"

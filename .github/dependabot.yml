@@ -12,5 +12,7 @@ updates:
         patterns:
           - "*"
     ignore:
-      # Gardée dans la version essayée en FTPS jusqu'à son remplacement par un script.
-      - dependency-name: "SamKirkland/FTP-Deploy-Action"
+      # L'action d'envoi du dépôt du frontend, appelée par son commit : Dependabot proposerait la tête de `main`
+      # à presque chaque fusion du frontend, que l'action ait changé ou non. Mise à jour À LA MAIN (README,
+      # « Déploiement »), le job « retard » de deploy.yml avertit quand elle a évolué.
+      - dependency-name: "GV-Greg/Office-des-coffres-vuejs*"

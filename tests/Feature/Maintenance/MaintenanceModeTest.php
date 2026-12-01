@@ -131,11 +131,14 @@ test('le déploiement ferme l\'Office avant l\'envoi et le rouvre après', funct
     $deploy = file_get_contents(base_path('.github/workflows/deploy.yml'));
 
     $close = strpos($deploy, 'scripts/maintenance.sh down');
-    $upload = strpos($deploy, 'uses: SamKirkland/FTP-Deploy-Action');
+    $verify = strpos($deploy, '- name: Vérifier le certificat du serveur');
+    $upload = strpos($deploy, '- name: Deploy files');
     $reopen = strpos($deploy, 'scripts/maintenance.sh up');
     $probes = strpos($deploy, 'Vérifier la redirection vers l\'origine canonique');
 
-    expect($close)->toBeInt()->toBeLessThan($upload)
+    // Un certificat refusé arrête tout AVANT la fermeture : l'Office reste ouvert, rien n'est envoyé.
+    expect($verify)->toBeInt()->toBeLessThan($close)
+        ->and($close)->toBeInt()->toBeLessThan($upload)
         ->and($reopen)->toBeInt()->toBeGreaterThan($upload)->toBeLessThan($probes);
 
     // Un Office déjà fermé reste fermé : les sondes (200 attendu) sont alors ignorées.
@@ -154,7 +157,7 @@ test('les workflows se lisent comme du YAML valide, avec les étapes de maintena
 
     $steps = collect(Yaml::parseFile(base_path('.github/workflows/deploy.yml'))['jobs']['deploy']['steps'])->pluck('name');
 
-    expect($steps->all())->toContain('Fermer l\'Office (mode maintenance)', 'Rouvrir l\'Office', 'Deploy files via FTP');
+    expect($steps->all())->toContain('Fermer l\'Office (mode maintenance)', 'Rouvrir l\'Office', 'Vérifier le certificat du serveur', 'Deploy files');
 });
 
 // Accès administrateur sur la page 503 du panneau Blade (Greg, 18/11/2026).
