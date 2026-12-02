@@ -7,9 +7,11 @@ git config --global --add safe.directory /var/www/html 2>/dev/null || true
 
 if [ ! -f vendor/autoload.php ]; then
     echo "Running composer install..."
+    # Jamais de repli sur « composer update » : il réécrirait composer.lock.
     composer install --no-interaction --prefer-dist 2>&1 || {
-        echo "composer install failed, trying composer update..."
-        composer update --no-interaction --prefer-dist
+        echo "ERREUR : « composer install » a échoué (réseau ? composer.lock ?)." >&2
+        echo "Rien n'a été modifié. Corrigez la cause puis relancez le conteneur." >&2
+        exit 1
     }
 fi
 
