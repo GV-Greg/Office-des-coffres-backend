@@ -7,7 +7,7 @@ merge sur `main` déclenche un déploiement, la date de merge fait foi. L'histor
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine
 du workspace ; ce fichier n'en retient que le résumé daté.
 
-## [JJ/MM/2026 — date du merge à remplir] — PR #128 (Démarrage et installation du développement local)
+## [2026-12-02] — PR #128 (Démarrage et installation du développement local)
 
 ### Fixed
 - `docker-entrypoint.sh` : plus de repli sur `composer update` si `composer install` échoue (une panne réseau réécrivait `composer.lock`) ; le conteneur s'arrête avec un message clair, rien n'est modifié.
