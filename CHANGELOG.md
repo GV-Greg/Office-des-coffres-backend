@@ -7,6 +7,13 @@ merge sur `main` déclenche un déploiement, la date de merge fait foi. L'histor
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine
 du workspace ; ce fichier n'en retient que le résumé daté.
 
+## [JJ/MM/2026 — date du merge à remplir] — PR #128 (Démarrage et installation du développement local)
+
+### Fixed
+- `docker-entrypoint.sh` : plus de repli sur `composer update` si `composer install` échoue (une panne réseau réécrivait `composer.lock`) ; le conteneur s'arrête avec un message clair, rien n'est modifié.
+- `docker-entrypoint.sh` enregistré exécutable dans git (`100755`) : il démarre aussi sur un disque Linux, sans contournement.
+- README « Développement local » : `.env.example` n'est copié que si `.env` n'existe pas ; avertissement sur `MODULE_DATA_KEY` (un `.env` écrasé rend les données chiffrées illisibles).
+
 ## [2026-12-02] — PR #127 (Envoi par l'action du frontend, maintenance corrigée)
 
 ### Changed

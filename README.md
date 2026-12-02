@@ -150,10 +150,20 @@ Via Docker (`docker-compose.dev.yml` à la racine du workspace, conteneurs `odc-
 ```bash
 docker compose -f ../docker-compose.dev.yml up -d db backend
 docker exec odc-backend composer install
-docker exec odc-backend cp .env.example .env
-docker exec odc-backend php artisan key:generate
+docker exec odc-backend sh -c '[ -f .env ] || cp .env.example .env'   # jamais par-dessus un .env existant
+docker exec odc-backend php artisan key:generate                      # première installation seulement
 docker exec odc-backend php artisan migrate
 ```
+
+⚠️ **Poste déjà installé : ne recopier ni `.env.example` sur `.env`, ni relancer `key:generate`.**
+`MODULE_DATA_KEY` chiffre les données de module (relevés, inventaires, activités…) : un `.env` écrasé
+sans copie de cette clé rend les données déjà chiffrées de la base **définitivement illisibles**. Gardez
+une copie du `.env` hors du dépôt avant toute manipulation, puis vérifiez avec
+`docker exec odc-backend php artisan module-data:check`.
+
+Le démarrage du conteneur (`docker-entrypoint.sh`) lance `composer install` si `vendor/` est absent ;
+s'il échoue (réseau, `composer.lock`), le conteneur s'arrête avec un message : il ne bascule **jamais**
+sur `composer update`, qui réécrirait `composer.lock`.
 
 Les assets Vite (`resources/js`, `resources/sass`) doivent être compilés **depuis l'hôte**
 (Node n'est pas installé dans le conteneur `odc-backend`) :
