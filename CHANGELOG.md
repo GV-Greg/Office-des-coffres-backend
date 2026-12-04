@@ -7,6 +7,12 @@ merge sur `main` déclenche un déploiement, la date de merge fait foi. L'histor
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine
 du workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-04] — PR #129 (Correctifs de sécurité de Laravel et de Symfony)
+
+### Security
+- `composer audit` signalait six avis sur des paquets de production : `laravel/framework` 13.43.0 → 13.45.0 (dont un de gravité haute), `symfony/mailer` 8.1.10 → 8.1.12, `symfony/routing` 8.1.11 → 8.1.12, `symfony/http-kernel` et `symfony/http-foundation` 8.1.11 → 8.1.13. Seul `composer.lock` change.
+- La correction n'est effective qu'après `composer install --no-dev` sur le serveur : `vendor/` n'est pas déployé.
+
 ## [2026-12-02] — PR #128 (Démarrage et installation du développement local)
 
 ### Fixed
