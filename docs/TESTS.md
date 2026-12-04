@@ -9,6 +9,18 @@ le `README.md` (25/11/2026, Docs #6).
 Pendant le développement, ne lancer que les tests du domaine concerné. La suite complète est
 réservée à la fin d'une tâche cohérente ou juste avant un push.
 
+## Environnement des tests : aucun `.env.testing`
+
+Aucun `.env.testing` n'est versionné (`.gitignore` l'écarte). `phpunit.xml` impose `APP_ENV=testing` ; Laravel charge
+alors le `.env` de la machine (en CI, une copie de `.env.example`).
+
+- **Tout réglage dont un test dépend se fixe dans `phpunit.xml`**, avec une valeur d'essai. Sinon il vient du `.env` de la
+  machine, et le résultat peut changer d'un poste à l'autre.
+- **La paire de clés Passport est fabriquée par `tests/TestCase.php`**, une fois par processus : aucune clé privée dans le
+  dépôt, aucun fichier de clé écrit.
+- ⚠️ Hors des tests, `php artisan … --env=testing` lit désormais le `.env` de la machine, **donc sa base** : ne pas s'en
+  servir pour viser une base jetable.
+
 ## Scripts (`composer <script>`, à exécuter via `docker exec odc-backend composer <script>`)
 
 | Script | Ce qu'il fait | Périmètre |
