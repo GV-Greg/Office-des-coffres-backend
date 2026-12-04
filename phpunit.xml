@@ -32,6 +32,12 @@
              sinon le LOG_CHANNEL du conteneur l'emporte. -->
         <env name="LOG_CHANNEL" value="null" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
+        <!-- Aucun .env.testing n'est versionné : un réglage absent d'ici vient du .env de la machine (ou de
+             sa valeur par défaut). Ceux dont dépendent les tests sont donc fixés ici, avec des valeurs
+             d'essai sans valeur ailleurs. La paire de clés Passport est fabriquée par tests/TestCase.php. -->
+        <env name="MAIL_FROM_ADDRESS" value="essais@example.test"/>
+        <env name="PASSPORT_PASSWORD_CLIENT_ID" value="00000000-0000-4000-8000-000000000001"/>
+        <env name="PASSPORT_PASSWORD_CLIENT_SECRET" value="client-des-tests"/>
         <env name="MODULE_DATA_KEY" value="base64:b2RjLXRlc3QtbW9kdWxlLWRhdGEta2V5LTMyYnl0ZXM="/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
