@@ -7,6 +7,15 @@ merge sur `main` déclenche un déploiement, la date de merge fait foi. L'histor
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine
 du workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-05] — PR #130 (Suppression de `.env.testing`)
+
+### Security
+- `.env.testing`, qui versionnait une paire de clés Passport d'essai, est supprimé. La clé publiée n'était pas utilisée en production ; elle reste dans l'historique.
+
+### Changed
+- La paire de clés des tests est fabriquée par `tests/TestCase.php` ; `phpunit.xml` fixe l'adresse d'expéditeur et les identifiants du client Passport dont la suite dépendait. `.env.testing` est ignoré par git.
+- Sans ce fichier, `php artisan … --env=testing` lit le `.env` de la machine, donc sa base.
+
 ## [2026-12-04] — PR #129 (Correctifs de sécurité de Laravel et de Symfony)
 
 ### Security
