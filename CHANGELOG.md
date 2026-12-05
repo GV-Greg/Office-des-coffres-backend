@@ -9,6 +9,12 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-05] — Contrôles automatiques à la proposition de fusion
+
+### Added
+- Workflow `controles.yml`, non appelé par le déploiement : secrets dans les commits de la PR, motifs dangereux nouveaux, workflows, scripts modifiés, PHPStan, parité des langues, style des fichiers PHP ajoutés, audits des dépendances (aussi chaque lundi). Détail : `docs/CONTROLES.md`.
+- Lignes de base : erreurs PHPStan anciennes, clés de langue sans anglais, valeurs d'essai déjà dans l'historique. Aucun fichier de `app/` modifié.
+
 ## [2026-12-05] — Annonces de maintenance relayées sur Discord
 
 ### Added

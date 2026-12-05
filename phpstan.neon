@@ -1,5 +1,6 @@
 includes:
     - ./vendor/larastan/larastan/extension.neon
+    - ./tests/Controles/phpstan-baseline.neon
 
 parameters:
     paths:
@@ -7,6 +8,10 @@ parameters:
 
     # Level 9 is the highest level
     level: 6
+
+    # Les erreurs anciennes sont figées dans la ligne de base (docs/CONTROLES.md) ; en corriger une
+    # n'oblige pas à la régénérer.
+    reportUnmatchedIgnoredErrors: false
 
 #    ignoreErrors:
 #        - '#PHPDoc tag @var#'

@@ -1,0 +1,6 @@
+# Recherche de secrets (job « secrets » de controles.yml, docs/CONTROLES.md). Règles par défaut de gitleaks.
+# Aucune exception de règle ni de dossier : les valeurs d'essai anciennes sont désignées une à une, par
+# empreinte d'alerte, dans .gitleaksignore. La clé d'essai de phpunit.xml n'est signalée par aucune règle.
+
+[extend]
+useDefault = true

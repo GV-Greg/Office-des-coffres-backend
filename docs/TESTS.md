@@ -4,6 +4,9 @@ Référence structurelle chargée à la demande (voir `admin/strategies/tests.md
 raisonnement complet). Le décompte s'affiche à la fin de la suite et dans la CI : plus recopié dans
 le `README.md` (25/11/2026, Docs #6).
 
+Les contrôles automatiques d'une PR (analyse statique, secrets, parité des langues, audits) sont à part : voir
+`CONTROLES.md`. Leurs tests vivent dans `tests/Controles/`, hors des suites de `phpunit.xml`.
+
 ## Principe : adapter la portée du test au périmètre du changement
 
 Pendant le développement, ne lancer que les tests du domaine concerné. La suite complète est
