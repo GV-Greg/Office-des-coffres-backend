@@ -375,7 +375,7 @@ Le début et la fin d'une maintenance annoncée sont signalés sur le salon des 
 |---|---|
 | Quelles annonces | actives, `exact`. La **visibilité du bandeau ne compte pas** : une annonce visible très loin dans le futur sert d'essai complet sans rien montrer aux joueurs |
 | Déclencheur | les heures **prévues** ; un déploiement n'envoie rien |
-| Retard | au-delà de **30 min** après l'heure prévue, jamais envoyé (anciennes annonces, annonce créée ou réactivée trop tard, cron arrêté) ; « en cours » ne part plus après l'heure de fin si l'Office est ouvert |
+| Retard | au-delà de **30 min** après l'heure prévue, jamais envoyé (anciennes annonces, annonce créée ou réactivée trop tard, cron arrêté) ; la fermeture n'est plus annoncée après l'heure de fin si l'Office est ouvert |
 | Fin | seulement si « début » est parti et s'il y a une heure de fin ; Office encore en maintenance : **attend la réouverture, 6 h au plus**, puis 30 min de nouvelles tentatives |
 | Une seule fois | `start_notified_at` / `end_notified_at`, réservés avant l'envoi. Déplacer une heure **vers le futur** réarme le message (hook `saving` du modèle) |
 | Échec | nouvel essai à chaque passage ; journal au niveau `error` au premier échec et à l'abandon, **sans l'adresse** (ni message d'exception) |
