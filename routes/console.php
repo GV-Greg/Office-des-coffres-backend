@@ -72,6 +72,13 @@ Schedule::command('anim:purge-closed')
 Schedule::command('customs:inactivity')
     ->dailyAt(config('mandates.schedule_at'))->timezone(config('mandates.timezone'));
 
+/*
+| Annonces de maintenance relayées sur Discord (05/12/2026) : chaque minute, y compris pendant la maintenance
+| (Laravel saute sinon les tâches planifiées). Le verrou expire en 5 minutes : un passage tué ne bloque pas la suite
+| pendant les 24 h du défaut.
+*/
+Schedule::command('announcements:notify')->everyMinute()->evenInMaintenanceMode()->withoutOverlapping(5);
+
 // Jetons de réinitialisation du mot de passe expirés : effacés chaque jour (promesse de /legal/privacy §5, « nettoyage quotidien » ; fil mot-de-passe-oublie).
 // Commande de Laravel ; aucune durée en dur ici : elle lit `auth.passwords.users.expire` (60 min) du broker.
 Schedule::command('auth:clear-resets')

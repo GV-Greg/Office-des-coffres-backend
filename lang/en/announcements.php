@@ -1,7 +1,9 @@
 <?php
 
-// Seule la phrase de l'échéance part en anglais (le message du bandeau) : l'administration est en français.
+// La phrase de l'échéance part en anglais (le message du bandeau) ; l'administration est affichée en français.
 return [
+    'exact_ends_at_help' => 'On Discord, "Maintenance in progress" is sent at the start time and "Maintenance over" at the end time. Without an end time, there is no end message.',
+
     'when' => [
         'date_format' => 'D MMMM',
         'time_format' => 'HH:mm',

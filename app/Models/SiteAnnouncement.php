@@ -40,6 +40,30 @@ class SiteAnnouncement extends Model
 
     protected $guarded = ['id'];
 
+    /** Suivi des messages Discord : colonne de l'heure prévue => marques à effacer quand elle repart dans le futur. */
+    private const NOTIFICATION_MARKS = [
+        'maintenance_starts_at' => ['start_attempted_at', 'start_notified_at'],
+        'maintenance_ends_at' => ['end_held_at', 'end_attempted_at', 'end_notified_at'],
+    ];
+
+    /** Une annonce reprogrammée (début ou fin déplacés vers une heure future) réarme le message concerné. */
+    protected static function booted(): void
+    {
+        static::saving(function (self $announcement) {
+            foreach (self::NOTIFICATION_MARKS as $column => $marks) {
+                if (! $announcement->isDirty($column) || ! $announcement->{$column}?->isFuture()) {
+                    continue;
+                }
+                foreach ($marks as $mark) {
+                    // Seulement si la marque existe : avant `migrate`, ces colonnes ne sont pas là.
+                    if (($announcement->getAttributes()[$mark] ?? null) !== null) {
+                        $announcement->setAttribute($mark, null);
+                    }
+                }
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
@@ -48,6 +72,11 @@ class SiteAnnouncement extends Model
             'maintenance_ends_at' => 'datetime',
             'visible_from' => 'datetime',
             'visible_until' => 'datetime',
+            'start_attempted_at' => 'datetime',
+            'start_notified_at' => 'datetime',
+            'end_held_at' => 'datetime',
+            'end_attempted_at' => 'datetime',
+            'end_notified_at' => 'datetime',
         ];
     }
 

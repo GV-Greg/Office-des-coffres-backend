@@ -1,11 +1,23 @@
 # Changelog — Office des Coffres (backend)
 
-Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Une entrée par PR
-mergée sur `main` (`master` avant le 09/08/2026, voir `admin/strategies/git.md` §10 — ou merge
-direct pour les deux entrées antérieures aux PR GitHub). Pas de versionnage sémantique — chaque
-merge sur `main` déclenche un déploiement, la date de merge fait foi. L'historique détaillé
-(raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine
-du workspace ; ce fichier n'en retient que le résumé daté.
+Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Une entrée par PR vers
+`main` (`master` avant le 09/08/2026, voir `admin/strategies/git.md` §10 — ou merge direct pour les
+deux entrées antérieures aux PR GitHub), datée du jour du **commit** et sans numéro de PR (inconnu à
+ce moment ; le squash l'ajoute au commit de `main`). Une PR fusionnée plus tard garde cette date. Les
+entrées plus anciennes portent la date de merge et le numéro. Pas de versionnage sémantique — chaque
+merge sur `main` déclenche un déploiement. L'historique détaillé (raisonnement, incidents,
+décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
+n'en retient que le résumé daté.
+
+## [2026-12-05] — Annonces de maintenance relayées sur Discord
+
+### Added
+- Le début et la fin d'une maintenance annoncée (annonce active, date et heure précises) sont signalés en français sur un salon Discord, aux heures prévues. La commande `announcements:notify` passe chaque minute, y compris pendant la maintenance ; `announcements:discord-test` envoie un message d'essai.
+- Un message en retard de plus de 30 minutes n'est jamais envoyé ; le message de fin ne part qu'après celui de début et attend la réouverture de l'Office, 6 heures au plus. Reprogrammer une heure dans le futur réarme le message.
+- Clé `DISCORD_TECH_WEBHOOK_URL` (vide : rien n'est envoyé) et migration de suivi sur `site_announcements`.
+
+### Changed
+- L'aide du formulaire d'annonce dit qu'il n'y a pas de message de fin sans heure de fin.
 
 ## [2026-12-05] — PR #130 (Suppression de `.env.testing`)
 
