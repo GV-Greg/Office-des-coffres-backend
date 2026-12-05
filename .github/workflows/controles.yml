@@ -1,0 +1,280 @@
+name: Controles
+
+# Contrôles automatiques d'une proposition de fusion. Workflow à part, volontairement NON appelé par deploy.yml :
+# il bloque la fusion, jamais le déploiement. Détail, lancement en local et lignes de base : docs/CONTROLES.md.
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Le lundi, les audits de dépendances seuls : un avis peut paraître sans qu'aucune PR ne soit ouverte.
+    - cron: '17 6 * * 1'
+
+# Jeton GitHub en lecture seule : aucun workflow n'écrit sur le dépôt ni n'appelle l'API.
+permissions:
+  contents: read
+
+env:
+  PHP_EXTENSIONS: mbstring, dom, fileinfo, sqlite3, bcmath, intl, pcntl, zip, gd
+
+jobs:
+  secrets:
+    name: secrets
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # HEAD est la fusion d'essai de la PR : HEAD^1 la base, HEAD^2 la branche.
+      - name: Chercher des secrets dans les commits de la PR
+        run: CONTROLES_SORTIE="$RUNNER_TEMP/rapports" bash scripts/controles.sh secrets HEAD^1 HEAD^2
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: secrets
+          path: ${{ runner.temp }}/rapports
+          retention-days: 30
+
+  motifs:
+    name: motifs
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Chercher des motifs dangereux nouveaux (Semgrep)
+        run: SEMGREP_REGLES="$RUNNER_TEMP/regles" CONTROLES_SORTIE="$RUNNER_TEMP/rapports" bash scripts/controles.sh motifs HEAD^1
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: motifs
+          path: ${{ runner.temp }}/rapports
+          retention-days: 30
+
+  workflows:
+    name: workflows
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Vérifier les workflows (actionlint)
+        run: CONTROLES_SORTIE="$RUNNER_TEMP/rapports" bash scripts/controles.sh workflows HEAD
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: workflows
+          path: ${{ runner.temp }}/rapports
+          retention-days: 30
+
+  scripts:
+    name: scripts
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Vérifier les scripts modifiés (shellcheck)
+        run: CONTROLES_SORTIE="$RUNNER_TEMP/rapports" bash scripts/controles.sh scripts HEAD^1
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: scripts
+          path: ${{ runner.temp }}/rapports
+          retention-days: 30
+
+  # Aucun fichier d'environnement : l'analyse n'a besoin d'aucun réglage.
+  phpstan:
+    name: phpstan
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.4"
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+
+      - name: Get Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            composer-${{ runner.os }}-
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Analyse statique (PHPStan, avec la ligne de base)
+        run: |
+          mkdir -p "$RUNNER_TEMP/rapports"
+          if ! vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=json > "$RUNNER_TEMP/rapports/phpstan.json"; then
+            vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=github || true
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: phpstan
+          path: ${{ runner.temp }}/rapports
+          retention-days: 30
+
+  # Tests de tests/Controles, hors des suites de phpunit.xml : parité des langues et décision des audits.
+  parite-lang:
+    name: parite-lang
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.4"
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+
+      - name: Get Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            composer-${{ runner.os }}-
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Parité des langues et tests des contrôles
+        run: vendor/bin/pest tests/Controles --log-junit "$RUNNER_TEMP/rapports/controles.xml"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: parite-lang
+          path: ${{ runner.temp }}/rapports
+          retention-days: 30
+
+  # La règle de style du projet : les fichiers CRÉÉS seulement.
+  pint-nouveaux:
+    name: pint-nouveaux
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.4"
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+
+      - name: Get Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            composer-${{ runner.os }}-
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Style des fichiers PHP ajoutés (Pint, sans rien modifier)
+        run: |
+          mkdir -p "$RUNNER_TEMP/rapports"
+          git diff -z --name-only --diff-filter=A HEAD^1 HEAD -- '*.php' ':(exclude)*.blade.php' > "$RUNNER_TEMP/nouveaux"
+          if [ ! -s "$RUNNER_TEMP/nouveaux" ]; then
+            echo "Aucun fichier PHP ajouté."
+            exit 0
+          fi
+          if ! xargs -0 -a "$RUNNER_TEMP/nouveaux" vendor/bin/pint --test --format=json > "$RUNNER_TEMP/rapports/pint.json"; then
+            xargs -0 -a "$RUNNER_TEMP/nouveaux" vendor/bin/pint --test || true
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pint-nouveaux
+          path: ${{ runner.temp }}/rapports
+          retention-days: 30
+          if-no-files-found: ignore
+
+  audits:
+    name: audits
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.4"
+          coverage: none
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+
+      # Les deux commandes sortent en erreur dès qu'elles trouvent un avis : la décision est prise par
+      # scripts/audits.php, qui échoue aussi quand un rapport est absent ou illisible. npm : tout le verrou,
+      # les ressources servies étant construites avec des paquets déclarés en développement.
+      - name: Auditer les dépendances (Composer et npm)
+        run: |
+          mkdir -p "$RUNNER_TEMP/rapports"
+          composer audit --locked --format=json > "$RUNNER_TEMP/rapports/composer-audit.json" || true
+          npm audit --package-lock-only --json > "$RUNNER_TEMP/rapports/npm-audit.json" || true
+          php scripts/audits.php --exceptions=scripts/audit-exceptions.json \
+            --composer="$RUNNER_TEMP/rapports/composer-audit.json" \
+            --npm="$RUNNER_TEMP/rapports/npm-audit.json" \
+            --rapport="$RUNNER_TEMP/rapports/audits.json"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: audits
+          path: ${{ runner.temp }}/rapports
+          retention-days: 30

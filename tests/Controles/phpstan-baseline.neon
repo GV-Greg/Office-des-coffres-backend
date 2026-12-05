@@ -1,0 +1,3055 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Console/Commands/CheckCustomsInactivity.php
+
+		-
+			message: '#^Parameter \#1 \$province of method App\\Services\\MandateAuthority\:\:provinceHasSecurityTrio\(\) expects App\\Models\\Province, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Console/Commands/CheckCustomsInactivity.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Console/Commands/PurgeAccounts.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Console/Commands/PurgeAccounts.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: array\{''notify'', App\\Models\\User\}, Closure\(App\\Models\\User\)\: array\{''notify'', App\\Models\\User\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Console/Commands/PurgeAccounts.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: array\{''remind'', App\\Models\\User\}, Closure\(App\\Models\\User\)\: array\{''remind'', App\\Models\\User\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Console/Commands/PurgeAccounts.php
+
+		-
+			message: '#^Parameter \#1 \$lastSeen of class App\\Notifications\\InactiveAccountNotice constructor expects Illuminate\\Support\\Carbon, Carbon\\Carbon\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Console/Commands/PurgeAccounts.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Services\\AccountPurge\:\:charactersInOffice\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Console/Commands/PurgeAccounts.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Services\\AccountPurge\:\:delete\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Console/Commands/PurgeAccounts.php
+
+		-
+			message: '#^Parameter \#2 \$user of method App\\Console\\Commands\\PurgeAccounts\:\:row\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: ../../app/Console/Commands/PurgeAccounts.php
+
+		-
+			message: '#^Cannot call method copy\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: ../../app/Console/Commands/RealignOfficeStarts.php
+
+		-
+			message: '#^Cannot call method diffInSeconds\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: ../../app/Console/Commands/RealignOfficeStarts.php
+
+		-
+			message: '#^Cannot call method lessThan\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: ../../app/Console/Commands/RealignOfficeStarts.php
+
+		-
+			message: '#^Parameter \#1 \$date of static method Carbon\\Carbon\:\:instance\(\) expects DateTimeInterface, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: ../../app/Console/Commands/RealignOfficeStarts.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: ../../app/Console/Commands/RedateMineReports.php
+
+		-
+			message: '#^Offset ''report'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Console/Commands/RedateMineReports.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\MineReport\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: ../../app/Console/Commands/RedateMineReports.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\MineReport\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 2
+			path: ../../app/Console/Commands/RedateMineReports.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<int, mixed\>\>\:\:all\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: ../../app/Console/Commands/RedateMineReports.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<int, mixed\>\>\:\:values\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: ../../app/Console/Commands/RedateMineReports.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:values\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: ../../app/Console/Commands/RedateMineReports.php
+
+		-
+			message: '#^Method App\\Console\\Commands\\RemoveCustomsPseudo\:\:scrubRaw\(\) never assigns null to &\$out so it can be removed from the by\-ref type\.$#'
+			identifier: parameterByRef.unusedType
+			count: 1
+			path: ../../app/Console/Commands/RemoveCustomsPseudo.php
+
+		-
+			message: '#^Property App\\Models\\CustomsReport\:\:\$payload \(string\) does not accept array\<string, mixed\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: ../../app/Console/Commands/RemoveCustomsPseudo.php
+
+		-
+			message: '#^Cannot call method greaterThan\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: ../../app/Console/Commands/RestoreCouncilEnd.php
+
+		-
+			message: '#^Parameter \#1 \$instant of static method App\\Support\\MandateLabels\:\:date\(\) expects DateTimeInterface\|null, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Console/Commands/RestoreCouncilEnd.php
+
+		-
+			message: '#^Parameter \#2 \$validUntil of static method App\\Support\\MandateCalendar\:\:nominalHoldsUntil\(\) expects Carbon\\CarbonInterface, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Console/Commands/RestoreCouncilEnd.php
+
+		-
+			message: '#^Parameter \#1 \$items of class App\\Notifications\\MandateVerificationDigest constructor expects Illuminate\\Support\\Collection\<int, array\{mandate\: App\\Models\\Mandate, ended_at\: Illuminate\\Support\\Carbon, days\: int, overdue\: bool\}\>, Illuminate\\Support\\Collection\<int, array\{mandate\: App\\Models\\Mandate, ended_at\: Illuminate\\Support\\Carbon, days\: int, overdue\: true\}\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Console/Commands/SendMandateVerificationDigest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pseudo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Console/Commands/SendMinePricesDigest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Console/Commands/SendMinePricesDigest.php
+
+		-
+			message: '#^Parameter \#1 \$activity of method App\\Services\\DecodeActivityReader\:\:read\(\) expects App\\Models\\AnimDecodeActivity, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 3
+			path: ../../app/Http/Controllers/Api/Anim/DecodeAnonymousController.php
+
+		-
+			message: '#^Parameter \#2 \$activity of method App\\Services\\DecodeProposals\:\:submit\(\) expects App\\Models\\AnimDecodeActivity, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Http/Controllers/Api/Anim/DecodeAnonymousController.php
+
+		-
+			message: '#^Parameter \#2 \$activity of method App\\Services\\DecodeWorkflow\:\:close\(\) expects App\\Models\\AnimDecodeActivity, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Http/Controllers/Api/Anim/DecodeAnonymousController.php
+
+		-
+			message: '#^Parameter \#2 \$activity of method App\\Services\\DecodeWorkflow\:\:generateSecret\(\) expects App\\Models\\AnimDecodeActivity, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Http/Controllers/Api/Anim/DecodeAnonymousController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/Http/Controllers/Api/Anim/RewardsAnonymousController.php
+
+		-
+			message: '#^Parameter \#1 \$grid of method App\\Services\\RewardsGridReader\:\:read\(\) expects App\\Models\\AnimRewardsGrid, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 6
+			path: ../../app/Http/Controllers/Api/Anim/RewardsAnonymousController.php
+
+		-
+			message: '#^Parameter \#2 \$grid of method App\\Services\\RewardsGridWorkflow\:\:addLot\(\) expects App\\Models\\AnimRewardsGrid, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Http/Controllers/Api/Anim/RewardsAnonymousController.php
+
+		-
+			message: '#^Parameter \#2 \$grid of method App\\Services\\RewardsGridWorkflow\:\:addLots\(\) expects App\\Models\\AnimRewardsGrid, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Http/Controllers/Api/Anim/RewardsAnonymousController.php
+
+		-
+			message: '#^Parameter \#2 \$grid of method App\\Services\\RewardsGridWorkflow\:\:assign\(\) expects App\\Models\\AnimRewardsGrid, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Http/Controllers/Api/Anim/RewardsAnonymousController.php
+
+		-
+			message: '#^Parameter \#2 \$grid of method App\\Services\\RewardsGridWorkflow\:\:close\(\) expects App\\Models\\AnimRewardsGrid, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Http/Controllers/Api/Anim/RewardsAnonymousController.php
+
+		-
+			message: '#^Parameter \#2 \$grid of method App\\Services\\RewardsGridWorkflow\:\:draw\(\) expects App\\Models\\AnimRewardsGrid, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Http/Controllers/Api/Anim/RewardsAnonymousController.php
+
+		-
+			message: '#^Parameter \#2 \$grid of method App\\Services\\RewardsGridWorkflow\:\:markTaken\(\) expects App\\Models\\AnimRewardsGrid, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Http/Controllers/Api/Anim/RewardsAnonymousController.php
+
+		-
+			message: '#^Parameter \#2 \$grid of method App\\Services\\RewardsGridWorkflow\:\:removeLot\(\) expects App\\Models\\AnimRewardsGrid, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Http/Controllers/Api/Anim/RewardsAnonymousController.php
+
+		-
+			message: '#^Cannot call method utc\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: ../../app/Http/Controllers/Api/AnnouncementController.php
+
+		-
+			message: '#^Access to an undefined property Laravel\\Passport\\Contracts\\ScopeAuthorizable\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Call to an undefined method Laravel\\Passport\\Contracts\\ScopeAuthorizable\:\:revoke\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\AuthController\:\:issuePasswordGrantTokens\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\AuthController\:\:requestOauthToken\(\) has parameter \$params with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\AuthController\:\:requestOauthToken\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\AuthController\:\:userPayload\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Parameter \#2 \$user of static method App\\Support\\LastSeen\:\:markForRequest\(\) expects App\\Models\\User, Illuminate\\Foundation\\Auth\\User given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>password" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: ../../app/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\CharacterController\:\:characterPayload\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Http/Controllers/Api/CharacterController.php
+
+		-
+			message: '#^Parameter \#2 \$province of method App\\Services\\MandateAuthority\:\:customsDeciderLevel\(\) expects App\\Models\\Province, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Http/Controllers/Api/CustomsController.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: ../../app/Http/Controllers/Api/CustomsReportController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Api/InventorySettingsController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$taken_on\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/Http/Controllers/Api/InventorySettingsController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\ItemIconController\:\:present\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Http/Controllers/Api/ItemIconController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$announcement_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Api/MandateController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$character_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Api/MandateController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$decision_message\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Api/MandateController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$decision_message_locale\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Api/MandateController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$decision_reason\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/Http/Controllers/Api/MandateController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$declared_started_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Api/MandateController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$holds_until\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Api/MandateController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Api/MandateController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$in_office_from\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Api/MandateController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$renews_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Api/MandateController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$started_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Api/MandateController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$valid_until\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Api/MandateController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$city_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Api/MandateController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Api/MandateController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$key\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Api/MandateController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$province_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Api/MandateController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: ../../app/Http/Controllers/Api/MandateController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\CouncilOfficePeriod\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: ../../app/Http/Controllers/Api/MandateController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\CouncilOfficePeriod\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: ../../app/Http/Controllers/Api/MandateController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type string\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: ../../app/Http/Controllers/Api/MandateController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\MinePriceController\:\:canEdit\(\) has parameter \$characters with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: ../../app/Http/Controllers/Api/MinePriceController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\MinePriceController\:\:editors\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: ../../app/Http/Controllers/Api/MinePriceController.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: ../../app/Http/Controllers/Api/MineReportController.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: ../../app/Http/Controllers/Api/MineReportController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\MineReportController\:\:author\(\) has parameter \$report with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: ../../app/Http/Controllers/Api/MineReportController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\MineReportController\:\:author\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Http/Controllers/Api/MineReportController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\ProvinceHistoryController\:\:entry\(\) has parameter \$entry with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Http/Controllers/Api/ProvinceHistoryController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\ProvinceHistoryController\:\:entry\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Http/Controllers/Api/ProvinceHistoryController.php
+
+		-
+			message: '#^Unable to resolve the template type TFlatMapKey in call to method Illuminate\\Support\\Collection\<int,array\<string, bool\|string\>\>\:\:flatMap\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: ../../app/Http/Controllers/Web/AnimAdminController.php
+
+		-
+			message: '#^Unable to resolve the template type TFlatMapValue in call to method Illuminate\\Support\\Collection\<int,array\<string, bool\|string\>\>\:\:flatMap\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: ../../app/Http/Controllers/Web/AnimAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$city_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Web/DashboardController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pseudo\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/Http/Controllers/Web/DashboardController.php
+
+		-
+			message: '#^Cannot call method setTimezone\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: ../../app/Http/Controllers/Web/DashboardController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Web\\DashboardController\:\:expiringMandates\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Http/Controllers/Web/DashboardController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Web\\DashboardController\:\:inactiveActivities\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Http/Controllers/Web/DashboardController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Web\\DashboardController\:\:recentActivity\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Http/Controllers/Web/DashboardController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\MayorMandate\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: ../../app/Http/Controllers/Web/DashboardController.php
+
+		-
+			message: '#^Parameter \#2 \$direction of method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Character\>\:\:orderBy\(\) expects ''asc''\|''desc''\|SortDirection, ''ASC'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Http/Controllers/Web/DashboardController.php
+
+		-
+			message: '#^Parameter \#2 \$direction of method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\User\>\:\:orderBy\(\) expects ''asc''\|''desc''\|SortDirection, ''ASC'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Http/Controllers/Web/DashboardController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\MayorMandate\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: ../../app/Http/Controllers/Web/DashboardController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>\(Expression\)" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: ../../app/Http/Controllers/Web/DashboardController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>city_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: ../../app/Http/Controllers/Web/DashboardController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: ../../app/Http/Controllers/Web/DashboardController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>province_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: ../../app/Http/Controllers/Web/DashboardController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>pseudo" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 8
+			path: ../../app/Http/Controllers/Web/DashboardController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$holds_until\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/Http/Controllers/Web/MandateAdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Web/MandateAdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$renews_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Web/MandateAdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$started_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Web/MandateAdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Web/MandateAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$city_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Web/MandateAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Http/Controllers/Web/MandateAdminController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Web\\MandateAdminController\:\:insights\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Http/Controllers/Web/MandateAdminController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Web\\MandateAdminController\:\:validateDecision\(\) has parameter \$reasons with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Http/Controllers/Web/MandateAdminController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Web\\MandateAdminController\:\:verificationQueue\(\) should return Illuminate\\Support\\Collection\<int, array\{mandate\: App\\Models\\Mandate, ended_at\: Illuminate\\Support\\Carbon, days\: int, overdue\: bool\}\> but returns Illuminate\\Support\\Collection\<int, array\{mandate\: App\\Models\\Mandate, ended_at\: mixed, days\: int, overdue\: bool\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Http/Controllers/Web/MandateAdminController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),array\<string, mixed\>\>\:\:sortBy\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: ../../app/Http/Controllers/Web/MandateAdminController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),mixed\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: ../../app/Http/Controllers/Web/MandateAdminController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<\(int\|string\),array\<string, mixed\>\>\:\:values\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: ../../app/Http/Controllers/Web/MandateAdminController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<\(int\|string\),mixed\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: ../../app/Http/Controllers/Web/MandateAdminController.php
+
+		-
+			message: '#^Parameter \#1 \$view of function view expects view\-string\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Http/Controllers/Web/MapController.php
+
+		-
+			message: '#^Method App\\Http\\Middleware\\PreventRequestsDuringMaintenance\:\:hasValidBypassCookie\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Http/Middleware/PreventRequestsDuringMaintenance.php
+
+		-
+			message: '#^Method App\\Http\\Middleware\\PreventRequestsDuringMaintenance\:\:hasValidBypassHeader\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Http/Middleware/PreventRequestsDuringMaintenance.php
+
+		-
+			message: '#^Method App\\Http\\Middleware\\PreventRequestsDuringMaintenance\:\:hasValidBypassHeader\(\) has parameter \$request with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: ../../app/Http/Middleware/PreventRequestsDuringMaintenance.php
+
+		-
+			message: '#^Method App\\Models\\AnimActivityType\:\:decodeActivities\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\AnimDecodeActivity, App\\Models\\AnimActivityType\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\AnimDecodeActivity, \$this\(App\\Models\\AnimActivityType\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/AnimActivityType.php
+
+		-
+			message: '#^Method App\\Models\\AnimDecodeActivity\:\:character\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/AnimDecodeActivity.php
+
+		-
+			message: '#^Method App\\Models\\AnimDecodeActivity\:\:city\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\City, App\\Models\\AnimDecodeActivity\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\City, \$this\(App\\Models\\AnimDecodeActivity\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/AnimDecodeActivity.php
+
+		-
+			message: '#^Method App\\Models\\AnimDecodeActivity\:\:kingdom\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Kingdom, App\\Models\\AnimDecodeActivity\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Kingdom, \$this\(App\\Models\\AnimDecodeActivity\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/AnimDecodeActivity.php
+
+		-
+			message: '#^Method App\\Models\\AnimDecodeActivity\:\:province\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Province, App\\Models\\AnimDecodeActivity\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Province, \$this\(App\\Models\\AnimDecodeActivity\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/AnimDecodeActivity.php
+
+		-
+			message: '#^Method App\\Models\\AnimDecodeActivity\:\:secrets\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/AnimDecodeActivity.php
+
+		-
+			message: '#^Method App\\Models\\AnimDecodeActivity\:\:type\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\AnimActivityType, App\\Models\\AnimDecodeActivity\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\AnimActivityType, \$this\(App\\Models\\AnimDecodeActivity\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/AnimDecodeActivity.php
+
+		-
+			message: '#^Method App\\Models\\AnimDecodeProposal\:\:secret\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\AnimDecodeSecret, App\\Models\\AnimDecodeProposal\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\AnimDecodeSecret, \$this\(App\\Models\\AnimDecodeProposal\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/AnimDecodeProposal.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\AnimDecodeProposal\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: ../../app/Models/AnimDecodeSecret.php
+
+		-
+			message: '#^Method App\\Models\\AnimDecodeSecret\:\:activity\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\AnimDecodeActivity, App\\Models\\AnimDecodeSecret\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\AnimDecodeActivity, \$this\(App\\Models\\AnimDecodeSecret\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/AnimDecodeSecret.php
+
+		-
+			message: '#^Method App\\Models\\AnimDecodeSecret\:\:proposals\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\AnimDecodeProposal\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\AnimDecodeProposal, \$this\(App\\Models\\AnimDecodeSecret\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/AnimDecodeSecret.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\AnimRewardsList\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: ../../app/Models/AnimRewardsGrid.php
+
+		-
+			message: '#^Method App\\Models\\AnimRewardsGrid\:\:character\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Character, App\\Models\\AnimRewardsGrid\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Character, \$this\(App\\Models\\AnimRewardsGrid\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/AnimRewardsGrid.php
+
+		-
+			message: '#^Method App\\Models\\AnimRewardsGrid\:\:city\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\City, App\\Models\\AnimRewardsGrid\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\City, \$this\(App\\Models\\AnimRewardsGrid\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/AnimRewardsGrid.php
+
+		-
+			message: '#^Method App\\Models\\AnimRewardsGrid\:\:kingdom\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Kingdom, App\\Models\\AnimRewardsGrid\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Kingdom, \$this\(App\\Models\\AnimRewardsGrid\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/AnimRewardsGrid.php
+
+		-
+			message: '#^Method App\\Models\\AnimRewardsGrid\:\:lots\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\AnimRewardsList\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\AnimRewardsList, \$this\(App\\Models\\AnimRewardsGrid\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/AnimRewardsGrid.php
+
+		-
+			message: '#^Method App\\Models\\AnimRewardsGrid\:\:province\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Province, App\\Models\\AnimRewardsGrid\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Province, \$this\(App\\Models\\AnimRewardsGrid\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/AnimRewardsGrid.php
+
+		-
+			message: '#^Method App\\Models\\AnimRewardsGrid\:\:type\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\AnimActivityType, App\\Models\\AnimRewardsGrid\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\AnimActivityType, \$this\(App\\Models\\AnimRewardsGrid\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/AnimRewardsGrid.php
+
+		-
+			message: '#^Method App\\Models\\AnimRewardsList\:\:grid\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\AnimRewardsGrid, App\\Models\\AnimRewardsList\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\AnimRewardsGrid, \$this\(App\\Models\\AnimRewardsList\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/AnimRewardsList.php
+
+		-
+			message: '#^Class App\\Models\\Character uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/Character.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CouncilMandate\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: ../../app/Models/Character.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\MayorMandate\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: ../../app/Models/Character.php
+
+		-
+			message: '#^Method App\\Models\\Character\:\:city\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\City, App\\Models\\Character\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\City, \$this\(App\\Models\\Character\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/Character.php
+
+		-
+			message: '#^Method App\\Models\\Character\:\:councilMandates\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CouncilMandate\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CouncilMandate, \$this\(App\\Models\\Character\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/Character.php
+
+		-
+			message: '#^Method App\\Models\\Character\:\:mayorMandates\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\MayorMandate\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\MayorMandate, \$this\(App\\Models\\Character\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/Character.php
+
+		-
+			message: '#^Method App\\Models\\Character\:\:user\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, App\\Models\\Character\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\User, \$this\(App\\Models\\Character\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/Character.php
+
+		-
+			message: '#^PHPDoc type array\<string, string\> of property App\\Models\\Character\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: ../../app/Models/Character.php
+
+		-
+			message: '#^Property App\\Models\\Character\:\:\$fillable \(array\<string, string\>\) does not accept default value of type array\<int, string\>\.$#'
+			identifier: property.defaultValue
+			count: 1
+			path: ../../app/Models/Character.php
+
+		-
+			message: '#^Method App\\Models\\CharacterInventorySettings\:\:character\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CharacterInventorySettings.php
+
+		-
+			message: '#^Class App\\Models\\City uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/City.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Character\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: ../../app/Models/City.php
+
+		-
+			message: '#^Method App\\Models\\City\:\:characters\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Character\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Character, \$this\(App\\Models\\City\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/City.php
+
+		-
+			message: '#^Method App\\Models\\City\:\:province\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Province, App\\Models\\City\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Province, \$this\(App\\Models\\City\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/City.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\City\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: ../../app/Models/City.php
+
+		-
+			message: '#^Method App\\Models\\CityInventorySettings\:\:city\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CityInventorySettings.php
+
+		-
+			message: '#^Method App\\Models\\CityInventorySettings\:\:updatedBy\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CityInventorySettings.php
+
+		-
+			message: '#^Method App\\Models\\CityInventorySnapshot\:\:character\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CityInventorySnapshot.php
+
+		-
+			message: '#^Method App\\Models\\CityInventorySnapshot\:\:city\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CityInventorySnapshot.php
+
+		-
+			message: '#^Method App\\Models\\CityInventorySnapshot\:\:replacedBy\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CityInventorySnapshot.php
+
+		-
+			message: '#^Method App\\Models\\CityInventorySnapshot\:\:replaces\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasOne does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CityInventorySnapshot.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CouncilOfficePeriod\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: ../../app/Models/CouncilMandate.php
+
+		-
+			message: '#^Method App\\Models\\CouncilMandate\:\:officePeriods\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CouncilOfficePeriod\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\CouncilOfficePeriod, \$this\(App\\Models\\CouncilMandate\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/CouncilMandate.php
+
+		-
+			message: '#^Method App\\Models\\CouncilMandate\:\:pendingOffice\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CouncilMandate.php
+
+		-
+			message: '#^Method App\\Models\\CouncilMandate\:\:place\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CouncilMandate.php
+
+		-
+			message: '#^Method App\\Models\\CouncilMandate\:\:province\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Province, App\\Models\\CouncilMandate\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Province, \$this\(App\\Models\\CouncilMandate\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/CouncilMandate.php
+
+		-
+			message: '#^Method App\\Models\\CouncilMandate\:\:scopeInOfficeNow\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CouncilMandate.php
+
+		-
+			message: '#^Method App\\Models\\CouncilMandate\:\:scopeInOfficeNow\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CouncilMandate.php
+
+		-
+			message: '#^Method App\\Models\\CouncilOfficePeriod\:\:mandate\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\CouncilMandate, App\\Models\\CouncilOfficePeriod\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\CouncilMandate, \$this\(App\\Models\\CouncilOfficePeriod\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/CouncilOfficePeriod.php
+
+		-
+			message: '#^Method App\\Models\\CouncilOfficePeriod\:\:office\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\CouncilOffice, App\\Models\\CouncilOfficePeriod\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\CouncilOffice, \$this\(App\\Models\\CouncilOfficePeriod\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/CouncilOfficePeriod.php
+
+		-
+			message: '#^Method App\\Models\\CouncilOfficePeriod\:\:scopeInForce\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CouncilOfficePeriod.php
+
+		-
+			message: '#^Method App\\Models\\CouncilOfficePeriod\:\:scopeInForce\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CouncilOfficePeriod.php
+
+		-
+			message: '#^Method App\\Models\\CustomsOfficer\:\:character\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CustomsOfficer.php
+
+		-
+			message: '#^Method App\\Models\\CustomsOfficer\:\:city\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CustomsOfficer.php
+
+		-
+			message: '#^Method App\\Models\\CustomsOfficer\:\:decidedBy\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CustomsOfficer.php
+
+		-
+			message: '#^Method App\\Models\\CustomsOfficer\:\:province\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CustomsOfficer.php
+
+		-
+			message: '#^Method App\\Models\\CustomsOfficer\:\:scopeApproved\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CustomsOfficer.php
+
+		-
+			message: '#^Method App\\Models\\CustomsOfficer\:\:scopeApproved\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CustomsOfficer.php
+
+		-
+			message: '#^Method App\\Models\\CustomsOfficer\:\:scopePending\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CustomsOfficer.php
+
+		-
+			message: '#^Method App\\Models\\CustomsOfficer\:\:scopePending\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CustomsOfficer.php
+
+		-
+			message: '#^Parameter \#1 \$date of static method Carbon\\Carbon\:\:instance\(\) expects DateTimeInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Models/CustomsOfficer.php
+
+		-
+			message: '#^Method App\\Models\\CustomsReport\:\:character\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CustomsReport.php
+
+		-
+			message: '#^Method App\\Models\\CustomsReport\:\:city\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CustomsReport.php
+
+		-
+			message: '#^Method App\\Models\\CustomsReport\:\:replacedBy\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CustomsReport.php
+
+		-
+			message: '#^Method App\\Models\\CustomsWatchlistEntry\:\:addedBy\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CustomsWatchlistEntry.php
+
+		-
+			message: '#^Method App\\Models\\CustomsWatchlistEntry\:\:province\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/CustomsWatchlistEntry.php
+
+		-
+			message: '#^Offset ''pseudo'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Models/CustomsWatchlistEntry.php
+
+		-
+			message: '#^Offset ''reason'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Models/CustomsWatchlistEntry.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 1
+			path: ../../app/Models/CustomsWatchlistEntry.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between \*NEVER\* and '''' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: ../../app/Models/CustomsWatchlistEntry.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between null and null will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: ../../app/Models/CustomsWatchlistEntry.php
+
+		-
+			message: '#^Method App\\Models\\ItemIcon\:\:names\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Models/ItemIcon.php
+
+		-
+			message: '#^Class App\\Models\\Kingdom uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/Kingdom.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Province\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: ../../app/Models/Kingdom.php
+
+		-
+			message: '#^Method App\\Models\\Kingdom\:\:provinces\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Province\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Province, \$this\(App\\Models\\Kingdom\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/Kingdom.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\Kingdom\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: ../../app/Models/Kingdom.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$holds_until\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Models/Mandate.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$in_office_from\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Models/Mandate.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$note\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/Models/Mandate.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Models/Mandate.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$valid_until\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Models/Mandate.php
+
+		-
+			message: '#^Method App\\Models\\Mandate\:\:character\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Character, App\\Models\\Mandate\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Character, \$this\(App\\Models\\Mandate\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/Mandate.php
+
+		-
+			message: '#^Method App\\Models\\Mandate\:\:place\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/Mandate.php
+
+		-
+			message: '#^Method App\\Models\\Mandate\:\:renews\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/Mandate.php
+
+		-
+			message: '#^Method App\\Models\\Mandate\:\:scopeInOfficeNow\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/Mandate.php
+
+		-
+			message: '#^Method App\\Models\\Mandate\:\:scopeInOfficeNow\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/Mandate.php
+
+		-
+			message: '#^Method App\\Models\\Mandate\:\:scopeRunning\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/Mandate.php
+
+		-
+			message: '#^Method App\\Models\\Mandate\:\:scopeRunning\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/Mandate.php
+
+		-
+			message: '#^Method App\\Models\\MayorMandate\:\:city\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/MayorMandate.php
+
+		-
+			message: '#^Method App\\Models\\MayorMandate\:\:place\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/MayorMandate.php
+
+		-
+			message: '#^Method App\\Models\\MineReport\:\:character\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/MineReport.php
+
+		-
+			message: '#^Method App\\Models\\MineReport\:\:province\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Province, App\\Models\\MineReport\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Province, \$this\(App\\Models\\MineReport\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/MineReport.php
+
+		-
+			message: '#^Method App\\Models\\MineReport\:\:replacedBy\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\MineReport, App\\Models\\MineReport\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\MineReport, \$this\(App\\Models\\MineReport\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/MineReport.php
+
+		-
+			message: '#^Class App\\Models\\Province uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/Province.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\City\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: ../../app/Models/Province.php
+
+		-
+			message: '#^Method App\\Models\\Province\:\:cities\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\City\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\City, \$this\(App\\Models\\Province\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/Province.php
+
+		-
+			message: '#^Method App\\Models\\Province\:\:kingdom\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Kingdom, App\\Models\\Province\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Kingdom, \$this\(App\\Models\\Province\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/Province.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\Province\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: ../../app/Models/Province.php
+
+		-
+			message: '#^Method App\\Models\\ProvinceInventorySettings\:\:province\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/ProvinceInventorySettings.php
+
+		-
+			message: '#^Method App\\Models\\ProvinceInventorySettings\:\:updatedBy\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/ProvinceInventorySettings.php
+
+		-
+			message: '#^Method App\\Models\\ProvinceInventorySnapshot\:\:character\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/ProvinceInventorySnapshot.php
+
+		-
+			message: '#^Method App\\Models\\ProvinceInventorySnapshot\:\:province\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/ProvinceInventorySnapshot.php
+
+		-
+			message: '#^Method App\\Models\\ProvinceInventorySnapshot\:\:replacedBy\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/ProvinceInventorySnapshot.php
+
+		-
+			message: '#^Method App\\Models\\ProvinceInventorySnapshot\:\:replaces\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasOne does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/ProvinceInventorySnapshot.php
+
+		-
+			message: '#^Class App\\Models\\ProvinceMinePrice uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/ProvinceMinePrice.php
+
+		-
+			message: '#^Method App\\Models\\ProvinceMinePrice\:\:createdBy\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/ProvinceMinePrice.php
+
+		-
+			message: '#^Method App\\Models\\ProvinceMinePrice\:\:province\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Province, App\\Models\\ProvinceMinePrice\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Province, \$this\(App\\Models\\ProvinceMinePrice\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/ProvinceMinePrice.php
+
+		-
+			message: '#^Method App\\Models\\ProvinceMinePrice\:\:updatedBy\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Character, App\\Models\\ProvinceMinePrice\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Character, \$this\(App\\Models\\ProvinceMinePrice\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/ProvinceMinePrice.php
+
+		-
+			message: '#^Method App\\Models\\ProvinceSecuritySettings\:\:province\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/ProvinceSecuritySettings.php
+
+		-
+			message: '#^Method App\\Models\\ProvinceSecuritySettings\:\:updatedBy\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/ProvinceSecuritySettings.php
+
+		-
+			message: '#^Cannot call method gt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: ../../app/Models/SiteAnnouncement.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: ../../app/Models/SiteAnnouncement.php
+
+		-
+			message: '#^Method App\\Models\\SiteAnnouncement\:\:effectiveEnd\(\) should return Carbon\\CarbonInterface\|null but returns string\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/SiteAnnouncement.php
+
+		-
+			message: '#^Method App\\Models\\SiteAnnouncement\:\:scopeVisibleAt\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/SiteAnnouncement.php
+
+		-
+			message: '#^Method App\\Models\\SiteAnnouncement\:\:scopeVisibleAt\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/SiteAnnouncement.php
+
+		-
+			message: '#^Parameter \#1 \$date of method App\\Models\\SiteAnnouncement\:\:paris\(\) expects Carbon\\CarbonInterface, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: ../../app/Models/SiteAnnouncement.php
+
+		-
+			message: '#^Class App\\Models\\User uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Models/User.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Character\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: ../../app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:characters\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Character\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Character, \$this\(App\\Models\\User\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Models/User.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\User\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: ../../app/Models/User.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\User\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: ../../app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$province_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Notifications/CustomsInactivityNotice.php
+
+		-
+			message: '#^Method App\\Notifications\\EmailChanged\:\:via\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Notifications/EmailChanged.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: ../../app/Notifications/MandateDecision.php
+
+		-
+			message: '#^Method App\\Notifications\\MandateDecision\:\:badgeParts\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Notifications/MandateDecision.php
+
+		-
+			message: '#^Method App\\Notifications\\MandateDecision\:\:who\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Notifications/MandateDecision.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>pseudo" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: ../../app/Notifications/MandateDecision.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$holds_until\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/Notifications/MandateReminder.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>pseudo" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: ../../app/Notifications/MandateReminder.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: ../../app/Notifications/MinePricesDigest.php
+
+		-
+			message: '#^Method App\\Notifications\\PasswordChanged\:\:via\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Notifications/PasswordChanged.php
+
+		-
+			message: '#^Method App\\Notifications\\PasswordResetLink\:\:via\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Notifications/PasswordResetLink.php
+
+		-
+			message: '#^Method App\\Notifications\\PolicyUpdated\:\:__construct\(\) has parameter \$alsoCovered with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Notifications/PolicyUpdated.php
+
+		-
+			message: '#^Method App\\Notifications\\VerifyEmailChange\:\:via\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Notifications/VerifyEmailChange.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$city_name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$province\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$province_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Cannot call method toIso8601ZuluString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 11
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Method App\\Services\\AccountExport\:\:accountSection\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Method App\\Services\\AccountExport\:\:build\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Method App\\Services\\AccountExport\:\:charactersSection\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Method App\\Services\\AccountExport\:\:mandatesSection\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Method App\\Services\\AccountExport\:\:notIncludedSection\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Offset ''sections'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\CharacterInventorySettings\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\CustomsOfficer\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\CustomsReport\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:sortBy\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Parameter \#1 \$source of method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:concat\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\CharacterInventorySettings\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\CustomsOfficer\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\CustomsReport\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:all\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 3
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:concat\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:values\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 3
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type string\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: ../../app/Services/AccountExport.php
+
+		-
+			message: '#^Method App\\Services\\AccountPurge\:\:deletionDate\(\) should return Illuminate\\Support\\Carbon but returns Carbon\\Carbon\.$#'
+			identifier: return.type
+			count: 2
+			path: ../../app/Services/AccountPurge.php
+
+		-
+			message: '#^Method App\\Services\\AccountPurge\:\:inactiveToDelete\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Services/AccountPurge.php
+
+		-
+			message: '#^Method App\\Services\\AccountPurge\:\:inactiveToNotify\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Services/AccountPurge.php
+
+		-
+			message: '#^Method App\\Services\\AccountPurge\:\:unverifiedToDelete\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Services/AccountPurge.php
+
+		-
+			message: '#^Method App\\Services\\AccountPurge\:\:unverifiedToRemind\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Services/AccountPurge.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$started_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/AdminNotifier.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$key\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/AdminNotifier.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$password_hash\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/Services/AnimAccess.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$character_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/AnimActor.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_anonymous\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/Services/AnimActor.php
+
+		-
+			message: '#^Method App\\Services\\CustomsAccess\:\:canReadIn\(\) has parameter \$access with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/CustomsAccess.php
+
+		-
+			message: '#^Method App\\Services\\CustomsAccess\:\:canWriteIn\(\) has parameter \$access with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/CustomsAccess.php
+
+		-
+			message: '#^Method App\\Services\\CustomsAccess\:\:citiesOf\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Services/CustomsAccess.php
+
+		-
+			message: '#^Method App\\Services\\CustomsAccess\:\:earliestDay\(\) has parameter \$access with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/CustomsAccess.php
+
+		-
+			message: '#^Method App\\Services\\CustomsAccess\:\:readableCities\(\) has parameter \$access with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/CustomsAccess.php
+
+		-
+			message: '#^Method App\\Services\\CustomsAccess\:\:readableCities\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Services/CustomsAccess.php
+
+		-
+			message: '#^Method App\\Services\\CustomsAccess\:\:writableCities\(\) has parameter \$access with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/CustomsAccess.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$city_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/CustomsOfficers.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$province_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/CustomsOfficers.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pseudo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/CustomsOfficers.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: ../../app/Services/CustomsOfficers.php
+
+		-
+			message: '#^Parameter \#1 \$province of method App\\Services\\CustomsOfficers\:\:inactivityDays\(\) expects App\\Models\\Province, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Services/CustomsOfficers.php
+
+		-
+			message: '#^Parameter \#2 \$province of method App\\Services\\MandateAuthority\:\:customsDeciderLevel\(\) expects App\\Models\\Province, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: ../../app/Services/CustomsOfficers.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: ../../app/Services/CustomsProvinceOverview.php
+
+		-
+			message: '#^Method App\\Services\\CustomsProvinceOverview\:\:latestSections\(\) has parameter \$access with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/CustomsProvinceOverview.php
+
+		-
+			message: '#^Offset ''armies_groups''\|''guet''\|''visions'' on array\{last_day\: mixed\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: ../../app/Services/CustomsProvinceOverview.php
+
+		-
+			message: '#^Offset ''armies_groups''\|''guet''\|''visions'' on array\{\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: ../../app/Services/CustomsProvinceOverview.php
+
+		-
+			message: '#^Offset ''sections'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Services/CustomsProvinceOverview.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{\}\) to function array_values is empty, call has no effect\.$#'
+			identifier: arrayValues.empty
+			count: 1
+			path: ../../app/Services/CustomsProvinceOverview.php
+
+		-
+			message: '#^Parameter &\$marks by\-ref type of method App\\Services\\CustomsProvinceOverview\:\:mark\(\) expects array\<int, array\<string, mixed\>\>, array\<int\|string, array\<string, mixed\>\> given\.$#'
+			identifier: parameterByRef.type
+			count: 1
+			path: ../../app/Services/CustomsProvinceOverview.php
+
+		-
+			message: '#^Property App\\Services\\CustomsProvinceOverview\:\:\$reports is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: ../../app/Services/CustomsProvinceOverview.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between array\{\} and array\{\} will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: ../../app/Services/CustomsProvinceOverview.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: ../../app/Services/CustomsProvinceOverview.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: ../../app/Services/CustomsReports.php
+
+		-
+			message: '#^Method App\\Services\\CustomsReports\:\:days\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/CustomsReports.php
+
+		-
+			message: '#^Method App\\Services\\CustomsReports\:\:diff\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 2
+			path: ../../app/Services/CustomsReports.php
+
+		-
+			message: '#^Method App\\Services\\CustomsReports\:\:record\(\) has parameter \$sections with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/CustomsReports.php
+
+		-
+			message: '#^Offset ''armies_groups'' on array\{\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: ../../app/Services/CustomsReports.php
+
+		-
+			message: '#^Offset ''guet'' on array\{\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: ../../app/Services/CustomsReports.php
+
+		-
+			message: '#^Offset ''parser_version'' on array\{raw\: string, parser_version\: int, report\: array\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Services/CustomsReports.php
+
+		-
+			message: '#^Offset ''sections'' on string in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: ../../app/Services/CustomsReports.php
+
+		-
+			message: '#^Offset ''sections'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 4
+			path: ../../app/Services/CustomsReports.php
+
+		-
+			message: '#^Offset ''visions'' on array\{\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: ../../app/Services/CustomsReports.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between array\{\} and array\{\} will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: ../../app/Services/CustomsReports.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 5
+			path: ../../app/Services/CustomsReports.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 5
+			path: ../../app/Services/CustomsReports.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pseudo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/CustomsWatchlist.php
+
+		-
+			message: '#^Cannot assign offset ''reason'' to string\.$#'
+			identifier: offsetAssign.dimType
+			count: 1
+			path: ../../app/Services/CustomsWatchlist.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: ../../app/Services/CustomsWatchlist.php
+
+		-
+			message: '#^Method App\\Services\\CustomsWatchlist\:\:present\(\) has parameter \$access with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/CustomsWatchlist.php
+
+		-
+			message: '#^Method App\\Services\\CustomsWatchlist\:\:update\(\) has parameter \$changes with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/CustomsWatchlist.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$proposals\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pseudo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Method App\\Services\\DecodeActivityReader\:\:base\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Method App\\Services\\DecodeActivityReader\:\:current\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Method App\\Services\\DecodeActivityReader\:\:fromSnapshot\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Method App\\Services\\DecodeActivityReader\:\:opened\(\) has parameter \$secrets with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Method App\\Services\\DecodeActivityReader\:\:opened\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Method App\\Services\\DecodeActivityReader\:\:place\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Method App\\Services\\DecodeActivityReader\:\:ranking\(\) has parameter \$secrets with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Method App\\Services\\DecodeActivityReader\:\:ranking\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Method App\\Services\\DecodeActivityReader\:\:read\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Method App\\Services\\DecodeActivityReader\:\:snapshot\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Offset ''name'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Offset ''opened'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Offset ''organizer'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Offset ''place'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Offset ''ranking'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:first\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|null, Closure\(App\\Models\\AnimDecodeSecret\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Parameter \#1 \$secret of method App\\Services\\DecodeActivityReader\:\:current\(\) expects App\\Models\\AnimDecodeSecret, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Services/DecodeActivityReader.php
+
+		-
+			message: '#^Method App\\Services\\DecodeExporter\:\:attempts\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/DecodeExporter.php
+
+		-
+			message: '#^Method App\\Services\\DecodeExporter\:\:link\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/DecodeExporter.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: ../../app/Services/DecodePasswordReset.php
+
+		-
+			message: '#^Method App\\Services\\DecodePasswordReset\:\:issueForAdmin\(\) should return array\{url\: string, expires_at\: Illuminate\\Support\\Carbon\} but returns array\{url\: string, expires_at\: string\|null\}\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Services/DecodePasswordReset.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Support\\HigherOrderCollectionProxy\<string, Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\>\:\:\$proposals\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/DecodeWorkflow.php
+
+		-
+			message: '#^Method App\\Services\\DecodeWorkflow\:\:assertCreatable\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/DecodeWorkflow.php
+
+		-
+			message: '#^Method App\\Services\\DecodeWorkflow\:\:attributes\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/DecodeWorkflow.php
+
+		-
+			message: '#^Method App\\Services\\DecodeWorkflow\:\:attributes\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/DecodeWorkflow.php
+
+		-
+			message: '#^Method App\\Services\\DecodeWorkflow\:\:pendingSecret\(\) should return App\\Models\\AnimDecodeSecret\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Services/DecodeWorkflow.php
+
+		-
+			message: '#^Method App\\Services\\DecodeWorkflow\:\:persist\(\) has parameter \$attributes with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/DecodeWorkflow.php
+
+		-
+			message: '#^Method App\\Services\\DecodeWorkflow\:\:seal\(\) should return App\\Models\\AnimDecodeSecret but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Services/DecodeWorkflow.php
+
+		-
+			message: '#^Offset ''password'' on array\{slug\: string, name\: string, organizer_name\: string\|null, password\: string, email\?\: string\|null, kingdom_id\?\: int\|null, province_id\?\: int\|null, city_id\?\: int\|null\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Services/DecodeWorkflow.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: ../../app/Services/FeedPrices.php
+
+		-
+			message: '#^Method App\\Services\\FeedPrices\:\:all\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Services/FeedPrices.php
+
+		-
+			message: '#^Method App\\Services\\FeedPrices\:\:attributes\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/FeedPrices.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$in_office_from\.$#'
+			identifier: property.notFound
+			count: 6
+			path: ../../app/Services/InventoryRegistry.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$character\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/InventoryRegistry.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$character_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/InventoryRegistry.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/Services/InventoryRegistry.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 9
+			path: ../../app/Services/InventoryRegistry.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$office_key\.$#'
+			identifier: property.notFound
+			count: 4
+			path: ../../app/Services/InventoryRegistry.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$payload\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/Services/InventoryRegistry.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$replaces\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/InventoryRegistry.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$taken_on\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/Services/InventoryRegistry.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: ../../app/Services/InventoryRegistry.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: ../../app/Services/InventoryRegistry.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:all\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: ../../app/Services/InventoryRegistry.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:values\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: ../../app/Services/InventoryRegistry.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$data\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/InventorySettings.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/InventorySettings.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$version\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/Services/InventorySettings.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and array\{\} will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: ../../app/Services/InventorySettings.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: ../../app/Services/InventorySettings.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and array\{\} will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: ../../app/Services/InventorySettings.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: ../../app/Services/InventorySettings.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: ../../app/Services/InventorySettings.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>version" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: ../../app/Services/InventorySettings.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\HigherOrderTapProxy\<mixed\>\:\:update\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../app/Services/InventoryText.php
+
+		-
+			message: '#^Method App\\Services\\InventoryText\:\:present\(\) has parameter \$owner with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/InventoryText.php
+
+		-
+			message: '#^Unable to resolve the template type TCallbackReturnType in call to static method Illuminate\\Database\\Connection\:\:transaction\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: ../../app/Services/InventoryText.php
+
+		-
+			message: '#^Binary operation "\+" between array\{id\: int, born_on\: mixed\} and string results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: ../../app/Services/LivestockRegister.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: ../../app/Services/LivestockRegister.php
+
+		-
+			message: '#^Method App\\Services\\LivestockRegister\:\:births\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Services/LivestockRegister.php
+
+		-
+			message: '#^Method App\\Services\\LivestockRegister\:\:setSpecies\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/LivestockRegister.php
+
+		-
+			message: '#^Method App\\Services\\LivestockRegister\:\:species\(\) should return array\<int, string\>\|null but returns string\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Services/LivestockRegister.php
+
+		-
+			message: '#^Parameter \#1 \$instant of static method App\\Support\\MandateCalendar\:\:addGameDays\(\) expects Carbon\\CarbonInterface, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Services/LivestockRegister.php
+
+		-
+			message: '#^Parameter \#1 \$instant of static method App\\Support\\MandateCalendar\:\:gameDayOf\(\) expects Carbon\\CarbonInterface, string\|null given\.$#'
+			identifier: argument.type
+			count: 3
+			path: ../../app/Services/LivestockRegister.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$province\.$#'
+			identifier: property.notFound
+			count: 9
+			path: ../../app/Services/MandateAuthority.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$province_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/Services/MandateAuthority.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:inForce\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: ../../app/Services/MandateAuthority.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:officePeriods\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../app/Services/MandateAuthority.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: ../../app/Services/MandateAuthority.php
+
+		-
+			message: '#^Method App\\Services\\MandateAuthority\:\:birthWriterMandate\(\) should return App\\Models\\CouncilMandate\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Services/MandateAuthority.php
+
+		-
+			message: '#^Method App\\Services\\MandateAuthority\:\:councilMandateHoldingOffice\(\) has parameter \$officeKeys with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/MandateAuthority.php
+
+		-
+			message: '#^Method App\\Services\\MandateAuthority\:\:councilMandateHoldingOffice\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Services/MandateAuthority.php
+
+		-
+			message: '#^Method App\\Services\\MandateAuthority\:\:customsDeciderScope\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/MandateAuthority.php
+
+		-
+			message: '#^Method App\\Services\\MandateAuthority\:\:holdsOfficeInProvince\(\) has parameter \$officeKeys with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/MandateAuthority.php
+
+		-
+			message: '#^Method App\\Services\\MandateAuthority\:\:inventoryCity\(\) should return App\\Models\\City\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Services/MandateAuthority.php
+
+		-
+			message: '#^Method App\\Services\\MandateAuthority\:\:livestockReaderMandate\(\) should return App\\Models\\CouncilMandate\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Services/MandateAuthority.php
+
+		-
+			message: '#^Method App\\Services\\MandateAuthority\:\:mineReaderMandate\(\) should return App\\Models\\CouncilMandate\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Services/MandateAuthority.php
+
+		-
+			message: '#^Method App\\Services\\MandateAuthority\:\:provinceInventoryMandate\(\) should return App\\Models\\CouncilMandate\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Services/MandateAuthority.php
+
+		-
+			message: '#^Method App\\Services\\MandateAuthority\:\:provinceInventoryReaderMandate\(\) should return App\\Models\\CouncilMandate\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Services/MandateAuthority.php
+
+		-
+			message: '#^Method App\\Services\\MandateAuthority\:\:securityScope\(\) should return array\{province\: App\\Models\\Province, office\: string\|null, mayor_city\: App\\Models\\City\|null, customs\: App\\Models\\CustomsOfficer\|null\}\|null but returns array\{province\: mixed, office\: mixed, mayor_city\: Illuminate\\Database\\Eloquent\\Model\|null, customs\: App\\Models\\CustomsOfficer\|null\}\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Services/MandateAuthority.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: ../../app/Services/MandateAuthority.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>province" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: ../../app/Services/MandateAuthority.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$character_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$city_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$decision_reason\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$holds_until\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$holds_until_set_by\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$in_office_from\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$processed_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$renews_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$revoked_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$started_at\.$#'
+			identifier: property.notFound
+			count: 7
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 9
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$valid_until\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Cannot call method greaterThan\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Cannot call method lessThan\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Cannot call method lessThanOrEqualTo\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Parameter \#1 \$instant of static method App\\Support\\MandateLabels\:\:date\(\) expects DateTimeInterface\|null, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Parameter \#1 \$instant of static method App\\Support\\MandateLabels\:\:date\(\) expects DateTimeInterface\|null, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Parameter \#3 \$holdsUntil of method App\\Services\\MandateWorkflow\:\:assertInOfficeFrom\(\) expects Carbon\\CarbonInterface\|null, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Parameter \$startedAt of method App\\Services\\MandateWorkflow\:\:grantOffice\(\) expects Carbon\\CarbonInterface\|null, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Services/MandateWorkflow.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: ../../app/Services/MinePrices.php
+
+		-
+			message: '#^Method App\\Services\\MinePrices\:\:attributes\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/MinePrices.php
+
+		-
+			message: '#^Method App\\Services\\MinePrices\:\:changedSince\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: ../../app/Services/MinePrices.php
+
+		-
+			message: '#^Method App\\Services\\MinePrices\:\:present\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/MinePrices.php
+
+		-
+			message: '#^Parameter \#1 \$c of closure expects App\\Models\\Character\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Services/MinePrices.php
+
+		-
+			message: '#^Method App\\Services\\MineRegistry\:\:assertReplaceable\(\) has parameter \$incoming with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/MineRegistry.php
+
+		-
+			message: '#^Method App\\Services\\MineRegistry\:\:facts\(\) has parameter \$report with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/MineRegistry.php
+
+		-
+			message: '#^Method App\\Services\\MineRegistry\:\:record\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 2
+			path: ../../app/Services/MineRegistry.php
+
+		-
+			message: '#^Method App\\Services\\MineRegistry\:\:reportDate\(\) has parameter \$report with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/MineRegistry.php
+
+		-
+			message: '#^Offset ''report'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Services/MineRegistry.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pseudo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/MineRegistryReader.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: ../../app/Services/MineRegistryReader.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: ../../app/Services/MineRegistryReader.php
+
+		-
+			message: '#^Method App\\Services\\MineRegistryReader\:\:predecessor\(\) has parameter \$reports with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: ../../app/Services/MineRegistryReader.php
+
+		-
+			message: '#^Offset ''prices'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Services/MineRegistryReader.php
+
+		-
+			message: '#^Offset ''rate'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Services/MineRegistryReader.php
+
+		-
+			message: '#^Offset ''report'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Services/MineRegistryReader.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\MineReport\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: ../../app/Services/MineRegistryReader.php
+
+		-
+			message: '#^Parameter \#1 \$instant of closure expects Illuminate\\Support\\Carbon\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: ../../app/Services/MineRegistryReader.php
+
+		-
+			message: '#^Parameter \#1 \$instant of closure expects Illuminate\\Support\\Carbon\|null, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Services/MineRegistryReader.php
+
+		-
+			message: '#^Parameter \#1 \$instant of static method App\\Support\\MandateCalendar\:\:addGameDays\(\) expects Carbon\\CarbonInterface, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: ../../app/Services/MineRegistryReader.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\MineReport\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: ../../app/Services/MineRegistryReader.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:all\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: ../../app/Services/MineRegistryReader.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:values\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: ../../app/Services/MineRegistryReader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$city_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/OfficeHistory.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$province\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/OfficeHistory.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$province_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Services/OfficeHistory.php
+
+		-
+			message: '#^Method App\\Services\\OfficeHistory\:\:entry\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/OfficeHistory.php
+
+		-
+			message: '#^Method App\\Services\\OfficeHistory\:\:forProvince\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 2
+			path: ../../app/Services/OfficeHistory.php
+
+		-
+			message: '#^Method App\\Services\\OfficeHistory\:\:liveMayors\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Services/OfficeHistory.php
+
+		-
+			message: '#^Method App\\Services\\OfficeHistory\:\:livePeriods\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: ../../app/Services/OfficeHistory.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),mixed\>\:\:sortBy\(\) expects array\<array\{string, ''asc''\|''desc''\|SortDirection\}\|\(callable\(mixed, int\|string\)\: mixed\)\|string\>\|\(callable\(mixed, int\|string\)\: mixed\)\|int\|string, array\{Closure\(array, array\)\: int\<\-1, 1\>, Closure\(array, array\)\: int\<\-1, 1\>, Closure\(array, array\)\: int\<\-1, 1\>, Closure\(array, array\)\: int\<\-1, 1\>, Closure\(array, array\)\: int\<\-1, 1\>\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Services/OfficeHistory.php
+
+		-
+			message: '#^Parameter \$endedAt of method App\\Services\\OfficeHistory\:\:entry\(\) expects Illuminate\\Support\\Carbon\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Services/OfficeHistory.php
+
+		-
+			message: '#^Parameter \$endedAt of method App\\Services\\OfficeHistory\:\:entry\(\) expects Illuminate\\Support\\Carbon\|null, string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: ../../app/Services/OfficeHistory.php
+
+		-
+			message: '#^Parameter \$startedAt of method App\\Services\\OfficeHistory\:\:entry\(\) expects Illuminate\\Support\\Carbon, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: ../../app/Services/OfficeHistory.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: ../../app/Services/RewardsGridPasswordReset.php
+
+		-
+			message: '#^Method App\\Services\\RewardsGridPasswordReset\:\:issueForAdmin\(\) should return array\{url\: string, expires_at\: Illuminate\\Support\\Carbon\} but returns array\{url\: string, expires_at\: string\|null\}\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Services/RewardsGridPasswordReset.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 6
+			path: ../../app/Services/RewardsGridReader.php
+
+		-
+			message: '#^Method App\\Services\\RewardsGridReader\:\:base\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/RewardsGridReader.php
+
+		-
+			message: '#^Method App\\Services\\RewardsGridReader\:\:formatLots\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/RewardsGridReader.php
+
+		-
+			message: '#^Method App\\Services\\RewardsGridReader\:\:fromSnapshot\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/RewardsGridReader.php
+
+		-
+			message: '#^Method App\\Services\\RewardsGridReader\:\:place\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/RewardsGridReader.php
+
+		-
+			message: '#^Method App\\Services\\RewardsGridReader\:\:read\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/RewardsGridReader.php
+
+		-
+			message: '#^Method App\\Services\\RewardsGridReader\:\:snapshot\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/RewardsGridReader.php
+
+		-
+			message: '#^Offset ''height'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Services/RewardsGridReader.php
+
+		-
+			message: '#^Offset ''name'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Services/RewardsGridReader.php
+
+		-
+			message: '#^Offset ''organizer'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Services/RewardsGridReader.php
+
+		-
+			message: '#^Offset ''place'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Services/RewardsGridReader.php
+
+		-
+			message: '#^Offset ''width'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Services/RewardsGridReader.php
+
+		-
+			message: '#^Method App\\Services\\RewardsGridWorkflow\:\:assertCreatable\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/RewardsGridWorkflow.php
+
+		-
+			message: '#^Method App\\Services\\RewardsGridWorkflow\:\:attributes\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/RewardsGridWorkflow.php
+
+		-
+			message: '#^Method App\\Services\\RewardsGridWorkflow\:\:attributes\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/RewardsGridWorkflow.php
+
+		-
+			message: '#^Method App\\Services\\RewardsGridWorkflow\:\:lastActionAt\(\) should return Illuminate\\Support\\Carbon but returns Carbon\\Carbon\|string\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../app/Services/RewardsGridWorkflow.php
+
+		-
+			message: '#^Method App\\Services\\RewardsGridWorkflow\:\:persist\(\) has parameter \$attributes with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Services/RewardsGridWorkflow.php
+
+		-
+			message: '#^Offset ''password'' on array\{slug\: string, name\: string, width\: int, height\: int, organizer_name\: string\|null, password\: string, email\?\: string\|null, kingdom_id\?\: int\|null, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../app/Services/RewardsGridWorkflow.php
+
+		-
+			message: '#^Method App\\Support\\AnimApiErrors\:\:error\(\) has parameter \$headers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Support/AnimApiErrors.php
+
+		-
+			message: '#^Method App\\Support\\AnimApiErrors\:\:error\(\) has parameter \$params with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Support/AnimApiErrors.php
+
+		-
+			message: '#^Method App\\Support\\AnimKinds\:\:of\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Support/AnimKinds.php
+
+		-
+			message: '#^Cannot call method equalTo\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: ../../app/Support/CouncilWaiting.php
+
+		-
+			message: '#^Parameter \#1 \$instant of static method App\\Support\\MandateCalendar\:\:addGameDays\(\) expects Carbon\\CarbonInterface, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../app/Support/CouncilWaiting.php
+
+		-
+			message: '#^Method App\\Support\\GameCalendar\:\:nearest\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Support/GameCalendar.php
+
+		-
+			message: '#^Method App\\Support\\InventorySettingsDocument\:\:personalOnly\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Support/InventorySettingsDocument.php
+
+		-
+			message: '#^Cannot call method copy\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: ../../app/Support/MaintenanceNotifier.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Validation\\Validator\:\:getData\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../app/Support/MandateApiErrors.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Validation\\Validator\:\:getRules\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../app/Support/MandateApiErrors.php
+
+		-
+			message: '#^Method App\\Support\\MandateApiErrors\:\:bothLocales\(\) has parameter \$params with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Support/MandateApiErrors.php
+
+		-
+			message: '#^Method App\\Support\\MandateApiErrors\:\:error\(\) has parameter \$headers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Support/MandateApiErrors.php
+
+		-
+			message: '#^Method App\\Support\\MandateApiErrors\:\:error\(\) has parameter \$params with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Support/MandateApiErrors.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Mandate\:\:\$city\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/Support/MandateLabels.php
+
+		-
+			message: '#^Method App\\Support\\PolicyChangelog\:\:__construct\(\) has parameter \$entries with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Support/PolicyChangelog.php
+
+		-
+			message: '#^Method App\\Support\\PolicyChangelog\:\:all\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Support/PolicyChangelog.php
+
+		-
+			message: '#^Method App\\Support\\PolicyChangelog\:\:date\(\) has parameter \$entry with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Support/PolicyChangelog.php
+
+		-
+			message: '#^Method App\\Support\\PolicyChangelog\:\:find\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Support/PolicyChangelog.php
+
+		-
+			message: '#^Method App\\Support\\PolicyChangelog\:\:problems\(\) has parameter \$entry with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../../app/Support/PolicyChangelog.php
