@@ -43,7 +43,8 @@
             </div>
             <div>
                 <label for="exact_ends_at" class="block text-sm mb-1">{{ __('announcements.exact_ends_at') }}</label>
-                <input type="datetime-local" id="exact_ends_at" name="exact_ends_at" value="{{ $field('exact_ends_at', $exactEnd) }}" class="{{ $input }}">
+                <input type="datetime-local" id="exact_ends_at" name="exact_ends_at" value="{{ $field('exact_ends_at', $exactEnd) }}" class="{{ $input }}" aria-describedby="exact_ends_at_help">
+                <p id="exact_ends_at_help" class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('announcements.exact_ends_at_help') }}</p>
             </div>
         </div>
 
