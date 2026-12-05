@@ -1,0 +1,6 @@
+# Alertes anciennes écartées une à une (commit:fichier:règle:ligne). Ajouter une ligne écarte une alerte pour de
+# bon : c'est une décision. Les quatre sont des valeurs d'essai écrites dans les tests.
+03611571d9dcdee38f75bf408118400196f9dc9d:tests/Feature/Anim/DecodeAnonymousApiTest.php:generic-api-key:152
+924fdc125a3f63e2ec3d34099addd92475d75c11:tests/Feature/Api/PasswordResetTest.php:generic-api-key:25
+be6d4693d1efac657c37d0876c981134da6d8d95:tests/Feature/Maintenance/MaintenanceModeTest.php:generic-api-key:10
+b202c40bddbcd9d546914e4fd2203be1478ddb3e:tests/Unit/Enforcement/MaintenanceScriptTest.php:generic-api-key:39

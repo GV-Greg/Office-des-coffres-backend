@@ -9,6 +9,16 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-05] — Contrôles automatiques à la proposition de fusion
+
+### Added
+- Workflow `controles.yml`, non appelé par le déploiement : secrets dans les commits de la PR, motifs dangereux nouveaux, workflows, scripts modifiés, PHPStan, parité des langues, style des fichiers PHP ajoutés, audits des dépendances (aussi chaque lundi). Détail : `docs/CONTROLES.md`.
+- Lignes de base : erreurs PHPStan anciennes, clés de langue sans anglais, valeurs d'essai déjà dans l'historique.
+- Les images de Docker Hub sont demandées d'abord à un miroir public, à empreinte identique, puis à Docker Hub. Un téléchargement refusé est redemandé jusqu'à cinq fois avant l'échec.
+
+### Fixed
+- `SiteAnnouncement` déclare le type de ses colonnes de date (commentaire seul, aucun comportement changé) : PHPStan les prenait pour des chaînes. Les 5 erreurs apparues avec les annonces Discord et 6 plus anciennes de même cause quittent la ligne de base.
+
 ## [2026-12-05] — Annonces de maintenance relayées sur Discord
 
 ### Added
