@@ -9,8 +9,10 @@
 #   workflows  actionlint sur .github/workflows/
 #   scripts    shellcheck (à partir de « warning ») sur les .sh ajoutés ou modifiés depuis la base
 # base : par défaut l'ancêtre commun avec origin/main ; tête : par défaut HEAD.
-# Variables : CONTROLES_SORTIE (dossier des rapports), SEMGREP_REGLES (copie des règles Semgrep).
-# Code de sortie : 0 rien à signaler ; autre valeur sinon, y compris quand l'outil n'a pas pu tourner.
+# Variables : CONTROLES_SORTIE (dossier des rapports), SEMGREP_REGLES (copie des règles Semgrep),
+# CONTROLES_ATTENTE (secondes ajoutées entre deux essais de téléchargement, 10 par défaut).
+# Code de sortie : 0 rien à signaler ; autre valeur sinon, y compris quand l'outil n'a pas pu tourner
+# (4 : téléchargement impossible).
 #
 # Détail et lignes de base : docs/CONTROLES.md.
 
@@ -27,6 +29,26 @@ REGLES_DOSSIERS=(php/lang php/laravel javascript/lang javascript/browser)
 
 # `queue` (concurrency) est admis par GitHub mais inconnu d'actionlint 1.7.12 : ce seul message est écarté.
 ACTIONLINT_IGNORE='unexpected key "queue" for "concurrency" section'
+
+ESSAIS=5
+ATTENTE="${CONTROLES_ATTENTE:-10}"
+
+# Un registre peut refuser un téléchargement sans raison durable (« 401 » de Docker Hub) : il est redemandé avant
+# d'abandonner. L'image et les règles restent désignées par leur empreinte.
+reessayer() {
+  local essai
+  for ((essai = 1; essai <= ESSAIS; essai++)); do
+    "$@" > /dev/null && return 0
+    [ "$essai" -lt "$ESSAIS" ] || break
+    echo "Téléchargement refusé (essai $essai/$ESSAIS) : nouvel essai dans $((essai * ATTENTE)) s." >&2
+    sleep "$((essai * ATTENTE))"
+  done
+  echo "Téléchargement impossible après $ESSAIS essais : contrôle en échec." >&2
+  return 1
+}
+
+# L'image est demandée à part, avant `docker run` : seul le téléchargement est répété, jamais le contrôle.
+image() { docker image inspect "$1" > /dev/null 2>&1 || reessayer docker pull --quiet "$1" || exit 4; }
 
 usage() { echo "Usage : bash scripts/controles.sh secrets|motifs|workflows|scripts [base] [tête]" >&2; exit 2; }
 
@@ -57,6 +79,7 @@ CODE=0
 
 case "$CONTROLE" in
   secrets)
+    image "$GITLEAKS"
     echo "gitleaks : commits ${BASE:0:7}..${TETE:0:7}"
     # remerge : d'une fusion, seul ce que son auteur a écrit en la résolvant est lu. git y écrit des objets
     # temporaires : le clone jetable est monté en écriture.
@@ -76,11 +99,12 @@ case "$CONTROLE" in
     if [ "$(git -C "$REGLES" rev-parse --verify -q HEAD 2>/dev/null || true)" != "$REGLES_COMMIT" ]; then
       mkdir -p "$REGLES"
       git -C "$REGLES" init --quiet
-      git -C "$REGLES" fetch --quiet --depth 1 "$REGLES_DEPOT" "$REGLES_COMMIT"
+      reessayer git -C "$REGLES" fetch --quiet --depth 1 "$REGLES_DEPOT" "$REGLES_COMMIT" || exit 4
       git -C "$REGLES" checkout --quiet --detach FETCH_HEAD
     fi
     CONFIG=()
     for dossier in "${REGLES_DOSSIERS[@]}"; do CONFIG+=(--config "/regles/$dossier"); done
+    image "$SEMGREP"
     echo "Semgrep : alertes nouvelles depuis ${BASE:0:7}"
     # Dépôt monté en écriture : la comparaison à la base y crée un arbre de travail temporaire (clone jetable).
     # L'image de Semgrep attend le code sous /src.
@@ -90,6 +114,7 @@ case "$CONTROLE" in
     ;;
 
   workflows)
+    image "$ACTIONLINT"
     LANCER=("${CONTENEUR[@]}" -v "$DEPOT:/depot:ro" -w /depot "$ACTIONLINT" -no-color -ignore "$ACTIONLINT_IGNORE")
     "${LANCER[@]}" -format '{{json .}}' > "$SORTIE/workflows.json" || CODE=$?
     if [ "$CODE" -eq 0 ]; then echo "actionlint : rien à signaler"; else "${LANCER[@]}" -oneline || true; fi
@@ -102,6 +127,7 @@ case "$CONTROLE" in
       echo "shellcheck : aucun script ajouté ou modifié depuis ${BASE:0:7}"
       echo '{"comments":[]}' > "$SORTIE/scripts.json"
     else
+      image "$SHELLCHECK"
       echo "shellcheck : ${FICHIERS[*]}"
       LANCER=("${CONTENEUR[@]}" -v "$DEPOT:/depot:ro" -w /depot "$SHELLCHECK" -S warning)
       "${LANCER[@]}" -f json1 "${FICHIERS[@]}" > "$SORTIE/scripts.json" || CODE=$?

@@ -17,6 +17,18 @@ use Illuminate\Support\Carbon;
  * `period` = une période en JOURS (« cette semaine ») ; null = rien de précis.
  * Le message peut contenir `{when}` (ou `{quand}`) : il est remplacé, dans la langue demandée, par la
  * date ou la période (« le 24 novembre à 22 h 00 », « cette semaine », « du 24 au 30 novembre »).
+ *
+ * Colonnes de date, converties par `casts()` (sans ces lignes, l'analyse statique les prend pour des chaînes) :
+ *
+ * @property Carbon|null $maintenance_starts_at
+ * @property Carbon|null $maintenance_ends_at
+ * @property Carbon $visible_from
+ * @property Carbon|null $visible_until
+ * @property Carbon|null $start_attempted_at
+ * @property Carbon|null $start_notified_at
+ * @property Carbon|null $end_held_at
+ * @property Carbon|null $end_attempted_at
+ * @property Carbon|null $end_notified_at
  */
 class SiteAnnouncement extends Model
 {

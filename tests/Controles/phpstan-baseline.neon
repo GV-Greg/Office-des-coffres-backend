@@ -253,12 +253,6 @@ parameters:
 			path: ../../app/Http/Controllers/Api/Anim/RewardsAnonymousController.php
 
 		-
-			message: '#^Cannot call method utc\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: ../../app/Http/Controllers/Api/AnnouncementController.php
-
-		-
 			message: '#^Access to an undefined property Laravel\\Passport\\Contracts\\ScopeAuthorizable\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 2
@@ -1375,24 +1369,6 @@ parameters:
 			path: ../../app/Models/ProvinceSecuritySettings.php
 
 		-
-			message: '#^Cannot call method gt\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: ../../app/Models/SiteAnnouncement.php
-
-		-
-			message: '#^Cannot call method isFuture\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: ../../app/Models/SiteAnnouncement.php
-
-		-
-			message: '#^Method App\\Models\\SiteAnnouncement\:\:effectiveEnd\(\) should return Carbon\\CarbonInterface\|null but returns string\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: ../../app/Models/SiteAnnouncement.php
-
-		-
 			message: '#^Method App\\Models\\SiteAnnouncement\:\:scopeVisibleAt\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
 			identifier: missingType.generics
 			count: 1
@@ -1402,12 +1378,6 @@ parameters:
 			message: '#^Method App\\Models\\SiteAnnouncement\:\:scopeVisibleAt\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
 			identifier: missingType.generics
 			count: 1
-			path: ../../app/Models/SiteAnnouncement.php
-
-		-
-			message: '#^Parameter \#1 \$date of method App\\Models\\SiteAnnouncement\:\:paris\(\) expects Carbon\\CarbonInterface, string given\.$#'
-			identifier: argument.type
-			count: 2
 			path: ../../app/Models/SiteAnnouncement.php
 
 		-
@@ -2981,12 +2951,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: ../../app/Support/InventorySettingsDocument.php
-
-		-
-			message: '#^Cannot call method copy\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 4
-			path: ../../app/Support/MaintenanceNotifier.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Contracts\\Validation\\Validator\:\:getData\(\)\.$#'

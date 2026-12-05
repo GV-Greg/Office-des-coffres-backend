@@ -13,7 +13,11 @@ n'en retient que le résumé daté.
 
 ### Added
 - Workflow `controles.yml`, non appelé par le déploiement : secrets dans les commits de la PR, motifs dangereux nouveaux, workflows, scripts modifiés, PHPStan, parité des langues, style des fichiers PHP ajoutés, audits des dépendances (aussi chaque lundi). Détail : `docs/CONTROLES.md`.
-- Lignes de base : erreurs PHPStan anciennes, clés de langue sans anglais, valeurs d'essai déjà dans l'historique. Aucun fichier de `app/` modifié.
+- Lignes de base : erreurs PHPStan anciennes, clés de langue sans anglais, valeurs d'essai déjà dans l'historique.
+- Un téléchargement d'image refusé par le registre est redemandé jusqu'à cinq fois avant l'échec.
+
+### Fixed
+- `SiteAnnouncement` déclare le type de ses colonnes de date (commentaire seul, aucun comportement changé) : PHPStan les prenait pour des chaînes. Les 5 erreurs apparues avec les annonces Discord et 6 plus anciennes de même cause quittent la ligne de base.
 
 ## [2026-12-05] — Annonces de maintenance relayées sur Discord
 
