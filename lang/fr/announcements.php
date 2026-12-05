@@ -15,7 +15,7 @@ return [
     'schedule_period' => 'Une période (jours)',
     'exact_starts_at' => 'Début',
     'exact_ends_at' => 'Fin (facultatif)',
-    'exact_ends_at_help' => 'Sur Discord, « Maintenance en cours » part à l\'heure de début et « Maintenance terminée » à l\'heure de fin. Sans heure de fin, pas de message de fin.',
+    'exact_ends_at_help' => 'Sur Discord, « L\'Office ferme ses portes » part à l\'heure de début et « L\'Office rouvre ses portes » à l\'heure de fin. Sans heure de fin, pas de message de fin.',
     'period_from' => 'Du (premier jour)',
     'period_to' => 'Au (dernier jour, facultatif)',
     'period_help' => 'Une période : « cette semaine » s\'écrit du lundi au dimanche de la semaine en cours. Heures de Paris.',
@@ -54,8 +54,8 @@ return [
 
     // Salon Discord des annonces techniques : en français seulement.
     'discord' => [
-        'start' => "🔧 Maintenance en cours\n:message",
-        'end' => '✅ Maintenance terminée : l\'Office des Coffres est de nouveau ouvert.',
+        'start' => "🔒 L'Office ferme ses portes.\n:message",
+        'end' => '🔓 L\'Office rouvre ses portes.',
         'test' => '🧪 Message d\'essai : ce salon recevra les annonces de maintenance de l\'Office des Coffres.',
         'test_sent' => 'Message d\'essai envoyé : vérifiez le salon Discord.',
         'test_failed' => 'Message d\'essai non envoyé : :cause.',

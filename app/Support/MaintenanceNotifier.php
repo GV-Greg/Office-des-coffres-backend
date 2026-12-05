@@ -43,7 +43,7 @@ class MaintenanceNotifier
             return;
         }
 
-        // « Maintenance en cours » après l'heure de fin, Office ouvert : ce serait faux.
+        // Annoncer la fermeture après l'heure de fin, Office ouvert : ce serait faux.
         $over = $a->maintenance_ends_at !== null && $now->gte($a->maintenance_ends_at) && ! app()->isDownForMaintenance();
         if ($over || $now->gt($due->copy()->addMinutes(self::GRACE_MINUTES))) {
             $this->giveUp($a, 'start', 'délai dépassé');

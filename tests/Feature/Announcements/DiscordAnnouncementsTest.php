@@ -117,14 +117,14 @@ test('le début puis la fin partent à l\'heure prévue, une seule fois chacun',
     notifyAt('10:10:00');
     notifyAt('10:11:00');
     expect(discordMessages())->toHaveCount(1)
-        ->and(discordMessages()[0])->toBe("🔧 Maintenance en cours\nMaintenance prévue le 5 décembre de 11 h 10 à 11 h 40.");
+        ->and(discordMessages()[0])->toBe("🔒 L'Office ferme ses portes.\nMaintenance prévue le 5 décembre de 11 h 10 à 11 h 40.");
     Http::assertSent(fn ($request) => $request['allowed_mentions'] === ['parse' => []]);
 
     notifyAt('10:39:00');
     notifyAt('10:40:00');
     notifyAt('10:41:00');
     expect(discordMessages())->toHaveCount(2)
-        ->and(discordMessages()[1])->toBe('✅ Maintenance terminée : l\'Office des Coffres est de nouveau ouvert.');
+        ->and(discordMessages()[1])->toBe('🔓 L\'Office rouvre ses portes.');
 });
 
 test('sans heure de fin, pas de message de fin', function () {
@@ -185,7 +185,7 @@ test('un message en retard de plus de 30 minutes ne part jamais, sans bruit', fu
     expect($this->logs)->toBe([]);
 });
 
-test('après l\'heure de fin, « en cours » ne part plus, ni « terminée »', function () {
+test('après l\'heure de fin, ni fermeture ni réouverture ne sont annoncées', function () {
     Http::fake();
     plannedMaintenance(['maintenance_ends_at' => Carbon::parse('2026-12-05 10:15:00', 'UTC')]);
 
@@ -322,16 +322,16 @@ test('reprogrammer vers le futur réarme les messages ; réenregistrer sans chan
     notifyAt('10:42:00');
     expect(discordMessages())->toHaveCount(2);
 
-    // Fin prolongée : un second « terminée ».
+    // Fin prolongée : un second message de réouverture.
     $save('2026-12-05T11:12', '2026-12-05T11:50');
     notifyAt('10:50:00');
-    expect(discordMessages())->toHaveCount(3)->and(discordMessages()[2])->toStartWith('✅');
+    expect(discordMessages())->toHaveCount(3)->and(discordMessages()[2])->toStartWith('🔓');
 
     // Tout reprogrammé : les deux repartent.
     $save('2026-12-05T13:00', '2026-12-05T13:10');
     notifyAt('12:00:00');
     notifyAt('12:10:00');
-    expect(discordMessages())->toHaveCount(5)->and(discordMessages()[3])->toStartWith('🔧');
+    expect(discordMessages())->toHaveCount(5)->and(discordMessages()[3])->toStartWith('🔒');
 });
 
 test('avant la migration, la tâche se tait', function () {
