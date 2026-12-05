@@ -47,8 +47,39 @@ reessayer() {
   return 1
 }
 
+# Les images de Docker Hub sont demandées d'abord au miroir public de Google, puis à Docker Hub. L'empreinte est la
+# même des deux côtés : le contenu ne peut pas différer. Le miroir n'est qu'un cache, d'où le repli.
+MIROIR='mirror.gcr.io'
+
+premiere_disponible() {
+  local source
+  for source in "$@"; do
+    if docker pull --quiet "$source"; then
+      OBTENUE="$source"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# $1 : nom de la variable qui désigne l'image ; elle reçoit la référence obtenue, celle que `docker run` utilisera.
 # L'image est demandée à part, avant `docker run` : seul le téléchargement est répété, jamais le contrôle.
-image() { docker image inspect "$1" > /dev/null 2>&1 || reessayer docker pull --quiet "$1" || exit 4; }
+image() {
+  local -n reference="$1"
+  local sources=("$reference") source
+  # Aucun point avant le premier « / » : pas de nom d'hôte, l'image vient de Docker Hub.
+  [[ "${reference%%/*}" == *.* ]] || sources=("$MIROIR/$reference" "$reference")
+  OBTENUE=''
+  for source in "${sources[@]}"; do
+    if docker image inspect "$source" > /dev/null 2>&1; then
+      OBTENUE="$source"
+      break
+    fi
+  done
+  [ -n "$OBTENUE" ] || reessayer premiere_disponible "${sources[@]}" || exit 4
+  reference="$OBTENUE"
+  echo "Image : $reference" >&2
+}
 
 usage() { echo "Usage : bash scripts/controles.sh secrets|motifs|workflows|scripts [base] [tête]" >&2; exit 2; }
 
@@ -79,7 +110,7 @@ CODE=0
 
 case "$CONTROLE" in
   secrets)
-    image "$GITLEAKS"
+    image GITLEAKS
     echo "gitleaks : commits ${BASE:0:7}..${TETE:0:7}"
     # remerge : d'une fusion, seul ce que son auteur a écrit en la résolvant est lu. git y écrit des objets
     # temporaires : le clone jetable est monté en écriture.
@@ -104,7 +135,7 @@ case "$CONTROLE" in
     fi
     CONFIG=()
     for dossier in "${REGLES_DOSSIERS[@]}"; do CONFIG+=(--config "/regles/$dossier"); done
-    image "$SEMGREP"
+    image SEMGREP
     echo "Semgrep : alertes nouvelles depuis ${BASE:0:7}"
     # Dépôt monté en écriture : la comparaison à la base y crée un arbre de travail temporaire (clone jetable).
     # L'image de Semgrep attend le code sous /src.
@@ -114,7 +145,7 @@ case "$CONTROLE" in
     ;;
 
   workflows)
-    image "$ACTIONLINT"
+    image ACTIONLINT
     LANCER=("${CONTENEUR[@]}" -v "$DEPOT:/depot:ro" -w /depot "$ACTIONLINT" -no-color -ignore "$ACTIONLINT_IGNORE")
     "${LANCER[@]}" -format '{{json .}}' > "$SORTIE/workflows.json" || CODE=$?
     if [ "$CODE" -eq 0 ]; then echo "actionlint : rien à signaler"; else "${LANCER[@]}" -oneline || true; fi
@@ -127,7 +158,7 @@ case "$CONTROLE" in
       echo "shellcheck : aucun script ajouté ou modifié depuis ${BASE:0:7}"
       echo '{"comments":[]}' > "$SORTIE/scripts.json"
     else
-      image "$SHELLCHECK"
+      image SHELLCHECK
       echo "shellcheck : ${FICHIERS[*]}"
       LANCER=("${CONTENEUR[@]}" -v "$DEPOT:/depot:ro" -w /depot "$SHELLCHECK" -S warning)
       "${LANCER[@]}" -f json1 "${FICHIERS[@]}" > "$SORTIE/scripts.json" || CODE=$?

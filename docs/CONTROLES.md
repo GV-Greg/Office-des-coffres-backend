@@ -28,7 +28,8 @@ Chaque travail garde 30 jours son rapport (JSON, SARIF ou JUnit) en artefact.
 
 Les quatre contrôles en image Docker (images désignées par empreinte) portent sur **l'état commité** : le dépôt est
 cloné dans un dossier temporaire.
-Un téléchargement refusé (image ou règles) est redemandé jusqu'à cinq fois avant l'échec (code 4).
+Les images de Docker Hub sont demandées d'abord à son miroir public chez Google (`mirror.gcr.io`), puis à Docker Hub,
+avec la même empreinte. Un téléchargement refusé (image ou règles) est redemandé jusqu'à cinq fois avant l'échec (code 4).
 
 ```bash
 bash scripts/controles.sh secrets     # depuis l'ancêtre commun avec origin/main jusqu'à HEAD
