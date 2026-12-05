@@ -31,6 +31,11 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Salon Discord des annonces techniques (début et fin des maintenances annoncées). Vide : rien n'est envoyé.
+    'discord_tech' => [
+        'webhook_url' => env('DISCORD_TECH_WEBHOOK_URL'),
+    ],
+
     // Client OAuth "password grant" (Passport) utilisé en interne par AuthController
     // pour émettre les tokens de connexion — voir database/seeders/PassportClientSeeder.php.
     'passport' => [

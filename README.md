@@ -213,6 +213,8 @@ PASSPORT_PASSWORD_CLIENT_SECRET=
 PASSPORT_PRIVATE_KEY=
 PASSPORT_PUBLIC_KEY=
 
+DISCORD_TECH_WEBHOOK_URL=
+
 SWEET_ALERT_ALWAYS_LOAD_JS=true
 ```
 
@@ -222,6 +224,11 @@ rejoué à chaque `migrate:fresh --seed` ; en production, voir « Une seule fois
 Passport en variables d'environnement plutôt qu'en fichiers `storage/oauth-*.key` — évite un
 problème de permissions sous WSL/DrvFs en dev, rien à déposer en plus de `.env` en prod. Voir
 `docs/DECISIONS.md` pour le détail, et la commande de génération ci-dessous.
+
+`DISCORD_TECH_WEBHOOK_URL` : webhook du salon Discord où sont signalés le début et la fin des
+maintenances annoncées (page d'administration « Annonces »). Il vaut un mot de passe ; vide, rien
+n'est envoyé. Nécessite le planificateur (`schedule:run` chaque minute) ; vérification :
+`php artisan announcements:discord-test`.
 
 `SWEET_ALERT_ALWAYS_LOAD_JS` : le package `realrashid/sweet-alert` ne charge son JS que si
 un flash de session (`alert.config`/`alert.delete`) est présent — à `true`, il est chargé sur

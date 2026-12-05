@@ -53,6 +53,7 @@ test('la table ne porte aucun lien vers un compte ou un personnage', function ()
     expect(Schema::getColumnListing('site_announcements'))->toEqualCanonicalizing([
         'id', 'message_fr', 'message_en', 'schedule_type', 'maintenance_starts_at', 'maintenance_ends_at',
         'visible_from', 'visible_until', 'is_active', 'created_at', 'updated_at',
+        'start_attempted_at', 'start_notified_at', 'end_held_at', 'end_attempted_at', 'end_notified_at',
     ]);
 });
 

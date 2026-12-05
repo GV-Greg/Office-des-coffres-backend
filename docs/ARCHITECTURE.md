@@ -1,7 +1,7 @@
 # Architecture technique — Backend (Laravel 13)
 
 > Référence structurelle chargée automatiquement (voir `CLAUDE.md` racine). Mise à jour :
-> 02/12/2026. Vérifier le code avant de citer un détail précis si ce fichier date de plus de
+> 05/12/2026. Vérifier le code avant de citer un détail précis si ce fichier date de plus de
 > quelques semaines.
 
 Laravel 13 (PHP 8.4) + Passport (OAuth2) + Spatie Permission + MariaDB 11.4.13. Hébergement
@@ -47,7 +47,7 @@ hasMany `Province` → hasMany `City`. `CouncilMandate` → hasMany `CouncilOffi
 | `anim_rewards_lists` | lots de la grille | suit la grille |
 | `item_icons` | nom → `game_item_id` Celsius Online | hors taxinomie |
 | `policy_notifications` | anti double envoi politique | hors taxinomie |
-| `site_announcements` | message FR/EN + échéance + visibilité | hors taxinomie |
+| `site_announcements` | message FR/EN + échéance + visibilité + suivi des messages Discord | hors taxinomie |
 
 **Catégories RGPD** : A = portante (cascade), B = pas utilisée, C = communautaire (nullOnDelete), D = archive pseudonymisée.
 
@@ -366,6 +366,21 @@ Piste 4 de `admin/echanges/ameliorations-cc/` (arbitrée par Cowork). Une route 
 Annonce de maintenance défilante. Table `site_announcements` : message FR/EN (500 car.), échéance `exact`/`period`/null, visibilité `visible_from`/`visible_until`, `is_active`. Dates en UTC, saisies à Paris.
 
 Marqueur `{quand}`/`{when}` remplacé par l'API (dates formatées, « cette semaine »/« la semaine prochaine »). **Une seule annonce à la fois** (maintenance la plus proche d'abord). API publique `GET announcements/current`, cache 60s. Admin Blade `/announcements`. Tests : `AnnouncementsTest`. ⚠️ Prod : `migrate` + `route:cache`.
+
+### Relais sur Discord (05/12/2026)
+
+Le début et la fin d'une maintenance annoncée sont signalés sur le salon des annonces techniques, **en français seulement**. `announcements:notify` (chaque minute, `evenInMaintenanceMode()`, verrou de 5 min) → `MaintenanceNotifier` ; envoi par `DiscordTech`.
+
+| Règle | Détail |
+|---|---|
+| Quelles annonces | actives, `exact`. La **visibilité du bandeau ne compte pas** : une annonce visible très loin dans le futur sert d'essai complet sans rien montrer aux joueurs |
+| Déclencheur | les heures **prévues** ; un déploiement n'envoie rien |
+| Retard | au-delà de **30 min** après l'heure prévue, jamais envoyé (anciennes annonces, annonce créée ou réactivée trop tard, cron arrêté) ; « en cours » ne part plus après l'heure de fin si l'Office est ouvert |
+| Fin | seulement si « début » est parti et s'il y a une heure de fin ; Office encore en maintenance : **attend la réouverture, 6 h au plus**, puis 30 min de nouvelles tentatives |
+| Une seule fois | `start_notified_at` / `end_notified_at`, réservés avant l'envoi. Déplacer une heure **vers le futur** réarme le message (hook `saving` du modèle) |
+| Échec | nouvel essai à chaque passage ; journal au niveau `error` au premier échec et à l'abandon, **sans l'adresse** (ni message d'exception) |
+
+`DISCORD_TECH_WEBHOOK_URL` (`config/services.php`) : absente, rien n'est envoyé, une ligne de journal par message dû. Essai du webhook : `announcements:discord-test`. Avant `migrate`, la commande se tait. Aucune donnée personnelle : le texte est celui de l'administrateur. Tests : `DiscordAnnouncementsTest`. ⚠️ **Prod** : `migrate`, variable, `config:cache` ; aucune route ni paquet.
 
 ## Tests
 
