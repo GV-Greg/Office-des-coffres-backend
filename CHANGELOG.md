@@ -9,6 +9,26 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-06] — Tests des droits des mandats et de la purge des comptes ; sonde de routes plus bavarde
+
+### Added
+- `Mandates/MandateAuthorityOfficesTest` : chaque poste (commissaire aux mines, bailli, commissaire au commerce, dirigeant, juge, sans poste)
+  ouvre exactement les droits que la politique lui donne ; les six postes du Registre de douane et le trio de sécurité sont tenus un par un ; le
+  niveau 2 de la validation des douaniers (capitaine, dirigeant, maire, extinction par un prévôt ou un connétable, passage au candidat suivant) ;
+  `securityScope` d'un maire, d'un douanier et d'un conseiller ; relations des mandats passés.
+- `Policy/AccountPurgeTest` : date de suppression annoncée (compte vérifié ou non confirmé), enregistrement d'un avis, et chaque borne de la
+  validation de la configuration (durée absente, à 0, négative, écrite en texte, ordre des durées) avec le nom de la durée dans le message.
+- `Unit/Enforcement/ProbeRoutesScriptTest` : la sonde de routes exécutée pour de vrai avec un faux `curl` et un faux `sleep`.
+- Mesure de mutation : 69,31 % → **80,69 %** ; `AccountPurge` 58,14 % → 100 %, `MandateAuthority` 57,26 % → 69,35 %. Le reste de
+  `MandateAuthority` ne se corrige pas par un test : 29 listes de constantes (aucune instruction pour le pilote de couverture) et 9 modifications
+  équivalentes (`?->` retiré sur une valeur jamais nulle). Voir `docs/CONTROLES.md`.
+
+### Changed
+- `scripts/probe-routes.sh` : chaque essai raté laisse au journal du travail son code, son type de contenu, `Retry-After` et la taille du corps ;
+  un écart final y ajoute le début du corps s'il est en JSON (chemins `/home/…` masqués) ou le `<title>` d'une page HTML. Jamais le nom du serveur
+  ni d'autres en-têtes, et rien de tout cela dans `failed` (envoyé sur Discord). Le dépôt étant public, le journal l'est aussi.
+- Aucun fichier de l'application modifié (`app/`, `routes/`, `config/`, `database/`, `resources/`, `lang/`, `public/`, `bootstrap/`).
+
 ## [2026-12-06] — Tests de mutation des classes critiques (rapport seulement)
 
 ### Added

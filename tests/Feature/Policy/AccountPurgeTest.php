@@ -346,3 +346,103 @@ test('🔴 config absente : la suppression elle-même refuse, quel que soit l\'a
     expect(fn () => app(AccountPurge::class)->delete($user))->toThrow(RuntimeException::class);
     expect(User::find($user->id))->not->toBeNull();
 });
+
+// ─── Dates, avis enregistré, bornes de la configuration (mutation, 06/12/2026) ───────────────────
+// Ces tests tiennent ce que la suite ne regardait pas directement : la date de suppression annoncée dans les emails,
+// l'enregistrement d'un avis, et chaque borne de la validation de la configuration.
+
+/** La vraie configuration, avec quelques valeurs cassées. */
+function accountsConfig(array $overrides = []): void
+{
+    config(['accounts' => array_replace(require config_path('accounts.php'), ['enforce' => true], $overrides)]);
+}
+
+test('la date de suppression annoncée d\'un compte vérifié : fin de l\'inactivité, ou préavis plein si elle est déjà passée', function (int $lastSeenDaysAgo, int $daysFromNow) {
+    $user = verifiedAccount($lastSeenDaysAgo);
+
+    expect(app(AccountPurge::class)->deletionDate($user)->toDateString())
+        ->toBe(Carbon::parse(PURGE_NOW)->addDays($daysFromNow)->toDateString());
+})->with([
+    'encore 265 jours d\'inactivité à courir' => [100, 265],
+    'inactivité déjà dépassée : 30 jours de préavis' => [400, 30],
+    'tout juste dépassée' => [365, 30],
+]);
+
+test('la date de suppression annoncée d\'un compte jamais confirmé : J+30, ou 7 jours pleins après le rappel', function (int $createdDaysAgo, int $daysFromNow) {
+    $user = unverifiedAccount($createdDaysAgo);
+
+    expect(app(AccountPurge::class)->deletionDate($user)->toDateString())
+        ->toBe(Carbon::parse(PURGE_NOW)->addDays($daysFromNow)->toDateString());
+})->with([
+    'créé il y a 5 jours' => [5, 25],
+    'J+23, rappel du jour' => [23, 7],
+    'déjà au-delà de J+30' => [90, 7],
+]);
+
+test('un avis enregistré garde le compte propre : rien de « modifié » à enregistrer, updated_at intact', function () {
+    $user = verifiedAccount(335);
+    $updatedAt = $user->fresh()->updated_at->toDateTimeString();
+    Carbon::setTestNow(Carbon::parse(PURGE_NOW)->addHour());
+
+    app(AccountPurge::class)->recordNotice($user);
+
+    expect($user->isDirty())->toBeFalse()
+        ->and($user->deletion_notice_sent_at->toDateTimeString())->toBe(Carbon::parse(PURGE_NOW)->addHour()->toDateTimeString())
+        ->and($user->fresh()->deletion_notice_sent_at->toDateTimeString())->toBe(Carbon::parse(PURGE_NOW)->addHour()->toDateTimeString())
+        ->and($user->fresh()->updated_at->toDateTimeString())->toBe($updatedAt);
+});
+
+test('la configuration vraie passe la vérification', function () {
+    accountsConfig();
+
+    expect(app(AccountPurge::class)->assertConfigured())->toBeNull(); // une exception levée ferait échouer le test
+});
+
+test('🔴 chaque durée absente est refusée, et le message nomme la PREMIÈRE durée en défaut', function (string $key) {
+    // La dernière durée n'est contrôlée que par cette boucle : la casser aussi force le message à nommer la première, donc à prouver
+    // que chaque durée de la liste est bien lue, dans l'ordre.
+    accountsConfig([$key => null, 'unverified_min_notice_days' => null]);
+
+    expect(fn () => app(AccountPurge::class)->assertConfigured())->toThrow(RuntimeException::class, "accounts.{$key}");
+})->with(['inactivity_days', 'inactivity_notice_days', 'unverified_days', 'unverified_reminder_after_days', 'unverified_min_notice_days']);
+
+test('🔴 une durée à 0, négative ou écrite en texte est refusée ; 1 jour est accepté', function (mixed $value, bool $accepted) {
+    // `unverified_min_notice_days` n'entre dans aucune comparaison d'ordre : seule sa propre validation la juge.
+    accountsConfig(['unverified_min_notice_days' => $value]);
+    $purge = app(AccountPurge::class);
+
+    if ($accepted) {
+        expect($purge->assertConfigured())->toBeNull(); // une exception levée ferait échouer le test
+    } else {
+        expect(fn () => $purge->assertConfigured())->toThrow(RuntimeException::class, 'accounts.unverified_min_notice_days');
+    }
+})->with([
+    'zéro' => [0, false],
+    'négative' => [-1, false],
+    'un texte, tel qu\'un .env mal lu le donnerait' => ['7', false],
+    'un nombre à virgule' => [7.5, false],
+    'un seul jour' => [1, true],
+]);
+
+test('🔴 « enforce » qui n\'est pas un booléen arrête la purge, et le message le nomme', function (mixed $value) {
+    accountsConfig(['enforce' => $value]);
+
+    expect(fn () => app(AccountPurge::class)->assertConfigured())->toThrow(RuntimeException::class, 'accounts.enforce');
+})->with(['absent' => [null], 'texte' => ['true'], 'entier' => [1]]);
+
+test('🔴 l\'ordre des durées est strict : un préavis ou un rappel aussi long que la durée elle-même est refusé', function (array $overrides) {
+    accountsConfig($overrides);
+
+    expect(fn () => app(AccountPurge::class)->assertConfigured())->toThrow(RuntimeException::class, 'accounts.*_days (ordre)');
+})->with([
+    'préavis égal à l\'inactivité' => [['inactivity_days' => 30, 'inactivity_notice_days' => 30]],
+    'préavis plus long que l\'inactivité' => [['inactivity_notice_days' => 366]],
+    'rappel égal à la limite des non confirmés' => [['unverified_days' => 23, 'unverified_reminder_after_days' => 23]],
+    'rappel après la limite des non confirmés' => [['unverified_reminder_after_days' => 31]],
+]);
+
+test('un préavis ou un rappel d\'un jour de moins que la durée est accepté', function () {
+    accountsConfig(['inactivity_days' => 31, 'inactivity_notice_days' => 30, 'unverified_days' => 24, 'unverified_reminder_after_days' => 23]);
+
+    expect(app(AccountPurge::class)->assertConfigured())->toBeNull(); // une exception levée ferait échouer le test
+});
