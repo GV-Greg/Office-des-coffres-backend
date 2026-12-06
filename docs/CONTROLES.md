@@ -5,7 +5,7 @@ Des programmes vérifient chaque proposition de fusion. Ils vivent dans
 `main` protégée), jamais une mise en production. Les tests (`tests.yml`, voir `TESTS.md`) restent les seuls à garder
 le déploiement.
 
-**Aucun contrôle ne réécrit le code** et aucun n'a besoin d'un secret ni d'un fichier d'environnement.
+**Aucun contrôle ne réécrit le code** et aucun n'a besoin d'un secret ni d'un réglage du site.
 
 ## Ce qui tourne
 
@@ -19,6 +19,7 @@ le déploiement.
 | `parite-lang` | PR, à la demande | une clé présente dans une langue et pas dans l'autre (`tests/Controles/`) | `tests/Controles/ecarts-lang.php` |
 | `pint-nouveaux` | PR | un fichier PHP **ajouté** que Pint reformaterait | sans objet |
 | `audits` | PR, à la demande, chaque lundi | un avis « high », « critical » ou sans gravité indiquée, ou une exception expirée | `scripts/audit-exceptions.json` (vide) |
+| `mutation` | à la demande, chaque lundi | **rien** : rapport seulement (voir « Tests de mutation ») | aucune |
 
 `tests/Controles/` est volontairement hors des suites de `phpunit.xml`.
 
@@ -48,6 +49,28 @@ composer audit --locked --format=json > composer-audit.json
 npm audit --package-lock-only --json > npm-audit.json     # depuis l'hôte
 php scripts/audits.php --exceptions=scripts/audit-exceptions.json --composer=composer-audit.json --npm=npm-audit.json
 ```
+
+## Tests de mutation
+
+Pest modifie le code d'une classe, une modification à la fois, et regarde si un test s'en aperçoit. Le score est la part
+des modifications remarquées : il dit ce que les tests vérifient vraiment, au-delà des lignes qu'ils traversent.
+
+Classes suivies (liste en tête de `scripts/mutation.php`) : `MandateAuthority`, `MandateCalendar`, `CouncilWaiting`,
+`CustomsAccess`, `EncryptedModuleData`, `AccountPurge`.
+
+- **Rien n'est bloqué**, et le score ne fait jamais échouer le travail. Un travail rouge veut dire que la mesure n'a pas
+  pu être faite : suite rouge, classe déplacée, sortie illisible.
+- Le score paraît dans le résumé du passage ; l'artefact garde le journal complet (chaque modification restée inaperçue,
+  avec son écart) et `mutation.json`.
+- Lancer à la main : onglet « Actions », workflow « Controles », « Run workflow ». En local, dans le conteneur du
+  backend, dont l'image doit contenir le pilote de couverture (`docker compose build backend` après sa mise à jour) :
+
+```bash
+bash scripts/mutation.sh        # environ huit minutes
+```
+
+- Une modification à la fois, sans `--parallel` : `MaintenanceModeTest` écrit le fichier de maintenance que les autres
+  tests liraient.
 
 ## Mettre à jour une ligne de base
 
