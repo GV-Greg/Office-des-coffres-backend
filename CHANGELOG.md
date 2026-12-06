@@ -9,6 +9,15 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-06] — Tests de mutation des classes critiques (rapport seulement)
+
+### Added
+- Travail `mutation` dans le workflow « Controles » (chaque lundi et à la demande) : `scripts/mutation.sh` fait tourner
+  les tests de mutation de Pest sur six classes (droits des mandats, calendrier du jeu, attente du successeur, droits du
+  module Sécurité, chiffrement des données de module, purge des comptes), publie le score et garde le détail en
+  artefact. **Ne bloque rien.**
+- Pilote de couverture `pcov` dans `Dockerfile.dev` (image à reconstruire).
+
 ## [2026-12-05] — Contrôles automatiques à la proposition de fusion
 
 ### Added
