@@ -79,6 +79,14 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(10)->by('password-reset-confirm:'.$request->ip());
         });
 
+        // Laissez-passer de maintenance : le secret se devine par essais, donc serré par IP (rafale par minute, puis total par heure).
+        RateLimiter::for('maintenance-bypass', function (Request $request) {
+            return [
+                Limit::perMinute(5)->by('maintenance-bypass:'.$request->ip()),
+                Limit::perHour(30)->by('maintenance-bypass-hour:'.$request->ip()),
+            ];
+        });
+
         // Exige déjà un refresh token valide : limite généreuse, un onglet rafraîchit toutes
         // les heures.
         RateLimiter::for('refresh', function (Request $request) {

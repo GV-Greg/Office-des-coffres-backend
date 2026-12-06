@@ -35,6 +35,10 @@ return [
     // 86 400. Gardé par tests/Feature/Api/CorsTest.php.
     'max_age' => 86400,
 
-    'supports_credentials' => false,
+    // Vrai depuis le lot B des alertes CodeQL (06/12/2026) : le site des joueurs envoie le cookie de laissez-passer de maintenance
+    // (`withCredentials`, seulement après qu'un administrateur a tapé le secret). Les jetons restent des Bearer ; le cookie ne donne
+    // que le droit de traverser la maintenance. 🔴 Exige une origine EXPLICITE en production (CORS_ALLOWED_ORIGINS, jamais `*`) :
+    // gardé par tests/Feature/Api/CorsTest.php. ⚠️ Modifié : `config:cache` en SSH après le déploiement.
+    'supports_credentials' => true,
 
 ];

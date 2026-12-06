@@ -19,6 +19,7 @@ GET   auth/me                           401
 POST  auth/register                     422
 POST  auth/forgot-password              422
 POST  auth/reset-password               422
+POST  maintenance/bypass                422
 
 # Protégées par jeton, un par module (le chemin avec un id de personnage quelconque : l'authentification passe avant)
 GET   characters/1/customs-access       401

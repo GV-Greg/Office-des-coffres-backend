@@ -68,6 +68,7 @@ dans `deploy.yml`.
 | POST | `auth/register` | AuthController@register | — | email+password, envoie vérification |
 | GET | `auth/verify-email/{id}/{hash}` | AuthController@verifyEmail | signé | marque vérifié, token, redirige FRONTEND_URL |
 | POST | `auth/resend-verification` | AuthController@resendVerification | — | |
+| POST | `maintenance/bypass` | MaintenanceBypassController@store | — | secret de maintenance contre cookie natif ; joignable en maintenance ; 422 unique ; `throttle:maintenance-bypass` ; voir « Mode maintenance » |
 | POST | `auth/forgot-password` | PasswordResetController@forgot | — | réponse **toujours identique** (pas d'oracle) ; `throttle:password-reset` (3/min par adresse, 10/h par IP) ; voir « Mot de passe oublié » |
 | POST | `auth/reset-password` | PasswordResetController@reset | — | jeton+email+nouveau mot de passe ; **une seule** réponse 422 `invalid_token` ; `throttle:password-reset-confirm` (10/min par IP) |
 | POST | `auth/login` | AuthController@login | — | par **email**, 403 si non vérifié |
@@ -338,10 +339,11 @@ Brief `brief-icones-items.md`. Table `item_icons` : nom → `game_item_id` Celsi
 Brief `brief-mode-maintenance.md`. **Pas de SSH** : `scripts/maintenance.sh` dépose/retire `storage/framework/down` directement sur le serveur, **clé du serveur épinglée** (`FTP_PINNED_PUBKEY`, relevée par l'action d'envoi juste avant) ; un échec de lecture de l'état est « état inconnu » (arrêt), jamais « open » (`Unit/Enforcement/MaintenanceScriptTest`, faux `curl`). `deploy.yml` : ferme avant envoi, rouvre après (sauf si déjà fermé → mode `held`). `maintenance.yml` : ferme/rouvre à la main.
 
 🔴 **Secret** : `MAINTENANCE_SECRET` (GitHub Secret, 16+ car. `[A-Za-z0-9_-]`). Absent → déploiement sans maintenance.
-- API : 503 JSON `{message: "maintenance", retry_after: 300}` + `Retry-After`. `HandleCors` **avant** maintenance (sinon erreur réseau). Bypass : cookie natif (Blade) + header `X-Maintenance-Bypass` (site joueurs, `hash_equals`).
+- API : 503 JSON `{message: "maintenance", retry_after: 300}` + `Retry-After`. `HandleCors` **avant** maintenance (sinon erreur réseau). Bypass : cookie natif (Blade, et site des joueurs depuis le lot B ci-dessous) + header `X-Maintenance-Bypass` (site joueurs, `hash_equals`, **provisoire : retiré une fois le site passé au cookie**).
 - Page 503 Blade avec accès administrateur (champ masqué → `/{secret}`).
 - Tests : `MaintenanceModeTest`.
 - ⚠️ Prod : créer `MAINTENANCE_SECRET` dans GitHub Secrets.
+- **Laissez-passer par cookie (lot B des alertes CodeQL du frontend, 06/12/2026)** : `POST /api/v1/maintenance/bypass` (`MaintenanceBypassController`), corps `{secret}`, **joignable pendant la maintenance** (`$except` du middleware). Le site des joueurs y échange le secret **tapé** par l'administrateur contre le cookie natif `laravel_maintenance` (**HttpOnly**, 12 h, `Secure` selon `session.secure`), et ne garde plus le secret ni en stockage du navigateur ni en en-tête. 🔴 Le cookie **ne contient pas le secret** (échéance + signature HMAC). 🔴 **Une seule réponse de refus** (422 `bypass_refused`) : secret faux, absent, mal formé, ou Office ouvert (la route ne dit pas s'il est fermé) ; `hash_equals` ; limiteur `maintenance-bypass` (5/min, 30/h par IP) ; rien n'est journalisé. `config/cors.php` : `supports_credentials` **vrai** (le site envoie le cookie, `withCredentials`) — **exige une origine explicite en production** (`CORS_ALLOWED_ORIGINS`, jamais `*`), gardé par `CorsTest`. Exception **revue** dans `CookieUsageTest` : seule la classe `MaintenanceModeBypassCookie`, dans ce contrôleur. Un cookie reste valable 12 h après la réouverture ; un nouveau secret l'invalide. Tests : `Maintenance/MaintenanceBypassCookieTest`. ⚠️ **Prod** : `route:cache` (route ajoutée) **et** `config:cache` (`config/cors.php` modifié), après le « Deploy » vert ; aucune migration, `.env` ni paquet.
 
 ## Envoi du site
 

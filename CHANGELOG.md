@@ -9,6 +9,21 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-06] — Maintenance : laissez-passer par cookie HttpOnly (lot B des alertes CodeQL du frontend, côté backend)
+
+### Added
+- `POST /api/v1/maintenance/bypass` : le site des joueurs y échange le secret **tapé** par l'administrateur contre le cookie natif de maintenance (HttpOnly, 12 h, sans le secret dedans). Joignable pendant la maintenance ; une seule réponse de refus (422) ; limiteur par IP ; rien n'est journalisé.
+- Ligne de la sonde de routes (`POST maintenance/bypass 422`).
+
+### Changed
+- `config/cors.php` : `supports_credentials` passe à `true` (origine explicite exigée en production, gardé par test).
+- `CookieUsageTest` : une exception revue, la seule classe `MaintenanceModeBypassCookie` dans le contrôleur du laissez-passer.
+- L'en-tête `X-Maintenance-Bypass` reste accepté, **provisoirement** : retiré une fois le site des joueurs passé au cookie (PR suivante).
+
+### À savoir (prod)
+- ⚠️ **Route ajoutée** : `php artisan route:cache` en SSH après le « Deploy » vert, puis `bash scripts/probe-routes.sh`.
+- ⚠️ **`config/cors.php` modifié** : `php artisan config:cache` en SSH après le « Deploy » vert (sans lui, le site ne peut pas envoyer le cookie).
+
 ## [2026-12-06] — Action d'envoi remontée : certificat vérifié à la négociation, plus de `::add-mask::`
 
 ### Security
