@@ -13,6 +13,7 @@ frontend, même titre de date) ; une copie dans chaque dépôt aurait dû rester
 **Décision** — Le backend **appelle l'action du frontend par son commit complet** (`.github/actions/deploy-site`).
 Le certificat est vérifié et sa clé épinglée **avant** de fermer l'Office ; `maintenance.sh` n'accepte plus de se
 connecter sans cette clé. Un seul code d'envoi, des essais réalisés sur les deux dépôts.
+_06/12/2026 : `--insecure` est retiré de `maintenance.sh` ; `curl` vérifie chaîne et nom (voir `ARCHITECTURE.md`, « Envoi du site »)._
 
 **Corrigé au passage** — `maintenance.sh` lisait un échec de `curl` comme « open », y compris dans `up` : une
 lecture ratée après un déploiement pouvait laisser l'Office fermé sans signal. L'état inconnu arrête désormais le
