@@ -1,0 +1,30 @@
+name: Essai envoi (jamais fusionné)
+
+# Essai du 06/12/2026 : ne s'exécute que dans la proposition de fusion d'essai, fermée sans fusion. Le script est celui du dépôt du frontend,
+# désigné par son commit ; lecture seule du fichier d'état ; le journal public ne contient que des oui/non et des codes.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  essai:
+    name: essai
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: GV-Greg/Office-des-coffres-vuejs
+          ref: 3d191a2448b1369e45d1d06f11ba8d8e5ec6bedd
+          persist-credentials: false
+
+      - name: Éprouver la vérification et le téléchargement
+        env:
+          ESSAI_SERVEUR: ${{ secrets.FTP_BACK_SERVER }}
+          ESSAI_UTILISATEUR: ${{ secrets.FTP_BACK_USERNAME }}
+          ESSAI_MOT_DE_PASSE: ${{ secrets.FTP_BACK_PASSWORD }}
+          ESSAI_NOM: ${{ secrets.FTP_CERT_NAME }}
+          ESSAI_DOSSIER: back/
+        run: node scripts/essai-envoi.mjs
