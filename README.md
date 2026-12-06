@@ -53,9 +53,10 @@ Le nom que le certificat du serveur porte **aujourd'hui** : celui de la **machin
 l'hébergeur donne au serveur du compte, volontairement pas écrit ici), **pas** l'adresse de connexion (secret
 `FTP_BACK_SERVER`). **Secret** (une variable s'afficherait dans les journaux publics), à créer dans ce dépôt **et**
 dans le frontend, même valeur. Sans lui, le déploiement et la maintenance s'arrêtent avant tout envoi. Quand la
-vérification échoue (« Certificat du serveur refusé »), relever les noms que le certificat porte avec l'outil de
-lecture de certificats de votre poste (le secret est masqué dans les journaux), puis mettre à jour le secret dans
-les deux dépôts. Si un certificat futur porte l'adresse de connexion, elle est essayée la première et le secret
+vérification échoue (« Certificat du serveur refusé (CODE) » : le journal public ne donne que le code, jamais
+un nom), relever les noms que le certificat porte avec l'outil de lecture de certificats de votre poste, puis
+mettre à jour le secret dans les deux dépôts. Un secret qui commence ou finit par un blanc est refusé (message
+clair, rien n'est envoyé) : le recopier sans espace. Si un certificat futur porte l'adresse de connexion, elle est essayée la première et le secret
 devient inutile.
 
 #### Mettre à jour l'action d'envoi (réépinglage)

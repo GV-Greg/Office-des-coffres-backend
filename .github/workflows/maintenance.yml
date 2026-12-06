@@ -49,7 +49,7 @@ jobs:
       # complet) : maintenance.sh refuse de se connecter sans elle.
       - name: Vérifier le certificat du serveur
         id: pin
-        uses: GV-Greg/Office-des-coffres-vuejs/.github/actions/deploy-site@2c836a0a74c0afd8810b37135b815617b586bd40 # front #183
+        uses: GV-Greg/Office-des-coffres-vuejs/.github/actions/deploy-site@5ee81869501f56cdd33f98419054c78f407c11e0 # front #195
         with:
           command: pin
           server: ${{ secrets.FTP_BACK_SERVER }}

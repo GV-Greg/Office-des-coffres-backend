@@ -9,6 +9,11 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-06] — Action d'envoi remontée : certificat vérifié à la négociation, plus de `::add-mask::`
+
+### Security
+- L'action d'envoi du frontend est désignée par son nouveau commit (`front #195`), aux trois endroits (`deploy.yml` ×2, `maintenance.yml`) : certificat vérifié pendant la négociation TLS, `curl` sans `insecure`, plus de `::add-mask::`, un secret avec blanc refusé au lieu d'être rogné.
+
 ## [2026-12-06] — Tests des droits des mandats et de la purge des comptes ; sonde de routes plus bavarde
 
 ### Added

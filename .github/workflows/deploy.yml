@@ -148,7 +148,7 @@ jobs:
       # appelée par son commit complet : voir « Deploy files » plus bas.
       - name: Vérifier le certificat du serveur
         id: pin
-        uses: GV-Greg/Office-des-coffres-vuejs/.github/actions/deploy-site@2c836a0a74c0afd8810b37135b815617b586bd40 # front #183
+        uses: GV-Greg/Office-des-coffres-vuejs/.github/actions/deploy-site@5ee81869501f56cdd33f98419054c78f407c11e0 # front #195
         with:
           command: pin
           server: ${{ secrets.FTP_BACK_SERVER }}
@@ -191,7 +191,7 @@ jobs:
       # tests/Unit/Enforcement/WorkflowSecurityTest.php ; le job « retard » avertit quand il a changé).
       # Renommer ce dépôt ferait échouer ce déploiement (GitHub ne redirige pas les actions).
       - name: Deploy files
-        uses: GV-Greg/Office-des-coffres-vuejs/.github/actions/deploy-site@2c836a0a74c0afd8810b37135b815617b586bd40 # front #183
+        uses: GV-Greg/Office-des-coffres-vuejs/.github/actions/deploy-site@5ee81869501f56cdd33f98419054c78f407c11e0 # front #195
         with:
           server: ${{ secrets.FTP_BACK_SERVER }}
           username: ${{ secrets.FTP_BACK_USERNAME }}
