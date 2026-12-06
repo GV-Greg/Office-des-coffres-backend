@@ -71,6 +71,15 @@ bash scripts/mutation.sh        # environ huit minutes
 
 - Une modification à la fois, sans `--parallel` : `MaintenanceModeTest` écrit le fichier de maintenance que les autres
   tests liraient.
+- **Lire un reste sans le « corriger » à tout prix.** Deux sortes de modifications ne se tuent pas par un test :
+  - les **listes de constantes** (`MINE_OFFICES`, `SECURITY_TRIO`…) : une déclaration de constante n'a aucune instruction que
+    le pilote de couverture puisse voir, la modification est donc toujours « non couverte ». `Mandates/MandateAuthorityOfficesTest`
+    tient quand même ces listes par leur **effet** (chaque poste ouvre exactement ses droits) ;
+  - les **équivalentes** : un `?->` retiré sur une valeur qui ne peut pas être nulle (clé étrangère non nulle, `first()` sur ce que la
+    même condition vient de sélectionner, accès sous un `??`). Aucun test ne peut les observer ; ne pas en fabriquer un.
+- **Un test qui attend « aucune exception » s'écrit par un appel direct** (`expect($x->methode())->toBeNull()`), jamais par
+  `->not->toThrow(Throwable::class)` : cette assertion a laissé passer une modification qui levait bel et bien l'exception
+  (constaté le 06/12/2026 sur `AccountPurge`).
 
 ## Mettre à jour une ligne de base
 
