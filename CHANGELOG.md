@@ -9,6 +9,22 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-06] — Maintenance : plus d'en-tête de laissez-passer, plus de `--insecure`, secret de 32 caractères
+
+### Removed
+- **L'en-tête `X-Maintenance-Bypass`** : le site des joueurs ne garde plus le secret depuis le cookie HttpOnly (front #197, en production), l'en-tête n'avait plus d'utilité. Un secret envoyé ainsi ne donne plus aucun accès.
+
+### Changed
+- **`scripts/maintenance.sh` ne désactive plus la vérification du certificat** (`--insecure` retiré). `curl` vérifie chaîne et nom comme l'envoi : l'URL porte le nom du certificat, `--connect-to` renvoie la connexion vers l'adresse réelle, `--cacert` donne les intermédiaires relevés par la commande `pin` de l'action d'envoi (front #199, qui dépose aussi le nom). La clé épinglée reste contrôlée. Sans le nom du certificat, le script refuse avant toute connexion.
+- **Le secret de maintenance exige 32 caractères au moins** (16 avant). `deploy.yml` le contrôle avant de fermer l'Office (une seule règle, dans le script) : un secret trop court arrête le déploiement avant toute connexion.
+- Action d'envoi épinglée sur le commit de front #199, aux trois endroits.
+
+### Tests
+- `MaintenanceScriptTest` (jamais `--insecure`, nom dans l'URL, `--connect-to`, `--cacert`, refus sans nom ou fichier illisible), `WorkflowSecurityTest` (aucune désactivation de la vérification, chemins du `pin` donnés aux deux workflows), `MaintenanceModeTest` (l'ancien en-tête ne passe plus ; 32 caractères exactement).
+
+### Production
+- **Aucune route, `config/*.php`, `.env`, migration ni paquet** : ni `route:cache` ni `config:cache`. 🔴 L'essai réel (fermer puis rouvrir l'Office) n'est possible que sur le vrai serveur : à faire avec Greg après la fusion.
+
 ## [2026-12-06] — Maintenance : la connexion et le renouvellement de session marchent avec le cookie d'accès
 
 ### Fixed

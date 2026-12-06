@@ -148,7 +148,7 @@ jobs:
       # appelée par son commit complet : voir « Deploy files » plus bas.
       - name: Vérifier le certificat du serveur
         id: pin
-        uses: GV-Greg/Office-des-coffres-vuejs/.github/actions/deploy-site@5ee81869501f56cdd33f98419054c78f407c11e0 # front #195
+        uses: GV-Greg/Office-des-coffres-vuejs/.github/actions/deploy-site@0b024a0a652e777cebbd927422aa9c41d3c5c59d # front #199
         with:
           command: pin
           server: ${{ secrets.FTP_BACK_SERVER }}
@@ -170,6 +170,8 @@ jobs:
           FTP_USERNAME: ${{ secrets.FTP_BACK_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_BACK_PASSWORD }}
           FTP_PINNED_PUBKEY: ${{ steps.pin.outputs.pinned-pubkey }}
+          FTP_CERT_NAME_FILE: ${{ steps.pin.outputs.cert-name-file }}
+          FTP_CERT_CHAIN_FILE: ${{ steps.pin.outputs.cert-chain-file }}
           MAINTENANCE_SECRET: ${{ secrets.MAINTENANCE_SECRET }}
         run: |
           if [ -z "$MAINTENANCE_SECRET" ]; then
@@ -177,6 +179,8 @@ jobs:
             echo "mode=skipped" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          # Secret trop court ou mal formé : arrêt AVANT toute connexion (32 caractères minimum, une seule règle, dans le script).
+          ./scripts/maintenance.sh payload > /dev/null
           if [ "$(./scripts/maintenance.sh status)" = "closed" ]; then
             echo "::notice::L'Office était déjà fermé : il le restera. Rouvrir avec le workflow « Maintenance » (action up)."
             echo "mode=held" >> "$GITHUB_OUTPUT"
@@ -191,7 +195,7 @@ jobs:
       # tests/Unit/Enforcement/WorkflowSecurityTest.php ; le job « retard » avertit quand il a changé).
       # Renommer ce dépôt ferait échouer ce déploiement (GitHub ne redirige pas les actions).
       - name: Deploy files
-        uses: GV-Greg/Office-des-coffres-vuejs/.github/actions/deploy-site@5ee81869501f56cdd33f98419054c78f407c11e0 # front #195
+        uses: GV-Greg/Office-des-coffres-vuejs/.github/actions/deploy-site@0b024a0a652e777cebbd927422aa9c41d3c5c59d # front #199
         with:
           server: ${{ secrets.FTP_BACK_SERVER }}
           username: ${{ secrets.FTP_BACK_USERNAME }}
@@ -252,6 +256,8 @@ jobs:
           FTP_USERNAME: ${{ secrets.FTP_BACK_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_BACK_PASSWORD }}
           FTP_PINNED_PUBKEY: ${{ steps.pin.outputs.pinned-pubkey }}
+          FTP_CERT_NAME_FILE: ${{ steps.pin.outputs.cert-name-file }}
+          FTP_CERT_CHAIN_FILE: ${{ steps.pin.outputs.cert-chain-file }}
         run: ./scripts/maintenance.sh up
 
       - name: L'Office reste fermé (envoi en échec)

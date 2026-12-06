@@ -5,11 +5,10 @@
 // Le fichier `storage/framework/down` est celui de `artisan down` : on l'écrit par le même
 // mécanisme (`maintenanceMode()->activate`) et on le retire après chaque test.
 
-use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\Yaml\Yaml;
 
-const MAINTENANCE_SECRET = 'secret-de-test-0123456789';
+const MAINTENANCE_SECRET = 'secret-de-test-aaaaaaaaaaaaaaaaaaaaaaaa';
 
 function closeTheOffice(array $overrides = []): void
 {
@@ -52,38 +51,30 @@ test('le 503 JSON porte les en-têtes CORS : sans eux le site ne verrait qu\'une
         ->assertHeader('Access-Control-Allow-Origin', 'https://officedescoffres.creacube.be');
 });
 
-test('le préflight CORS passe aussi, l\'en-tête de bypass y est accepté', function () {
+test('le préflight CORS passe aussi', function () {
     config(['cors.allowed_origins' => ['https://officedescoffres.creacube.be']]);
     closeTheOffice();
 
     $this->call('OPTIONS', '/api/v1/auth/me', server: [
         'HTTP_ORIGIN' => 'https://officedescoffres.creacube.be',
         'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'GET',
-        'HTTP_ACCESS_CONTROL_REQUEST_HEADERS' => 'authorization,x-maintenance-bypass',
+        'HTTP_ACCESS_CONTROL_REQUEST_HEADERS' => 'authorization',
     ])->assertNoContent()
         ->assertHeader('Access-Control-Allow-Origin', 'https://officedescoffres.creacube.be');
 });
 
-test('fermé, l\'en-tête de bypass donne accès à l\'API (le site des joueurs n\'a pas de cookie)', function () {
+test('l\'ancien en-tête X-Maintenance-Bypass ne donne plus accès, même avec le bon secret (retiré le 06/12/2026)', function () {
     closeTheOffice();
 
-    $this->getJson('/api/v1/map', [PreventRequestsDuringMaintenance::BYPASS_HEADER => MAINTENANCE_SECRET])
-        ->assertOk();
-});
-
-test('un mauvais secret, ou un secret vide, ne passe pas', function () {
-    closeTheOffice();
-
-    foreach (['mauvais-secret', MAINTENANCE_SECRET.'x', ''] as $given) {
-        $this->getJson('/api/v1/map', [PreventRequestsDuringMaintenance::BYPASS_HEADER => $given])
-            ->assertStatus(503);
+    foreach ([MAINTENANCE_SECRET, 'mauvais-secret', ''] as $given) {
+        $this->getJson('/api/v1/map', ['X-Maintenance-Bypass' => $given])->assertStatus(503);
     }
 });
 
-test('un fichier sans secret ne se laisse jamais contourner par un en-tête vide', function () {
+test('un fichier sans secret ne se laisse jamais contourner', function () {
     closeTheOffice(['secret' => null]);
 
-    $this->getJson('/api/v1/map', [PreventRequestsDuringMaintenance::BYPASS_HEADER => ''])->assertStatus(503);
+    $this->getJson('/api/v1/map', ['X-Maintenance-Bypass' => ''])->assertStatus(503);
     $this->getJson('/api/v1/map')->assertStatus(503);
 });
 
@@ -116,15 +107,28 @@ test('le fichier que produit scripts/maintenance.sh est accepté tel quel par La
     file_put_contents(storage_path('framework/down'), $json);
 
     $this->getJson('/api/v1/map')->assertStatus(503)->assertHeader('Retry-After', '300');
-    $this->getJson('/api/v1/map', [PreventRequestsDuringMaintenance::BYPASS_HEADER => MAINTENANCE_SECRET])->assertOk();
 });
 
 test('le script refuse un secret qui casserait le JSON ou l\'URL', function () {
-    foreach (['', 'court', 'a"b-0123456789-0123', 'avec espace 0123456789'] as $secret) {
+    foreach (['', 'court', str_repeat('a', 31), 'a"b-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'avec espace aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'] as $secret) {
         $out = shell_exec('MAINTENANCE_SECRET='.escapeshellarg($secret).' bash '.escapeshellarg(base_path('scripts/maintenance.sh')).' payload 2>&1');
 
         expect($out)->toContain('MAINTENANCE_SECRET');
     }
+});
+
+test('le script accepte exactement 32 caractères, pas un de moins', function () {
+    $run = fn (string $secret) => shell_exec('MAINTENANCE_SECRET='.escapeshellarg($secret).' bash '.escapeshellarg(base_path('scripts/maintenance.sh')).' payload 2>&1');
+
+    expect($run(str_repeat('a', 32)))->toContain('"secret":"'.str_repeat('a', 32).'"')
+        ->and($run(str_repeat('a', 31)))->toContain('32 caractères minimum');
+});
+
+test('le déploiement contrôle le secret avant de fermer l\'Office', function () {
+    $deploy = file_get_contents(base_path('.github/workflows/deploy.yml'));
+
+    expect(strpos($deploy, 'scripts/maintenance.sh payload'))->toBeInt()
+        ->toBeLessThan(strpos($deploy, 'scripts/maintenance.sh status'));
 });
 
 test('le déploiement ferme l\'Office avant l\'envoi et le rouvre après', function () {

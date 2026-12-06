@@ -13,6 +13,9 @@ function runMaintenance(string $command, string $mode, array $env = []): array
 {
     $dir = sys_get_temp_dir().'/odc-maint-'.bin2hex(random_bytes(4));
     mkdir($dir);
+    // Ce que la commande `pin` de l'action d'envoi dépose : le nom du certificat vérifié, et ses intermédiaires.
+    file_put_contents($dir.'/name', "machine.hebergeur.test\n");
+    file_put_contents($dir.'/chain.pem', "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n");
     file_put_contents($dir.'/curl', <<<'SH'
 #!/bin/bash
 echo "$@" >> "$FAKE_DIR/args"
@@ -36,7 +39,9 @@ SH);
         'FTP_USERNAME' => 'compte',
         'FTP_PASSWORD' => 'secret',
         'FTP_PINNED_PUBKEY' => MAINT_KEY,
-        'MAINTENANCE_SECRET' => 'essai-secret-0123456789',
+        'FTP_CERT_NAME_FILE' => $dir.'/name',
+        'FTP_CERT_CHAIN_FILE' => $dir.'/chain.pem',
+        'MAINTENANCE_SECRET' => 'essai-secret-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
     ], $env);
 
     $process = proc_open(['bash', dirname(__DIR__, 3).'/scripts/maintenance.sh', $command], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, $env);
@@ -94,6 +99,52 @@ test('toute connexion exige le chiffrement et la clé épinglée', function () {
         expect($line)->toContain('--ssl-reqd')
             ->and($line)->toContain('--pinnedpubkey '.MAINT_KEY)
             ->and($line)->toContain('--proto =ftp');
+    }
+});
+
+test('la chaîne et le nom du certificat sont vérifiés par curl : jamais --insecure, nom dans l\'URL, connexion renvoyée vers l\'adresse réelle', function () {
+    $lines = array_filter(explode("\n", runMaintenance('up', 'closed-until-deleted')['args']));
+
+    expect($lines)->not->toBeEmpty();
+    foreach ($lines as $line) {
+        expect($line)->not->toContain('--insecure')
+            ->and($line)->not->toContain(' -k ')
+            ->and($line)->toContain('--cacert ')
+            ->and($line)->toContain('--connect-to machine.hebergeur.test:21:hote.exemple.test:21')
+            ->and($line)->toContain('ftp://machine.hebergeur.test/')
+            ->and($line)->not->toContain('ftp://hote.exemple.test');
+    }
+});
+
+test('sans fichier de chaîne (aucun intermédiaire), curl garde les autorités du système mais vérifie toujours le nom', function () {
+    $lines = array_filter(explode("\n", runMaintenance('status', 'open', ['FTP_CERT_CHAIN_FILE' => ''])['args']));
+
+    foreach ($lines as $line) {
+        expect($line)->not->toContain('--cacert')->and($line)->not->toContain('--insecure')
+            ->and($line)->toContain('--connect-to machine.hebergeur.test:21:hote.exemple.test:21');
+    }
+});
+
+test('quand le certificat porte l\'adresse de connexion, pas de --connect-to', function () {
+    $lines = array_filter(explode("\n", runMaintenance('status', 'open', ['FTP_SERVER' => 'machine.hebergeur.test'])['args']));
+
+    foreach ($lines as $line) {
+        expect($line)->not->toContain('--connect-to')->and($line)->toContain('ftp://machine.hebergeur.test/');
+    }
+});
+
+test('sans le nom du certificat, avec un fichier illisible ou un nom qui n\'est pas un hôte, le script refuse avant toute connexion', function () {
+    $cases = [
+        'absent' => ['FTP_CERT_NAME_FILE' => '', 'attendu' => 'FTP_CERT_NAME_FILE'],
+        'illisible' => ['FTP_CERT_NAME_FILE' => '/inexistant/name', 'attendu' => 'illisible'],
+        'chaîne illisible' => ['FTP_CERT_CHAIN_FILE' => '/inexistant/chain.pem', 'attendu' => 'chaîne'],
+    ];
+
+    foreach ($cases as $label => $case) {
+        $attendu = array_pop($case);
+        $result = runMaintenance('status', 'open', $case);
+
+        expect($result['code'])->not->toBe(0, $label)->and($result['out'])->toContain($attendu)->and($result['args'])->toBe('');
     }
 });
 

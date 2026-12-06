@@ -73,7 +73,7 @@ les actions) ; s'il passait en privé, ouvrir l'accès à ses actions dans ses r
 joueurs affiche sa page) juste avant l'envoi et le **rouvre** juste après — sans SSH, `scripts/maintenance.sh`
 dépose/retire `storage/framework/down` directement sur le serveur, après avoir vérifié le certificat (clé épinglée,
 étape `Vérifier le certificat du serveur`, avant toute fermeture : un certificat refusé laisse l'Office ouvert).
-Un échec de lecture de l'état n'est jamais lu comme « open » (état inconnu, arrêt). Il exige le secret GitHub **`MAINTENANCE_SECRET`** (16 caractères
+Un échec de lecture de l'état n'est jamais lu comme « open » (état inconnu, arrêt). Il exige le secret GitHub **`MAINTENANCE_SECRET`** (32 caractères
 minimum, `[A-Za-z0-9_-]`) : absent, le déploiement part sans maintenance, avec un avertissement. Un Office **déjà
 fermé** à l'arrivée le **reste** (pour essayer une mise à jour avant d'ouvrir) : workflow **Maintenance**
 (`workflow_dispatch`, `down` puis `up`). Un envoi en échec laisse l'Office fermé. Bypass : `/{secret}` sur l'API

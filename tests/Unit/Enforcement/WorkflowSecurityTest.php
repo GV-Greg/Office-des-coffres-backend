@@ -55,6 +55,25 @@ test('la maintenance exige le chiffrement et la clé épinglée', function () {
         ->and(substr_count($script, 'CURL=('))->toBe(1);
 });
 
+test('la maintenance ne désactive jamais la vérification du certificat', function () {
+    $code = preg_replace('/^\s*#.*$/m', '', file_get_contents(dirname(__DIR__, 3).'/scripts/maintenance.sh'));
+
+    expect($code)->not->toMatch('/--insecure|\s-k\s|--proxy-insecure/')
+        ->and($code)->toContain('--cacert')
+        ->and($code)->toContain('--connect-to');
+});
+
+test('les deux workflows donnent à maintenance.sh la chaîne et le nom relevés par la commande pin', function () {
+    foreach (['deploy.yml', 'maintenance.yml'] as $name) {
+        $content = file_get_contents(workflowFiles()[$name][0]);
+        $blocks = substr_count($content, 'FTP_PINNED_PUBKEY: ${{ steps.pin.outputs.pinned-pubkey }}');
+
+        expect($blocks)->toBeGreaterThan(0)
+            ->and(substr_count($content, 'FTP_CERT_NAME_FILE: ${{ steps.pin.outputs.cert-name-file }}'))->toBe($blocks)
+            ->and(substr_count($content, 'FTP_CERT_CHAIN_FILE: ${{ steps.pin.outputs.cert-chain-file }}'))->toBe($blocks);
+    }
+});
+
 /** Les versions de l'action d'envoi (commit complet) citées dans les deux workflows. */
 function sendActionCommits(): array
 {

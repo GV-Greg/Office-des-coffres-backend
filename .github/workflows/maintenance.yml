@@ -49,7 +49,7 @@ jobs:
       # complet) : maintenance.sh refuse de se connecter sans elle.
       - name: Vérifier le certificat du serveur
         id: pin
-        uses: GV-Greg/Office-des-coffres-vuejs/.github/actions/deploy-site@5ee81869501f56cdd33f98419054c78f407c11e0 # front #195
+        uses: GV-Greg/Office-des-coffres-vuejs/.github/actions/deploy-site@0b024a0a652e777cebbd927422aa9c41d3c5c59d # front #199
         with:
           command: pin
           server: ${{ secrets.FTP_BACK_SERVER }}
@@ -63,6 +63,8 @@ jobs:
           FTP_USERNAME: ${{ secrets.FTP_BACK_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_BACK_PASSWORD }}
           FTP_PINNED_PUBKEY: ${{ steps.pin.outputs.pinned-pubkey }}
+          FTP_CERT_NAME_FILE: ${{ steps.pin.outputs.cert-name-file }}
+          FTP_CERT_CHAIN_FILE: ${{ steps.pin.outputs.cert-chain-file }}
           MAINTENANCE_SECRET: ${{ secrets.MAINTENANCE_SECRET }}
           ACTION: ${{ inputs.action }}
         run: ./scripts/maintenance.sh "$ACTION"
