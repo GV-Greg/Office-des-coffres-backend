@@ -1,0 +1,27 @@
+name: Mesure du certificat (essai, jamais fusionné)
+
+# Essai du 06/12/2026 : ne s'exécute que dans la proposition de fusion d'essai, qui est fermée sans fusion. Le script de mesure
+# est celui du dépôt du frontend, désigné par son commit ; il n'imprime que des oui/non et des nombres (journal public).
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  mesure:
+    name: mesure
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: GV-Greg/Office-des-coffres-vuejs
+          ref: ef49be3b76ede20fdd111c7b3c3fc5f6fb92dadf
+          persist-credentials: false
+
+      - name: Mesurer ce que présente le serveur
+        env:
+          MESURE_SERVEUR: ${{ secrets.FTP_BACK_SERVER }}
+          MESURE_NOM: ${{ secrets.FTP_CERT_NAME }}
+        run: node scripts/mesure-certificat.mjs
