@@ -5,6 +5,8 @@
 // Le site des joueurs échange le secret tapé par l'administrateur contre le cookie natif de Laravel, au lieu de garder le secret
 // (stockage du navigateur) et de le renvoyer en en-tête à chaque appel.
 
+use App\Models\User;
+use Database\Seeders\PassportClientSeeder;
 use Illuminate\Foundation\Http\MaintenanceModeBypassCookie;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Log;
@@ -144,4 +146,48 @@ test('le secret n\'est jamais écrit dans les journaux, qu\'il soit bon ou faux'
     $this->postJson('/api/v1/maintenance/bypass', ['secret' => 'essai-secret-faux']);
 
     expect(implode(' ', $logs))->not->toContain(BYPASS_TEST_SECRET)->not->toContain('essai-secret-faux');
+});
+
+// --- Connexion pendant la maintenance (06/12/2026) ---
+// `login()` et `refresh()` demandent leurs jetons à /oauth/token par une requête INTERNE (`app()->handle()`), qui traverse
+// le même contrôle de maintenance : sans le cookie de l'administrateur, elle recevait la page 503 et la connexion répondait
+// « Émission du jeton d'accès impossible. » (500), Office fermé, laissez-passer en main.
+
+function adminWithBypassCookie(): array
+{
+    test()->seed(PassportClientSeeder::class);
+    $user = User::factory()->create(['password' => bcrypt('password123')]);
+    $openLogin = test()->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'password123'])->assertOk();
+
+    closeTheOfficeWithSecret();
+    $value = test()->postJson('/api/v1/maintenance/bypass', ['secret' => BYPASS_TEST_SECRET])
+        ->getCookie('laravel_maintenance', false)->getValue();
+
+    return [$user, $openLogin->json('refresh_token'), $value];
+}
+
+test('Office fermé, l\'administrateur au cookie se connecte et reçoit ses jetons', function () {
+    [$user, , $cookie] = adminWithBypassCookie();
+
+    $response = $this->withCredentials()->withUnencryptedCookie('laravel_maintenance', $cookie)
+        ->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'password123']);
+
+    $response->assertOk()->assertJsonStructure(['success', 'access_token', 'refresh_token', 'expires_in']);
+});
+
+test('Office fermé, l\'administrateur au cookie renouvelle sa session', function () {
+    [, $refreshToken, $cookie] = adminWithBypassCookie();
+
+    $this->withCredentials()->withUnencryptedCookie('laravel_maintenance', $cookie)
+        ->postJson('/api/v1/auth/refresh', ['refresh_token' => $refreshToken])
+        ->assertOk()->assertJsonStructure(['success', 'access_token', 'refresh_token', 'expires_in']);
+});
+
+test('Office fermé, sans cookie valide la connexion reste refusée (503), même avec le bon mot de passe', function () {
+    [$user] = adminWithBypassCookie();
+    $forged = MaintenanceModeBypassCookie::create('un-autre-secret')->getValue();
+
+    $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'password123'])->assertStatus(503);
+    $this->withCredentials()->withUnencryptedCookie('laravel_maintenance', $forged)
+        ->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'password123'])->assertStatus(503);
 });

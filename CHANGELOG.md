@@ -9,6 +9,12 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-06] — Maintenance : la connexion et le renouvellement de session marchent avec le cookie d'accès
+
+### Fixed
+- Office fermé, un administrateur muni du cookie de maintenance ne pouvait pas se connecter : `login()` répondait « Émission du jeton d'accès impossible. » (500). Cause : `login()` et `refresh()` demandent leurs jetons à `/oauth/token` par une requête **interne** (`app()->handle()`), qui traverse le même contrôle de maintenance sans le cookie et recevait la page 503. Défaut présent depuis la migration vers Passport (août) ; l'ancien laissez-passer par en-tête ne le contournait pas non plus. La requête interne reprend maintenant **le cookie `laravel_maintenance` de la requête d'origine**, tel quel : un cookie absent ou faux est refusé comme avant (503), rien de plus n'est ouvert.
+- ⚠️ **Prod** : aucune migration, route, `config/*.php`, `.env` ni paquet — ni `route:cache` ni `config:cache`.
+
 ## [2026-12-06] — Maintenance : laissez-passer par cookie HttpOnly (lot B des alertes CodeQL du frontend, côté backend)
 
 ### Added

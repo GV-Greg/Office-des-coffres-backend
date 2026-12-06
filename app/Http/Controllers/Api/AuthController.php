@@ -500,7 +500,14 @@ class AuthController extends BaseController
      */
     private function requestOauthToken(array $params): ?array
     {
-        $response = app()->handle(Request::create('/oauth/token', 'POST', $params));
+        // Office fermé, l'administrateur n'entre que grâce à son cookie de maintenance : la requête interne traverse le même
+        // contrôle et le perdait (page 503, donc « jeton impossible » à la connexion et session non renouvelée). On lui
+        // rend SON cookie, tel quel : s'il est faux ou absent, le contrôle le refuse comme pour n'importe quelle requête.
+        // À lire AVANT `handle()`, qui remplace la requête courante par la requête interne.
+        $bypass = request()->cookies->get('laravel_maintenance');
+        $cookies = is_string($bypass) && $bypass !== '' ? ['laravel_maintenance' => $bypass] : [];
+
+        $response = app()->handle(Request::create('/oauth/token', 'POST', $params, $cookies));
 
         if ($response->getStatusCode() !== 200) {
             return null;
