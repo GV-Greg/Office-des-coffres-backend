@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\CustomsReportController;
 use App\Http\Controllers\Api\InventorySettingsController;
 use App\Http\Controllers\Api\ItemIconController;
 use App\Http\Controllers\Api\LivestockController;
+use App\Http\Controllers\Api\MaintenanceBypassController;
 use App\Http\Controllers\Api\MandateController;
 use App\Http\Controllers\Api\MapController;
 use App\Http\Controllers\Api\MinePriceController;
@@ -32,6 +33,11 @@ Route::prefix('v1')->group(function () {
 
     // Annonce du site en cours (bandeau de l'accueil, 18/11/2026) — publique. ⚠️ Route ajoutée : route:cache en prod.
     Route::get('announcements/current', [AnnouncementController::class, 'current']);
+
+    // Laissez-passer de maintenance par cookie (lot B CodeQL, 06/12/2026) : le site échange le secret tapé par l'administrateur contre le cookie
+    // natif ; joignable pendant la maintenance ; 422 unique en cas de refus. ⚠️ Route ajoutée : route:cache en prod ; ligne dans probe-routes.txt.
+    Route::post('maintenance/bypass', [MaintenanceBypassController::class, 'store'])
+        ->middleware('throttle:maintenance-bypass');
 
     Route::prefix('auth')->group(function () {
         Route::post('register', [AuthController::class, 'register'])

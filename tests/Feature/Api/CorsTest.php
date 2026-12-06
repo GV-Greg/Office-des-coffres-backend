@@ -17,3 +17,34 @@ test('le préflight CORS d\'une route d\'API est mis en cache 24 h par le naviga
         ->assertHeader('Access-Control-Allow-Origin', 'https://officedescoffres.creacube.be')
         ->assertHeader('Access-Control-Max-Age', '86400');
 });
+
+// Les identifiants (cookie de laissez-passer de maintenance) ne sont admis que d'une origine EXPLICITE : avec `supports_credentials` à vrai,
+// une origine `*` ferait répéter n'importe quelle origine avec les identifiants. Le garde-fou est ici (config/cors.php) et dans l'exemple d'env.
+
+test('les identifiants sont admis pour le site des joueurs, jamais pour une autre origine', function () {
+    config(['cors.allowed_origins' => ['https://officedescoffres.creacube.be']]);
+
+    $this->getJson('/api/v1/map', ['Origin' => 'https://officedescoffres.creacube.be'])
+        ->assertOk()
+        ->assertHeader('Access-Control-Allow-Origin', 'https://officedescoffres.creacube.be')
+        ->assertHeader('Access-Control-Allow-Credentials', 'true');
+
+    // Une seule origine autorisée : la bibliothèque répond toujours par CETTE origine, que le navigateur compare à la sienne et refuse si elle diffère.
+    $this->getJson('/api/v1/map', ['Origin' => 'https://autre-site.example'])
+        ->assertOk()
+        ->assertHeader('Access-Control-Allow-Origin', 'https://officedescoffres.creacube.be');
+
+    // Plusieurs origines : l'origine de la demande n'est répétée que si elle figure dans la liste.
+    config(['cors.allowed_origins' => ['https://officedescoffres.creacube.be', 'https://recette.creacube.be']]);
+    $this->getJson('/api/v1/map', ['Origin' => 'https://autre-site.example'])
+        ->assertOk()
+        ->assertHeaderMissing('Access-Control-Allow-Origin');
+});
+
+test('l\'exemple d\'environnement ne laisse jamais `*` comme origine : les identifiants l\'exigent explicite', function () {
+    $example = file_get_contents(base_path('.env.example'));
+
+    expect(config('cors.supports_credentials'))->toBeTrue()
+        ->and($example)->toMatch('/^CORS_ALLOWED_ORIGINS=https:\/\/\S+$/m')
+        ->and($example)->not->toMatch('/^CORS_ALLOWED_ORIGINS=\*/m');
+});
