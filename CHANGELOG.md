@@ -18,6 +18,7 @@ n'en retient que le résumé daté.
 - **`scripts/maintenance.sh` ne désactive plus la vérification du certificat** (`--insecure` retiré). `curl` vérifie chaîne et nom comme l'envoi : l'URL porte le nom du certificat, `--connect-to` renvoie la connexion vers l'adresse réelle, `--cacert` donne les intermédiaires relevés par la commande `pin` de l'action d'envoi (front #199, qui dépose aussi le nom). La clé épinglée reste contrôlée. Sans le nom du certificat, le script refuse avant toute connexion.
 - **Le secret de maintenance exige 32 caractères au moins** (16 avant). `deploy.yml` le contrôle avant de fermer l'Office (une seule règle, dans le script) : un secret trop court arrête le déploiement avant toute connexion.
 - Action d'envoi épinglée sur le commit de front #199, aux trois endroits.
+- Le workflow « Maintenance » gagne l'action **`status`** (lecture seule : dit `open` ou `closed`, ne change rien) : de quoi éprouver la connexion vérifiée sur le vrai serveur sans fermer l'Office.
 
 ### Tests
 - `MaintenanceScriptTest` (jamais `--insecure`, nom dans l'URL, `--connect-to`, `--cacert`, refus sans nom ou fichier illisible), `WorkflowSecurityTest` (aucune désactivation de la vérification, chemins du `pin` donnés aux deux workflows), `MaintenanceModeTest` (l'ancien en-tête ne passe plus ; 32 caractères exactement).

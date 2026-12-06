@@ -14,12 +14,13 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "down = fermer l'Office, up = le rouvrir"
+        description: "down = fermer l'Office, up = le rouvrir, status = lire son état sans rien changer"
         required: true
         type: choice
         options:
           - down
           - up
+          - status
 
 # Jeton GitHub en lecture seule : aucun workflow n'écrit sur le dépôt ni n'appelle l'API.
 permissions:
