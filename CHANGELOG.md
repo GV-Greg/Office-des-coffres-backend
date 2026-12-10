@@ -9,6 +9,15 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-10] — Boost : configuration restreinte du serveur MCP (`config/boost.php`)
+
+### Added
+- **`config/boost.php`** : le serveur MCP de Laravel Boost (outil de développement, `laravel/boost` en `require-dev`) n'expose plus que `search-docs` (documentation Laravel), `database-schema` (tables, colonnes, index, clés étrangères : aucune donnée) et la ressource `application-info`. Sont exclus : exécution de code (Tinker), requêtes et connexions en base, lecture des journaux et dernière erreur, journaux du navigateur, écriture de règles dans `.ai/rules`, génération d'URL, et les cinq prompts de montée de version. L'espion des journaux du navigateur est coupé par défaut (il ajoutait la route `POST /_boost/browser-logs` et un script dans le groupe `web`).
+
+### Production
+- 🔴 **Nouveau `config/*.php`** : à lancer en SSH **après** le déploiement : `php artisan config:cache` (un fichier de configuration nouveau est absent du cache : `config('boost.*')` y vaut `null`). Sans effet visible aujourd'hui : Boost est en `require-dev`, donc absent de la production (`composer install --no-dev`), et rien dans l'application ne lit ce fichier.
+- Aucune route, migration, clé de `.env.example` ni paquet Composer (`laravel/boost` figure déjà dans `composer.json`) : ni `route:cache`, ni `composer install --no-dev`.
+
 ## [2026-12-06] — Maintenance : plus d'en-tête de laissez-passer, plus de `--insecure`, secret de 32 caractères
 
 ### Removed
