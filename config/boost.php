@@ -1,6 +1,19 @@
 <?php
 
 declare(strict_types=1);
+use Laravel\Boost\Mcp\Prompts\LaravelCodeSimplifier\LaravelCodeSimplifier;
+use Laravel\Boost\Mcp\Prompts\UpgradeAiSdkv1\UpgradeAiSdkV1;
+use Laravel\Boost\Mcp\Prompts\UpgradeInertiav3\UpgradeInertiaV3;
+use Laravel\Boost\Mcp\Prompts\UpgradeLaravelv13\UpgradeLaravelV13;
+use Laravel\Boost\Mcp\Prompts\UpgradeLivewirev4\UpgradeLivewireV4;
+use Laravel\Boost\Mcp\Tools\BrowserLogs;
+use Laravel\Boost\Mcp\Tools\DatabaseConnections;
+use Laravel\Boost\Mcp\Tools\DatabaseQuery;
+use Laravel\Boost\Mcp\Tools\GetAbsoluteUrl;
+use Laravel\Boost\Mcp\Tools\LastError;
+use Laravel\Boost\Mcp\Tools\ReadLogEntries;
+use Laravel\Boost\Mcp\Tools\RecordRule;
+use Laravel\Boost\Mcp\Tools\Tinker;
 
 return [
 
@@ -124,23 +137,23 @@ return [
     'mcp' => [
         'tools' => [
             'exclude' => [
-                \Laravel\Boost\Mcp\Tools\Tinker::class,
-                \Laravel\Boost\Mcp\Tools\DatabaseQuery::class,
-                \Laravel\Boost\Mcp\Tools\DatabaseConnections::class,
-                \Laravel\Boost\Mcp\Tools\ReadLogEntries::class,
-                \Laravel\Boost\Mcp\Tools\LastError::class,
-                \Laravel\Boost\Mcp\Tools\BrowserLogs::class,
-                \Laravel\Boost\Mcp\Tools\RecordRule::class,
-                \Laravel\Boost\Mcp\Tools\GetAbsoluteUrl::class,
+                Tinker::class,
+                DatabaseQuery::class,
+                DatabaseConnections::class,
+                ReadLogEntries::class,
+                LastError::class,
+                BrowserLogs::class,
+                RecordRule::class,
+                GetAbsoluteUrl::class,
             ],
         ],
         'prompts' => [
             'exclude' => [
-                \Laravel\Boost\Mcp\Prompts\LaravelCodeSimplifier\LaravelCodeSimplifier::class,
-                \Laravel\Boost\Mcp\Prompts\UpgradeAiSdkv1\UpgradeAiSdkV1::class,
-                \Laravel\Boost\Mcp\Prompts\UpgradeInertiav3\UpgradeInertiaV3::class,
-                \Laravel\Boost\Mcp\Prompts\UpgradeLaravelv13\UpgradeLaravelV13::class,
-                \Laravel\Boost\Mcp\Prompts\UpgradeLivewirev4\UpgradeLivewireV4::class,
+                LaravelCodeSimplifier::class,
+                UpgradeAiSdkV1::class,
+                UpgradeInertiaV3::class,
+                UpgradeLaravelV13::class,
+                UpgradeLivewireV4::class,
             ],
         ],
     ],
