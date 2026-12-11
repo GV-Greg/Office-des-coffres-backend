@@ -65,6 +65,19 @@ test('la durée vient de config/logging.php, seule source', function () {
     expect(logFiles($this->dir))->toBe(['laravel-2026-09-04.log']);
 });
 
+test('le compte rendu dit, pour chaque canal, SA durée et SES fichiers effacés', function () {
+    config(['logging.channels.daily.days' => 30, 'logging.channels.audit.days' => 90]);
+    touch("{$this->dir}/laravel-2026-09-03.log"); // 31 jours : effacé (30)
+    touch("{$this->dir}/audit-2026-09-03.log");   // 31 jours : gardé (90)
+    touch("{$this->dir}/audit-2026-06-01.log");   // 125 jours : effacé (90)
+    touch("{$this->dir}/audit-2026-05-01.log");   // 156 jours : effacé (90)
+
+    $this->artisan('logs:prune')
+        ->expectsOutput('daily : 1 journal(aux) de plus de 30 jours supprimé(s).')
+        ->expectsOutput('audit : 2 journal(aux) de plus de 90 jours supprimé(s).')
+        ->assertSuccessful();
+});
+
 test('le journal d\'audit des suppressions suit la même règle : 180 jours d\'après sa date', function () {
     foreach (['2026-04-06', '2026-04-07', '2026-10-04'] as $day) {
         touch("{$this->dir}/audit-{$day}.log");

@@ -4,5 +4,5 @@
 // part chez le joueur.
 return [
     'misconfigured' => "logging.channels.:channel.days absente ou invalide — config en cache périmée ? Lancer php artisan config:cache en SSH. Rien n'a été effacé pour ce canal.",
-    'pruned' => ':count journal(aux) de plus de :days jours supprimé(s).',
+    'pruned' => ':channel : :count journal(aux) de plus de :days jours supprimé(s).',
 ];

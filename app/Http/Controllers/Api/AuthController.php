@@ -10,6 +10,7 @@ use App\Notifications\VerifyApiEmail;
 use App\Notifications\VerifyEmailChange;
 use App\Services\AccountDeletion;
 use App\Services\AccountExport;
+use App\Services\AccountExportPdf;
 use App\Services\AccountSessions;
 use App\Services\AdminNotifier;
 use App\Support\DeletionPath;
@@ -257,32 +258,10 @@ class AuthController extends BaseController
 
         $logo = public_path('images/email/logo-horizontal.png');
 
+        // Le PDF dit tout ce que dit le JSON : même structure, un document par langue (AccountExportPdf).
         $pdf = Pdf::loadView('exports.account-export', [
-            'logoBase64'      => base64_encode(file_get_contents($logo)),
-            'generatedAt'     => $date->format('d/m/Y'),
-            'generatedAtEn'   => $date->locale('en')->isoFormat('D MMMM YYYY'),
-            'account'         => $data['account'],
-            'characters'      => $data['characters'],
-            'mandates'        => $data['mandates'],
-            'inventory'       => $data['inventory'],
-            'notIncludedFr'   => [
-                'browser_storage' =>
-                    'Vos préférences (thème, langue, consentement) et vos saisies dans les modules ' .
-                    'publics (Bilan des mines, Guet) sont conservées dans votre navigateur uniquement — ' .
-                    "elles ne sont pas transmises à nos serveurs et n'apparaissent donc pas ici.",
-                'credentials' =>
-                    'Votre mot de passe (stocké sous forme hachée, non réversible) et vos jetons de ' .
-                    'connexion sont exclus de cet export pour votre sécurité.',
-            ],
-            'notIncludedEn'   => [
-                'browser_storage' =>
-                    'Your preferences (theme, language, consent) and your entries in the public modules ' .
-                    '(Mine Balance, Watch) are stored in your browser only — they are not sent to our ' .
-                    'servers and therefore do not appear here.',
-                'credentials' =>
-                    'Your password (stored as a hash, non-reversible) and your login tokens are ' .
-                    'excluded from this export for your security.',
-            ],
+            'logoBase64' => base64_encode(file_get_contents($logo)),
+            'documents'  => app(AccountExportPdf::class)->documents($data),
         ]);
 
         $filename = 'office-des-coffres-export-' . $date->format('Y-m-d') . '.pdf';

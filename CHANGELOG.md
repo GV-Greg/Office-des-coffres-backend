@@ -9,6 +9,19 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-11] — Export « mes données » : le PDF et le JSON ne font plus qu'un
+
+### Changed
+- **Le PDF de l'export dit tout ce que dit le JSON** : il est construit depuis la même structure (`AccountExportPdf`), sans liste de champs propre. Il montre désormais les périodes de poste et la demande de poste d'un conseiller, les décisions, l'activité et l'accès de douane, le dernier passage et le préavis de suppression, et les **trois** explications de fin. L'inventaire n'y figure qu'en résumé (nombres, taille du texte), comme avant pour le texte. PDF toujours bilingue (français puis anglais).
+- Les libellés et les explications de l'export vivent dans `lang/{fr,en}/export.php` ; le JSON garde ses trois explications à l'identique.
+- `logs:prune` dit, pour chaque canal, **sa** durée et ses fichiers effacés (le message affichait la durée des journaux techniques pour les deux).
+
+### Added
+- `AccountExportPdfParityTest` : une clé ou une section ajoutée au JSON sans libellé français et anglais fait échouer les tests ; chaque valeur d'un compte complet doit figurer dans le PDF rendu.
+
+### Production
+- Aucune route, migration, `config/*.php`, clé de `.env.example` ni paquet Composer : rien à lancer en SSH après le déploiement.
+
 ## [2026-12-11] — Données et RGPD : trace des suppressions, export complété
 
 ### Added

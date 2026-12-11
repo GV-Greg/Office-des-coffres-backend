@@ -32,7 +32,7 @@ class PruneLogs extends Command
 
     public function handle(): int
     {
-        $deleted = 0;
+        $report = [];
         $misconfigured = [];
 
         foreach (self::CHANNELS as $channel) {
@@ -47,7 +47,7 @@ class PruneLogs extends Command
                 continue;
             }
 
-            $deleted += $this->prune($path, $days);
+            $report[$channel] = ['count' => $this->prune($path, $days), 'days' => $days];
         }
 
         // Un canal mal réglé = échec, sans heartbeat : l'alerte du tableau de bord le dira.
@@ -60,7 +60,10 @@ class PruneLogs extends Command
         }
 
         MandateHeartbeat::record('logs');
-        $this->info(__('logs.pruned', ['count' => $deleted, 'days' => config('logging.channels.daily.days')]));
+        // Une ligne par canal, avec SA durée : les deux ne sont pas liées.
+        foreach ($report as $channel => $line) {
+            $this->info(__('logs.pruned', ['channel' => $channel] + $line));
+        }
 
         return self::SUCCESS;
     }

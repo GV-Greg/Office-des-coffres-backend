@@ -251,27 +251,20 @@ class AccountExport
         return $entries->concat($reports)->sortBy('at')->values()->all();
     }
 
+    /**
+     * Les trois explications de fin, en « français / anglais ». Leurs textes vivent dans lang/{fr,en}/export.php : le PDF les imprime
+     * depuis les mêmes fichiers (une seule source, AccountExportPdf).
+     */
     private function notIncludedSection(): array
     {
-        return [
-            'browser_storage' =>
-                'Vos préférences (thème, langue, consentement) et vos saisies dans les modules ' .
-                "publics (Bilan des mines, Guet) sont conservées dans votre navigateur uniquement — " .
-                "elles ne sont pas transmises à nos serveurs et n'apparaissent donc pas ici. / " .
-                "Your preferences (theme, language, consent) and your entries in the public modules " .
-                "(Mine Balance, Watch) are stored in your browser only — they are not sent to our " .
-                "servers and therefore do not appear here.",
-            'shared_data' =>
-                "Les réglages et l'inventaire de la ville ou de la province que vous gérez (maire, " .
-                "commissaire au commerce), ainsi que les naissances et les prix de la nourriture du Livre des naissances, " .
-                "appartiennent à la collectivité, pas à vous : ils n'apparaissent pas ici. / " .
-                "The settings and inventory of the city or province you manage (mayor, Trade Minister), and the births " .
-                "and food prices of the Birth Register, belong to the community, not to you: they do not appear here.",
-            'credentials' =>
-                'Votre mot de passe (stocké sous forme hachée, non réversible) et vos jetons de ' .
-                "connexion sont exclus de cet export pour votre sécurité. / " .
-                "Your password (stored as a hash, non-reversible) and your login tokens are " .
-                "excluded from this export for your security.",
-        ];
+        $fr = trans('export.not_included', [], 'fr');
+        $en = trans('export.not_included', [], 'en');
+        $section = [];
+
+        foreach ($fr as $key => $text) {
+            $section[$key] = $text.' / '.$en[$key];
+        }
+
+        return $section;
     }
 }

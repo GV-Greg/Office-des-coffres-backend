@@ -502,3 +502,16 @@ taire, et les trois autres voies (panneau, profil web, purge) ne laissaient rien
 - La ligne porte l'horodatage, le numéro interne du compte et la voie. Jamais d'adresse ni de nom : elle suit un effacement demandé (art. 17).
 - 180 jours, comme les journaux techniques, effacés **par la date** par `logs:prune` : la rotation garde 180 *fichiers*, et un journal écrit les
   seuls jours de suppression resterait des années.
+
+---
+
+## Le PDF de l'export dit tout ce que dit le JSON, depuis la même structure (11/12/2026)
+
+**Contexte** — Le site ne propose que le PDF (art. 15) ; le JSON (art. 20) n'est pas offert depuis le profil. Le PDF avait sa propre liste de champs, écrite à la main dans la vue : il omettait des champs du JSON (périodes de poste, demande de poste, activité et accès de douane), et ses trois explications de fin étaient recopiées dans le contrôleur.
+
+**Décisions**
+- `App\Services\AccountExportPdf` construit le PDF **à partir de `AccountExport::build()`** : aucune liste de champs dans la vue ni dans le contrôleur. Les libellés vivent par chemin du JSON dans `lang/{fr,en}/export.php`.
+- Une clé du JSON sans libellé s'imprime quand même sous son nom brut (rien ne se perd en silence) et fait échouer `AccountExportPdfParityTest`, qui vérifie aussi que chaque valeur texte du JSON d'un compte complet figure dans le document rendu.
+- **Exclusions déclarées**, jamais tacites (`AccountExportPdf::EXCLUDED`, `::SUMMARIZED`) : l'enveloppe technique du JSON ; l'inventaire collé, que le PDF résume (nombres de catégories et d'objets, taille du texte) parce qu'il peut peser 256 Ko (décision de Greg, 11/12/2026).
+- Un champ vide n'est pas imprimé, sauf la demande de poste « sans poste », qui veut dire quelque chose.
+- Le PDF reste **bilingue** : une page en français, puis une en anglais (le compte n'a pas de langue). Les trois explications de fin du JSON viennent des mêmes fichiers de langue (« français / anglais »), octet pour octet comme avant.
