@@ -505,13 +505,14 @@ taire, et les trois autres voies (panneau, profil web, purge) ne laissaient rien
 
 ---
 
-## Le PDF de l'export dit tout ce que dit le JSON, depuis la même structure (11/12/2026)
+## Le PDF de l'export est un résumé, le JSON est la copie complète (11/12/2026)
 
-**Contexte** — Le site ne propose que le PDF (art. 15) ; le JSON (art. 20) n'est pas offert depuis le profil. Le PDF avait sa propre liste de champs, écrite à la main dans la vue : il omettait des champs du JSON (périodes de poste, demande de poste, activité et accès de douane), et ses trois explications de fin étaient recopiées dans le contrôleur.
+**Contexte** — Le PDF (art. 15) avait sa propre liste de champs, écrite à la main dans la vue : il omettait des champs du JSON (art. 20). Une première décision l'avait aligné sur le JSON « tout dit », inventaire compris. Mesuré sur un inventaire de taille maximale (200 000 caractères, 3 000 objets classés et 3 000 masqués) : **671 s et 238 Mo de mémoire** pour 1,5 Mo de PDF — intenable sur l'hébergement. Greg a abandonné l'inventaire complet (échange `corrections-controleur/17`, 11/12/2026).
 
 **Décisions**
-- `App\Services\AccountExportPdf` construit le PDF **à partir de `AccountExport::build()`** : aucune liste de champs dans la vue ni dans le contrôleur. Les libellés vivent par chemin du JSON dans `lang/{fr,en}/export.php`.
-- Une clé du JSON sans libellé s'imprime quand même sous son nom brut (rien ne se perd en silence) et fait échouer `AccountExportPdfParityTest`, qui vérifie aussi que chaque valeur texte du JSON d'un compte complet figure dans le document rendu.
-- **Exclusions déclarées**, jamais tacites (`AccountExportPdf::EXCLUDED`, `::SUMMARIZED`) : l'enveloppe technique du JSON ; l'inventaire collé, que le PDF résume (nombres de catégories et d'objets, taille du texte) parce qu'il peut peser 256 Ko (décision de Greg, 11/12/2026).
-- Un champ vide n'est pas imprimé, sauf la demande de poste « sans poste », qui veut dire quelque chose.
+- Le PDF donne **le compte en entier** et, pour chaque personnage, **un résumé** : pseudo, résidence (ville, province, royaume) et des compteurs (postes déclarés et demandes de poste, demandes de douanier, activité de douane, inventaire enregistré ou non avec sa date). Plus aucun détail de poste, de douane ni d'inventaire. Même inventaire maximal : moins d'une seconde.
+- **La copie complète est le JSON**, que le profil propose en second bouton (« Télécharger la copie complète (JSON) ») : aucun texte légal modifié (décision A, `19`). Le PDF le dit en une phrase, en français et en anglais.
+- Le JSON ajoute **`character`** (le pseudo) à chaque élément de `mandates[]`, comme `inventory[]`, `customs[]` et `customs_activity[]` : sans lui, le compteur par personnage ne se rattache à rien (décision b, `19`). `version` inchangée. Le pseudo est unique (`unique:characters,pseudo` à la création).
+- `App\Services\AccountExportPdf` reste construit **à partir de `AccountExport::build()`** : aucune liste de champs dans la vue ni dans le contrôleur ; textes dans `lang/{fr,en}/export.php`.
+- **Chaque section du JSON est imprimée (`account`, `characters`), comptée (`COUNTED`, `INVENTORY`) ou déclarée hors PDF avec sa raison (`EXCLUDED`)** ; un champ de `characters[]` non imprimé est déclaré (`HIDDEN_CHARACTER_FIELDS`). Une section ou un champ ajouté au JSON qui n'est rien de cela fait échouer `AccountExportPdfParityTest` ; les compteurs imprimés y sont comparés au nombre d'éléments du JSON par personnage.
 - Le PDF reste **bilingue** : une page en français, puis une en anglais (le compte n'a pas de langue). Les trois explications de fin du JSON viennent des mêmes fichiers de langue (« français / anglais »), octet pour octet comme avant.

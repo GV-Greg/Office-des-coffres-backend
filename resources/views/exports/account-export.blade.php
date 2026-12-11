@@ -53,6 +53,7 @@
   .item { margin-bottom: 10px; padding-left: 10px; }
   .item-title { font-weight: bold; margin-bottom: 3px; }
   .not-included { font-size: 9.5px; color: #475569; }
+  .note { margin-bottom: 8px; color: #475569; font-style: italic; }
   .page-break { page-break-before: always; }
   .disclaimer {
     font-size: 8.5px;
@@ -88,6 +89,9 @@
   @foreach($document['sections'] as $section)
   <div class="section">
     <div class="section-title">{{ $section['title'] }}</div>
+    @if($section['note'] !== null)
+    <div class="row note">{{ $section['note'] }}</div>
+    @endif
     @forelse($section['items'] as $item)
     <div class="item">
       @if($item['title'] !== null)

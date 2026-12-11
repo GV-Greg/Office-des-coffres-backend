@@ -258,7 +258,7 @@ class AuthController extends BaseController
 
         $logo = public_path('images/email/logo-horizontal.png');
 
-        // Le PDF dit tout ce que dit le JSON : même structure, un document par langue (AccountExportPdf).
+        // Le PDF est le résumé de la même structure que le JSON (la copie complète) : un document par langue (AccountExportPdf).
         $pdf = Pdf::loadView('exports.account-export', [
             'logoBase64' => base64_encode(file_get_contents($logo)),
             'documents'  => app(AccountExportPdf::class)->documents($data),

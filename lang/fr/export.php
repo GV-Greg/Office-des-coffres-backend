@@ -2,15 +2,17 @@
 
 /*
 |--------------------------------------------------------------------------
-| Export « mes données » : textes du PDF (art. 15) et explications de fin du JSON (art. 20)
+| Export « mes données » : textes du PDF (résumé) et explications de fin du JSON (copie complète)
 |--------------------------------------------------------------------------
-| `fields` : UN libellé par chemin de clé du JSON (`[]` = un élément de liste). Le PDF est construit
-| à partir de ces libellés (App\Services\AccountExportPdf) : une clé du JSON sans libellé ici fait
-| échouer AccountExportPdfParityTest. Le fichier anglais porte exactement les mêmes clés.
+| Le PDF (App\Services\AccountExportPdf) donne le compte en entier et, pour chaque personnage, un
+| résumé en compteurs ; la copie complète est le JSON. `fields` : un libellé par chemin de clé du JSON
+| (`[]` = un élément de liste) pour ce que le PDF imprime ; une clé du JSON que le PDF ne couvre ni par
+| un libellé ni par une déclaration fait échouer AccountExportPdfParityTest. Le fichier anglais porte
+| exactement les mêmes clés.
 */
 
 return [
-    'subtitle' => 'Export de vos données personnelles',
+    'subtitle' => 'Résumé de vos données personnelles',
     'generated' => 'Généré le : :date',
     'empty' => 'Aucune donnée enregistrée.',
     'yes' => 'oui',
@@ -21,19 +23,21 @@ return [
     'sections' => [
         'account' => 'Compte',
         'characters' => 'Personnages',
-        'mandates' => 'Postes déclarés',
-        'inventory' => 'Gestion des stocks',
-        'customs_activity' => 'Activité du Registre de douane',
-        'customs' => 'Douanier',
     ],
 
-    'mandate_title' => [
-        'mayor' => 'Maire de :city',
-        'council' => 'Conseiller comtal — :province',
-    ],
+    // La phrase du PDF (validée par Greg le 11/12/2026) : ce que ce document est, et où se trouve la copie complète.
+    'summary_note' => 'Ce document est un résumé : pour chaque personnage, il compte vos postes déclarés, vos demandes de douanier et votre activité de douane, et indique si un inventaire est enregistré, sans en donner le détail. Votre copie complète (fichier JSON) se télécharge depuis votre Profil.',
 
-    'inventory_settings' => ':categories catégorie(s) personnalisée(s), :items objet(s) classé(s)',
-    'inventory_text' => 'non reproduit dans ce document (:chars caractères)',
+    // Les compteurs de chaque personnage, par section du JSON.
+    'counters' => [
+        'mandates' => 'Postes déclarés et demandes de poste',
+        'customs' => 'Demandes de douanier',
+        'customs_activity' => 'Activité de douane (entrées et bilans)',
+        'inventory' => 'Inventaire',
+    ],
+    'inventory_saved' => 'enregistré le :date',
+    'inventory_saved_undated' => 'enregistré',
+    'inventory_none' => 'non enregistré',
 
     'fields' => [
         'account.email' => 'Email',
@@ -44,91 +48,9 @@ return [
         'account.last_seen_at' => 'Dernier passage',
         'account.deletion_notice_sent_at' => 'Préavis de suppression envoyé le',
 
-        'characters[].pseudo' => 'Pseudo',
         'characters[].residence.city' => 'Ville de résidence',
         'characters[].residence.province' => 'Province',
         'characters[].residence.kingdom' => 'Royaume',
-        'characters[].is_validated' => 'Validé',
-        'characters[].pending_residence_change' => 'Changement de résidence en attente',
-        'characters[].created_at' => 'Créé le',
-        'characters[].updated_at' => 'Modifié le',
-
-        'mandates[].level' => 'Niveau',
-        'mandates[].place.city' => 'Ville',
-        'mandates[].place.province' => 'Province',
-        'mandates[].place.kingdom' => 'Royaume',
-        'mandates[].title' => 'Poste actuel',
-        'mandates[].started_at' => 'Début',
-        'mandates[].valid_until' => 'Valable jusqu\'au',
-        'mandates[].in_office_from' => 'En fonction depuis le',
-        'mandates[].holds_until' => 'Fin effective',
-        'mandates[].status' => 'Statut',
-        'mandates[].announcement_url' => 'Annonce',
-        'mandates[].decision_message' => 'Message de la décision',
-        'mandates[].declared_started_at' => 'Début déclaré',
-        'mandates[].decision_reason' => 'Motif de la décision',
-        'mandates[].office_periods' => 'Périodes de poste',
-        'mandates[].office_periods[].title' => 'Poste',
-        'mandates[].office_periods[].started_at' => 'du',
-        'mandates[].office_periods[].ended_at' => 'au',
-        'mandates[].office_request.title' => 'Poste demandé',
-        'mandates[].office_request.requested_at' => 'Demandé le',
-        'mandates[].office_request' => 'Demande de poste',
-
-        'inventory[].character' => 'Personnage',
-        'inventory[].settings' => 'Réglages',
-        'inventory[].last_inventory' => 'Texte du dernier inventaire',
-        'inventory[].last_inventory_saved_at' => 'Dernier inventaire enregistré le',
-
-        'customs_activity[].type' => 'Type',
-        'customs_activity[].character' => 'Personnage',
-        'customs_activity[].at' => 'Le',
-        'customs_activity[].colour' => 'Couleur de la liste',
-        'customs_activity[].day' => 'Jour du bilan',
-        'customs_activity[].city' => 'Ville',
-        'customs_activity[].sections' => 'Sections présentes',
-
-        'customs[].character' => 'Personnage',
-        'customs[].province' => 'Province',
-        'customs[].city' => 'Ville',
-        'customs[].status' => 'Statut',
-        'customs[].requested_at' => 'Demandé le',
-        'customs[].decision_level' => 'Niveau de la décision',
-        'customs[].decided_at' => 'Décidé le',
-        'customs[].in_office_from' => 'En fonction depuis le',
-        'customs[].last_report_at' => 'Dernier bilan le',
-        'customs[].revoked_at' => 'Retiré le',
-        'customs[].revocation_reason' => 'Raison du retrait',
-        'customs[].inactivity_notice_sent_at' => 'Avis d\'inactivité envoyé le',
-    ],
-
-    'statuses' => [
-        'pending' => 'En attente',
-        'elected' => 'Élu',
-        'active' => 'En fonction',
-        'extended' => 'En prolongation',
-        'expired' => 'Expiré',
-        'approved' => 'Validé',
-        'rejected' => 'Refusé',
-        'revoked' => 'Révoqué',
-    ],
-
-    'revocation_reasons' => [
-        'self' => 'À sa demande',
-        'primary' => 'Décision du titulaire du poste',
-        'fallback' => 'Décision du remplaçant',
-        'admin' => 'Décision de l\'administration',
-        'inactivity' => 'Inactivité',
-    ],
-
-    'activity_types' => [
-        'list_entry_added' => 'Entrée ajoutée à une liste',
-        'report_entered' => 'Bilan saisi',
-    ],
-
-    'colours' => [
-        'red' => 'Liste rouge',
-        'green' => 'Liste verte',
     ],
 
     'kingdoms' => [
