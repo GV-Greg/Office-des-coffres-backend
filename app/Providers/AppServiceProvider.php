@@ -52,7 +52,7 @@ class AppServiceProvider extends ServiceProvider
         // un compteur réservé aux comptes existants ferait du 429 un oracle d'inscription. Pas
         // de verrouillage de compte : un tiers pourrait bloquer n'importe quel joueur.
         RateLimiter::for('login', function (Request $request) {
-            $email = mb_strtolower(trim((string) $request->input('email')));
+            $email = $this->limiterEmail($request);
 
             return [
                 Limit::perMinute(5)->by('login:'.$email.'|'.$request->ip()),
@@ -68,7 +68,7 @@ class AppServiceProvider extends ServiceProvider
         // « Mot de passe oublié » (24/11/2026) : la demande envoie un email — serrée par adresse, plus large par IP ; l'adresse soumise compte qu'elle ait un
         // compte ou non (un compteur réservé aux comptes ferait du 429 un oracle). La confirmation devine un jeton : serrée par IP.
         RateLimiter::for('password-reset', function (Request $request) {
-            $email = mb_strtolower(trim((string) $request->input('email')));
+            $email = $this->limiterEmail($request);
 
             return [
                 Limit::perMinute(3)->by('password-reset:'.$email.'|'.$request->ip()),
@@ -143,6 +143,18 @@ class AppServiceProvider extends ServiceProvider
         Passport::enablePasswordGrant();
         Passport::tokensExpireIn(now()->addHour());
         Passport::refreshTokensExpireIn(now()->addDays(30));
+    }
+
+    /**
+     * Adresse soumise, telle qu'un limiteur la compte. Le limiteur passe AVANT la validation : une adresse envoyée en
+     * tableau y arrive telle quelle, et la convertir en chaîne répondait 500. Elle compte ici comme vide ; la
+     * validation la refuse ensuite (422).
+     */
+    private function limiterEmail(Request $request): string
+    {
+        $email = $request->input('email');
+
+        return is_string($email) ? mb_strtolower(trim($email)) : '';
     }
 
     /**

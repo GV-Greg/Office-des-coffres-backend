@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\AccountSessions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -23,6 +24,9 @@ class PasswordController extends Controller
         $request->user()->update([
             'password' => Hash::make($validated['password']),
         ]);
+
+        // Même règle que par l'API : un mot de passe changé coupe les sessions du site des joueurs, d'où que vienne le changement.
+        app(AccountSessions::class)->passwordChanged($request->user());
 
         return back()->with('status', 'password-updated');
     }
