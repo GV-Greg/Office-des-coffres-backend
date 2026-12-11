@@ -101,6 +101,7 @@ class AccountExport
         foreach ($user->characters as $character) {
             foreach ($character->mayorMandates as $mandate) {
                 $mandates[] = [
+                    'character'        => $character->pseudo,
                     'level'            => 'mayor',
                     'place'            => [
                         'city'     => $mandate->city?->city_name,
@@ -125,6 +126,7 @@ class AccountExport
                 $currentPeriod = $mandate->currentPeriod();
 
                 $mandates[] = [
+                    'character'        => $character->pseudo,
                     'level'            => 'council',
                     'place'            => [
                         'province' => $mandate->province?->province_name,

@@ -9,6 +9,17 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-11] — Export « mes données » : le PDF devient un résumé, le JSON reste la copie complète
+
+### Changed
+- **Le PDF de l'export est un résumé** : le compte en entier, puis pour chaque personnage sa résidence et des compteurs (postes déclarés et demandes de poste, demandes de douanier, activité de douane, inventaire enregistré ou non, avec sa date). Plus de détail de poste, de douane ni d'inventaire dans le PDF, qui le dit en une phrase, en français et en anglais, et renvoie au Profil pour la copie complète. Même un inventaire de taille maximale donne un PDF en moins d'une seconde (671 s et 238 Mo en l'imprimant en entier).
+- **JSON** : chaque élément de `mandates[]` porte `character` (le pseudo), comme les autres sections rattachées à un personnage. `version` inchangée.
+- `AccountExportPdfParityTest` : une section du JSON doit être imprimée, comptée ou déclarée hors PDF ; les compteurs imprimés sont comparés au nombre d'éléments du JSON par personnage.
+
+### Production
+- Aucune route, migration, `config/*.php`, clé de `.env.example` ni paquet Composer : rien à lancer en SSH après le déploiement.
+- ⚠️ **À fusionner APRÈS la PR frontend « second bouton JSON » (front #201)** : le PDF renvoie au Profil pour la copie complète.
+
 ## [2026-12-11] — Export « mes données » : le PDF et le JSON ne font plus qu'un
 
 ### Changed

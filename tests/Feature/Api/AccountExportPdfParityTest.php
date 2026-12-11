@@ -8,17 +8,17 @@ use App\Services\AccountExport;
 use App\Services\AccountExportPdf;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Laravel\Passport\Passport;
 
 /*
 |--------------------------------------------------------------------------
-| Parité du PDF (art. 15) et du JSON (art. 20) de l'export « mes données »
+| Parité du PDF (résumé) et du JSON (copie complète) de l'export « mes données »
 |--------------------------------------------------------------------------
-| Le site ne propose que le PDF : il doit dire tout ce que dit le JSON. Le PDF est construit à partir de la
-| structure du JSON (AccountExportPdf) ; ce test échoue si une clé du JSON n'a pas de libellé dans les deux
-| langues, ou si une valeur du JSON n'arrive pas dans le document rendu. Exclusions déclarées, jamais tacites :
-| AccountExportPdf::EXCLUDED (enveloppe du JSON) et ::SUMMARIZED (texte d'inventaire collé, en résumé).
+| Décision de Greg du 11/12/2026 : le PDF donne le compte en entier et, par personnage, sa résidence et des compteurs ;
+| le JSON reste la copie complète (second bouton du profil). Le PDF est construit à partir de la structure du JSON
+| (AccountExportPdf). Ce test échoue si une section du JSON n'est ni imprimée, ni comptée, ni déclarée hors PDF, si un
+| champ du compte ou d'un personnage n'a pas de libellé FR et EN, ou si un compteur imprimé n'est pas le nombre
+| d'éléments du JSON pour ce personnage.
 */
 
 /** Un compte complet : maire, conseiller (périodes, demande), douanier retiré, activité de douane, inventaire, rôle. */
@@ -72,8 +72,13 @@ function completeExportAccount(): array
     ]);
     CharacterInventorySettings::create([
         'character_id' => $mayorChar->id, 'version' => 1,
-        'data' => ['custom' => [['name' => 'a'], ['name' => 'b']], 'itemCategories' => ['x' => 1, 'y' => 2, 'z' => 3]],
-        'inventory' => 'Texte_inventaire_secret_unique', 'inventory_saved_at' => '2026-05-04 15:00:00',
+        'data' => [
+            'custom' => [['key' => 'cat_a', 'fr' => 'Armes_fr_unique', 'en' => 'Weapons_en_unique']],
+            'itemCategories' => ['Epee_unique' => 'cat_a'],
+            'visibility' => ['hiddenCategories' => [], 'hiddenItems' => ['Objet_masque_unique']],
+        ],
+        'inventory' => "Texte_inventaire_ligne1\nTexte_inventaire_ligne2",
+        'inventory_saved_at' => '2026-05-04 15:00:00',
     ]);
 
     $user = $user->fresh();
@@ -81,69 +86,32 @@ function completeExportAccount(): array
     return [$user, app(AccountExport::class)->build($user)];
 }
 
-/** Toutes les valeurs texte du JSON (clé terminale, valeur), hors listes de valeurs simples. */
-function textLeaves(mixed $node, string $key = ''): array
-{
-    if (is_array($node)) {
-        $leaves = [];
-        foreach ($node as $k => $child) {
-            $leaves = [...$leaves, ...textLeaves($child, is_int($k) ? $key : (string) $k)];
-        }
-
-        return $leaves;
-    }
-
-    return is_string($node) && $node !== '' ? [[$key, $node]] : [];
-}
-
-/**
- * Toutes les feuilles NON texte du JSON (dates, entiers, booléens) : [chemin, clé, valeur]. Les chemins résumés et l'enveloppe en sont écartés.
- *
- * @return list<array{0: string, 1: string, 2: mixed}>
- */
-function scalarLeaves(mixed $node, string $path): array
-{
-    if (isset(AccountExportPdf::SUMMARIZED[$path])) {
-        return [];
-    }
-    if (is_array($node)) {
-        $leaves = [];
-        if (array_is_list($node) && $node !== [] && is_array($node[0])) {
-            $path .= '[]';      // un élément de liste d'objets : `mandates[]`, `mandates[].office_periods[]`
-        }
-        foreach ($node as $k => $child) {
-            $leaves = [...$leaves, ...scalarLeaves($child, is_int($k) ? $path : $path.'.'.$k)];
-        }
-
-        return $leaves;
-    }
-
-    return $node === null ? [] : [[$path, (string) last_key($path), $node]];
-}
-
 function expectedDate(Carbon $date, string $locale): string
 {
     return $locale === 'fr' ? $date->format('d/m/Y') : $date->copy()->locale('en')->isoFormat('D MMMM YYYY');
 }
 
-function last_key(string $path): string
-{
-    return Str::afterLast($path, '.');
-}
-
-/** Les lignes imprimées d'un document, par libellé : « Validé » => [« oui », « oui »]. */
-function printedLines(array $document): array
+/** Les lignes imprimées d'un item de section : « Libellé » => [lignes]. */
+function itemLines(array $item): array
 {
     $lines = [];
-    foreach ($document['sections'] as $section) {
-        foreach ($section['items'] as $item) {
-            foreach ($item['rows'] as $row) {
-                $lines[$row['label']] = [...($lines[$row['label']] ?? []), ...$row['lines']];
-            }
-        }
+    foreach ($item['rows'] as $row) {
+        $lines[$row['label']] = [...($lines[$row['label']] ?? []), ...$row['lines']];
     }
 
     return $lines;
+}
+
+/** Les lignes imprimées du personnage de ce pseudo, dans ce document. */
+function characterLines(array $document, string $pseudo): array
+{
+    foreach ($document['sections'][1]['items'] as $item) {
+        if ($item['title'] === $pseudo) {
+            return itemLines($item);
+        }
+    }
+
+    return [];
 }
 
 function renderExportPdfHtml(array $data): string
@@ -154,90 +122,150 @@ function renderExportPdfHtml(array $data): string
     ])->render();
 }
 
-test('toute clé du JSON d\'un compte complet a un libellé en français ET en anglais (ou une exclusion déclarée)', function () {
+test('chaque donnée du JSON d\'un compte complet est imprimée, comptée ou déclarée hors PDF', function () {
     [, $data] = completeExportAccount();
 
-    expect(app(AccountExportPdf::class)->unlabelled($data))->toBe([]);
+    expect(app(AccountExportPdf::class)->uncovered($data))->toBe([]);
 });
 
-test('contrôle positif : une section ajoutée au JSON, ou un champ ajouté à une section, sans libellé, est vu', function () {
+test('contrôle positif : une section, un champ du compte ou un champ de personnage ajoutés au JSON sont signalés', function () {
     [, $data] = completeExportAccount();
     $data['module_futur'] = [['nom' => 'x']];
-    $data['mandates'][0]['champ_futur'] = 'v';
+    $data['account']['champ_futur'] = 'v';
+    $data['characters'][0]['champ_futur'] = 'v';
 
-    expect(app(AccountExportPdf::class)->unlabelled($data))->toEqualCanonicalizing(['module_futur[].nom', 'mandates[].champ_futur']);
+    expect(app(AccountExportPdf::class)->uncovered($data))
+        ->toEqualCanonicalizing(['module_futur', 'account.champ_futur', 'characters[].champ_futur']);
 });
 
-test('une clé du JSON sans libellé s\'imprime quand même, sous son nom brut : rien ne se perd en silence', function () {
+test('une section ajoutée au JSON est signalée même vide dans le compte d\'essai', function () {
     [, $data] = completeExportAccount();
-    $data['module_futur'] = [['nom' => 'valeur-future-temoin']];
+    $data['module_futur'] = [];
 
-    $html = renderExportPdfHtml($data);
-
-    expect($html)->toContain('valeur-future-temoin')->and($html)->toContain('nom');
+    expect(app(AccountExportPdf::class)->uncovered($data))->toBe(['module_futur']);
 });
 
-test('chaque valeur texte du JSON figure dans le PDF rendu, dans les deux langues', function () {
+test('un élément d\'une section comptée qui ne nomme pas un personnage du compte est signalé', function () {
     [, $data] = completeExportAccount();
-    $html = renderExportPdfHtml($data);
+    unset($data['mandates'][0]['character']);
+    $data['customs'][0]['character'] = 'Inconnu';
 
-    // Ne sont pas imprimées telles quelles : les codes traduits, les dates reformatées, l'enveloppe, le texte d'inventaire en résumé.
-    $translated = ['status', 'title', 'kingdom', 'type', 'colour', 'revocation_reason', 'level'];
-    $dates = '/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$/';
-    // Les réglages et le texte d'inventaire sont en résumé (AccountExportPdf::SUMMARIZED) : leurs valeurs ne sont pas imprimées.
-    $subject = Arr::except($data, array_keys(AccountExportPdf::EXCLUDED));
-    $subject['inventory'] = array_map(fn (array $row) => Arr::except($row, ['settings', 'last_inventory']), $subject['inventory']);
-    $leaves = collect(textLeaves($subject))
-        ->reject(fn (array $leaf) => in_array($leaf[0], $translated, true) || preg_match($dates, $leaf[1]));
-
-    expect($leaves->count())->toBeGreaterThan(15);
-    foreach ($leaves as [$key, $value]) {
-        $this->assertStringContainsString(e($value), $html, "valeur de « {$key} » absente du PDF");
-    }
+    expect(app(AccountExportPdf::class)->uncovered($data))->toEqualCanonicalizing(['mandates[].character', 'customs[].character']);
 });
 
-test('chaque date, chaque nombre et chaque oui/non du JSON figure sur la ligne de son libellé, dans chaque langue', function () {
+test('chaque mandat du JSON dit à quel personnage il appartient', function () {
+    [, $data] = completeExportAccount();
+
+    expect(collect($data['mandates'])->pluck('character', 'level')->all())->toBe(['mayor' => 'Aldegonde', 'council' => 'Berthe']);
+});
+
+test('le compte est imprimé en entier : chaque valeur de la section account, dans chaque langue', function () {
     [, $data] = completeExportAccount();
     $docs = app(AccountExportPdf::class)->documents($data);
     $checked = 0;
 
-    foreach (Arr::except($data, array_keys(AccountExportPdf::EXCLUDED)) as $name => $section) {
-        foreach (scalarLeaves($section, $name) as [$path, $key, $value]) {
-            if (is_string($value) && ! preg_match('/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$/', $value)) {
-                continue;   // un texte : vérifié par le test des valeurs texte
+    foreach (['fr', 'en'] as $locale) {
+        $printed = itemLines($docs[$locale]['sections'][0]['items'][0]);
+        foreach ($data['account'] as $key => $value) {
+            if ($value === null || $value === []) {
+                continue;
             }
-            foreach (['fr', 'en'] as $locale) {
-                $label = trans('export.fields', [], $locale)[$path] ?? null;
-                $printed = printedLines($docs[$locale])[$label] ?? [];
-                $expected = match (true) {
-                    is_bool($value) => trans($value ? 'export.yes' : 'export.no', [], $locale),
-                    is_int($value) => (string) $value,
-                    str_ends_with($value, 'Z') => expectedDate(Carbon::parse($value)->setTimezone('Europe/Paris'), $locale),
-                    default => expectedDate(Carbon::parse($value), $locale),
-                };
-                $this->assertNotNull($label, "{$path} sans libellé ({$locale})");
-                if (substr_count($path, '[]') > 1) {
-                    // Dans une liste imbriquée (périodes de poste) : « Libellé : valeur » sur la ligne de la liste.
-                    $parent = trans('export.fields', [], $locale)[Str::beforeLast($path, '[]')];
-                    $sep = $locale === 'fr' ? ' : ' : ': ';
-                    $this->assertContains($label.$sep.$expected, collect(printedLines($docs[$locale])[$parent] ?? [])->flatMap(fn ($line) => explode(' · ', $line))->all(), "« {$path} » ({$locale}) absent de « {$parent} »");
-
-                    continue;
-                }
-                $this->assertContains($expected, $printed, "« {$path} » ({$locale}) : « {$expected} » absent de la ligne « {$label} »");
-            }
+            $label = trans('export.fields', [], $locale)['account.'.$key];
+            $expected = is_array($value) ? implode(', ', $value)
+                : (preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/', $value) ? expectedDate(Carbon::parse($value)->setTimezone('Europe/Paris'), $locale) : $value);
+            $this->assertSame([$expected], $printed[$label] ?? null, "account.{$key} ({$locale})");
             $checked++;
         }
     }
 
-    expect($checked)->toBeGreaterThan(25);
+    expect($checked)->toBeGreaterThanOrEqual(14);   // 7 champs × 2 langues
 });
 
-test('une section ajoutée au JSON, même VIDE dans le compte d\'essai, est signalée', function () {
+test('les compteurs de chaque personnage sont le nombre d\'éléments du JSON, dans chaque langue', function () {
     [, $data] = completeExportAccount();
-    $data['module_futur'] = [];
+    $docs = app(AccountExportPdf::class)->documents($data);
+    $perCharacter = fn (string $section, string $pseudo) => count(array_filter($data[$section], fn ($e) => $e['character'] === $pseudo));
 
-    expect(app(AccountExportPdf::class)->unlabelled($data))->toBe(['module_futur']);
+    foreach (['fr', 'en'] as $locale) {
+        foreach (['Aldegonde', 'Berthe'] as $pseudo) {
+            $printed = characterLines($docs[$locale], $pseudo);
+            foreach (['mandates', 'customs', 'customs_activity'] as $section) {
+                $label = trans('export.counters.'.$section, [], $locale);
+                $this->assertSame([(string) $perCharacter($section, $pseudo)], $printed[$label] ?? null, "{$section} / {$pseudo} ({$locale})");
+            }
+        }
+    }
+
+    // Les nombres du compte d'essai, écrits en dur : un compteur qui compterait tout le monde serait vu ici.
+    $fr = fn (string $pseudo) => characterLines($docs['fr'], $pseudo);
+    expect($fr('Aldegonde')['Postes déclarés et demandes de poste'])->toBe(['1'])
+        ->and($fr('Aldegonde')['Demandes de douanier'])->toBe(['0'])
+        ->and($fr('Aldegonde')['Activité de douane (entrées et bilans)'])->toBe(['0'])
+        ->and($fr('Berthe')['Postes déclarés et demandes de poste'])->toBe(['1'])
+        ->and($fr('Berthe')['Demandes de douanier'])->toBe(['1'])
+        ->and($fr('Berthe')['Activité de douane (entrées et bilans)'])->toBe(['2']);
+});
+
+test('l\'inventaire se lit « enregistré le … » ou « non enregistré », dans chaque langue', function () {
+    [, $data] = completeExportAccount();
+    $docs = app(AccountExportPdf::class)->documents($data);
+
+    expect(characterLines($docs['fr'], 'Aldegonde')['Inventaire'])->toBe(['enregistré le 04/05/2026'])
+        ->and(characterLines($docs['fr'], 'Berthe')['Inventaire'])->toBe(['non enregistré'])
+        ->and(characterLines($docs['en'], 'Aldegonde')['Inventory'])->toBe(['saved on 4 May 2026'])
+        ->and(characterLines($docs['en'], 'Berthe')['Inventory'])->toBe(['not saved']);
+});
+
+test('la résidence de chaque personnage est imprimée, le royaume dans la langue du document', function () {
+    [, $data] = completeExportAccount();
+    $docs = app(AccountExportPdf::class)->documents($data);
+
+    expect(characterLines($docs['fr'], 'Aldegonde')['Ville de résidence'])->toBe(['Arras'])
+        ->and(characterLines($docs['fr'], 'Aldegonde')['Province'])->toBe(['Artois'])
+        ->and(characterLines($docs['en'], 'Aldegonde')['City of residence'])->toBe(['Arras']);
+
+    // Le royaume : la valeur du JSON, traduite dans la langue du document quand le fichier de langue la connaît.
+    $kingdom = $data['characters'][0]['residence']['kingdom'];
+    foreach (['fr', 'en'] as $locale) {
+        $expected = trans('export.kingdoms', [], $locale)[$kingdom] ?? $kingdom;
+        expect(characterLines($docs[$locale], $data['characters'][0]['pseudo'])[trans('export.fields', [], $locale)['characters[].residence.kingdom']])->toBe([$expected]);
+    }
+});
+
+test('le détail n\'est plus imprimé : ni postes, ni douane, ni inventaire, ni note, ni secrets', function () {
+    [$user, $data] = completeExportAccount();
+    $user->forceFill(['remember_token' => 'jeton-de-memoire-temoin'])->save();
+    $html = renderExportPdfHtml(app(AccountExport::class)->build($user->fresh()));
+
+    foreach ([
+        'message-maire-temoin', 'motif-maire-temoin', 'message-conseil-temoin', 'motif-conseil-temoin', 'forum.example',
+        'Cible_secrete_unique', 'Raison_secrete_unique', 'Villageois_secret_unique',
+        'Texte_inventaire_ligne1', 'Armes_fr_unique', 'Weapons_en_unique', 'Epee_unique', 'Objet_masque_unique',
+        'note-interne-temoin', 'jeton-de-memoire-temoin', $user->password,
+        'Commissaire', 'Poste demandé', 'Inactivité', 'Liste rouge',
+    ] as $detail) {
+        expect($html)->not->toContain($detail);
+    }
+});
+
+test('la phrase du résumé figure dans chaque langue, une fois, et renvoie au Profil', function () {
+    [, $data] = completeExportAccount();
+    $html = renderExportPdfHtml($data);
+
+    foreach (['fr', 'en'] as $locale) {
+        $note = e(trans('export.summary_note', [], $locale));
+        expect(substr_count($html, $note))->toBe(1);
+    }
+    expect($html)->toContain('se télécharge depuis votre Profil')->and($html)->toContain('can be downloaded from your Profile');
+});
+
+test('un pseudo qui ressemble à une date reste tel quel', function () {
+    [$user] = completeExportAccount();
+    $user->characters()->first()->update(['pseudo' => '2026-05-01']);
+
+    $html = renderExportPdfHtml(app(AccountExport::class)->build($user->fresh()));
+
+    expect($html)->toContain('▸ 2026-05-01');
 });
 
 test('l\'anglais écrit « Label: » sans l\'espace français avant les deux-points', function () {
@@ -247,71 +275,12 @@ test('l\'anglais écrit « Label: » sans l\'espace français avant les deux-poi
     expect($html)->toContain('Email:</span>')->and($html)->toContain('Email :</span>');
 });
 
-test('les valeurs traduites et les dates du JSON s\'impriment dans le format de chaque langue', function () {
-    [, $data] = completeExportAccount();
-    $docs = app(AccountExportPdf::class)->documents($data);
-    $fr = json_encode($docs['fr'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    $en = json_encode($docs['en'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-
-    // Statut, poste (ancien et demandé), type d'activité, couleur, raison du retrait : traduits.
-    expect($fr)->toContain('Maire de Arras')->and($fr)->toContain('Conseiller comtal — Artois')
-        ->and($fr)->toContain('Liste rouge')->and($fr)->toContain('Inactivité')->and($fr)->toContain('Bilan saisi')
-        ->and($en)->toContain('Mayor of Arras')->and($en)->toContain('County council — Artois')
-        ->and($en)->toContain('Red list')->and($en)->toContain('Inactivity')->and($en)->toContain('Report entered');
-
-    // Dates : jj/mm/aaaa en français, « 6 May 2026 » en anglais ; un jour de jeu reste le même jour.
-    expect($fr)->toContain('06/05/2026')->and($fr)->toContain('28/04/2026')->and($fr)->toContain('08/05/2026')
-        ->and($en)->toContain('6 May 2026')->and($en)->toContain('28 April 2026')
-        // Aucun instant brut (…T…Z) ne doit rester dans le document.
-        ->and($fr)->not->toMatch('/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/')
-        ->and($en)->not->toMatch('/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/');
-
-    // Les périodes de poste et la demande, celles que le PDF n'avait pas : chacune sur sa ligne.
-    $council = collect($data['mandates'])->firstWhere('level', 'council');
-    foreach ($council['office_periods'] as $period) {
-        expect($fr)->toContain(trans('mandates.offices.'.$period['title'], [], 'fr'));
-    }
-    expect($fr)->toContain('Périodes de poste')->and($en)->toContain('Office periods')
-        ->and($fr)->toContain('Poste demandé')->and($en)->toContain('Requested office');
-});
-
-test('une demande de ne plus avoir de poste se lit « sans poste », pas comme une absence de demande', function () {
-    [$user, $data] = completeExportAccount();
-    DB::table('council_mandates')->update(['pending_office_id' => null]);
-    $data = app(AccountExport::class)->build($user->fresh());
-
-    $fr = json_encode(app(AccountExportPdf::class)->document($data, 'fr'), JSON_UNESCAPED_UNICODE);
-
-    expect($fr)->toContain('Poste demandé')->and($fr)->toContain('sans poste');
-});
-
-test('un pseudo ou un texte qui ressemble à une date reste tel quel', function () {
-    [$user] = completeExportAccount();
-    $user->characters()->first()->update(['pseudo' => '2026-05-01']);
-
-    $html = renderExportPdfHtml(app(AccountExport::class)->build($user->fresh()));
-
-    expect($html)->toContain('▸ 2026-05-01');
-});
-
-test('le texte d\'inventaire collé n\'est jamais imprimé : seul son résumé l\'est', function () {
+test('le PDF est bilingue : une page en français, puis une en anglais', function () {
     [, $data] = completeExportAccount();
     $html = renderExportPdfHtml($data);
 
-    expect($html)->not->toContain('Texte_inventaire_secret_unique')
-        ->and($html)->toContain('2 catégorie(s) personnalisée(s), 3 objet(s) classé(s)')
-        ->and($html)->toContain('non reproduit dans ce document (30 caractères)');
-});
-
-test('jamais la note, le hash du mot de passe, un jeton ni un identifiant interne dans le PDF', function () {
-    [$user, $data] = completeExportAccount();
-    $user->forceFill(['remember_token' => 'jeton-de-memoire-temoin'])->save();
-    $html = renderExportPdfHtml(app(AccountExport::class)->build($user->fresh()));
-
-    expect($html)->not->toContain('note-interne-temoin')
-        ->and($html)->not->toContain($user->password)
-        ->and($html)->not->toContain('jeton-de-memoire-temoin')
-        ->and($html)->not->toContain('renews_id');
+    expect(substr_count($html, 'class="header"'))->toBe(2)
+        ->and(strpos($html, 'Résumé de vos données personnelles'))->toBeLessThan(strpos($html, 'Personal data summary'));
 });
 
 test('les trois explications de fin figurent dans les deux langues du PDF, et le JSON garde les siennes à l\'identique', function () {
@@ -332,14 +301,6 @@ test('les trois explications de fin figurent dans les deux langues du PDF, et le
     ]);
 });
 
-test('le PDF est bilingue : une page en français, puis une en anglais', function () {
-    [, $data] = completeExportAccount();
-    $html = renderExportPdfHtml($data);
-
-    expect(substr_count($html, 'class="header"'))->toBe(2)
-        ->and(strpos($html, 'Export de vos données personnelles'))->toBeLessThan(strpos($html, 'Personal data export'));
-});
-
 test('la route produit un vrai PDF pour un compte complet', function () {
     [$user] = completeExportAccount();
     Passport::actingAs($user);
@@ -348,6 +309,40 @@ test('la route produit un vrai PDF pour un compte complet', function () {
 
     expect($response->headers->get('Content-Type'))->toContain('application/pdf')
         ->and(substr($response->getContent(), 0, 5))->toBe('%PDF-');
+});
+
+test('un inventaire de taille maximale ne ralentit pas le PDF : seul son résumé est imprimé', function () {
+    [$user] = completeExportAccount();
+    $row = CharacterInventorySettings::firstOrFail();
+
+    // Référence : le même compte avec un petit inventaire. Le PDF pèse déjà ≈ 1,3 Mo à vide (polices embarquées).
+    Passport::actingAs($user);
+    $baseline = strlen($this->get('/api/v1/auth/account/export/pdf')->assertOk()->getContent());
+
+    // Les plafonds de l'application : 200 000 caractères de texte, 3 000 objets classés et 3 000 objets masqués, 190 caractères par nom.
+    $lines = [];
+    for ($i = 0; strlen(implode("\n", $lines)) < 200000; $i++) {
+        $lines[] = sprintf("Objet de l'inventaire n° %05d\t%d\tÉcus : %d", $i, $i % 97, $i * 3);
+    }
+    $names = fn (string $prefix) => array_map(fn ($i) => $prefix.sprintf('%04d', $i).str_repeat('x', 150), range(1, 3000));
+    $row->update([
+        'inventory' => mb_substr(implode("\n", $lines), 0, 200000),
+        'data' => [
+            'custom' => array_map(fn ($i) => ['key' => 'cat_'.$i, 'fr' => str_repeat('é', 60), 'en' => str_repeat('e', 60)], range(1, 30)),
+            'itemCategories' => array_fill_keys($names('Objet_'), 'cat_1'),
+            'visibility' => ['hiddenCategories' => ['cat_2'], 'hiddenItems' => $names('Masque_')],
+        ],
+    ]);
+    Passport::actingAs($user->fresh());
+
+    $start = microtime(true);
+    $response = $this->get('/api/v1/auth/account/export/pdf')->assertOk();
+    $seconds = microtime(true) - $start;
+
+    // Avant le résumé, ce même inventaire demandait 671 secondes et 238 Mo ; la cible de Greg est de 30 secondes au plus.
+    expect($seconds)->toBeLessThan(10)
+        ->and(substr($response->getContent(), 0, 5))->toBe('%PDF-')
+        ->and(strlen($response->getContent()))->toBeLessThan($baseline + 20 * 1024);   // l'inventaire n'ajoute presque rien
 });
 
 test('les fichiers de langue de l\'export portent les mêmes clés en français et en anglais', function () {
