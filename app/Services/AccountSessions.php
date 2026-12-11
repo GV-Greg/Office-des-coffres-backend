@@ -24,7 +24,7 @@ class AccountSessions
     {
         DB::transaction(function () use ($user, $keepTokenId): void {
             $user->forceFill(['pending_email' => null])->save();
-            Password::broker()->deleteToken($user);
+            Password::deleteToken($user);
             $this->revokeSessions($user, $keepTokenId);
         });
     }
