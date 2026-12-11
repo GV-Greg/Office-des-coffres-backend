@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\BaseController;
 use App\Notifications\PasswordChanged;
+use App\Services\AccountSessions;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -11,8 +12,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
-use Laravel\Passport\RefreshToken;
-use Laravel\Passport\Token;
 use Throwable;
 
 /**
@@ -21,8 +20,9 @@ use Throwable;
  * - `forgot` : réponse TOUJOURS identique, que le compte existe ou non (Q7 : on ne révèle pas quelles adresses ont un compte) ; l'email part
  *   au gabarit de l'Office, avec un lien vers le SITE DES JOUEURS (jamais le domaine d'administration). Limiteur `password-reset`.
  * - `reset` : le jeton (haché en base, 60 minutes, à usage unique) et l'email donnent le droit de choisir un nouveau mot de passe. Un compte dont
- *   l'email n'était pas confirmé le devient (Q4 : lire le lien le prouve). Tous les jetons Passport sont révoqués (Q6) ; un email d'avis part
- *   (Q5). Jeton ou adresse invalide, expiré, déjà utilisé : UNE SEULE réponse, sans oracle. Limiteur `password-reset-confirm`.
+ *   l'email n'était pas confirmé le devient (Q4 : lire le lien le prouve). Tous les jetons Passport sont révoqués (Q6) et le changement
+ *   d'adresse en attente est annulé (`AccountSessions`) ; un email d'avis part (Q5). Jeton ou adresse invalide, expiré, déjà utilisé : UNE
+ *   SEULE réponse, sans oracle. Limiteur `password-reset-confirm`.
  * Aucun mot de passe ne circule par email, rien n'est journalisé de ce que le joueur écrit.
  */
 class PasswordResetController extends BaseController
@@ -31,12 +31,17 @@ class PasswordResetController extends BaseController
     {
         $data = $request->validate(['email' => ['required', 'email', 'max:190']]);
 
-        try {
-            Password::sendResetLink(['email' => $data['email']]);
-        } catch (Throwable $exception) {
-            // Un envoi qui échoue ne doit pas se lire dans la réponse (oracle) ; on garde la classe de l'erreur, jamais l'adresse.
-            Log::warning('Lien de réinitialisation du mot de passe : envoi impossible.', ['exception' => $exception::class]);
-        }
+        // Tout se fait APRÈS la réponse (création du jeton comprise) : faite avant, sa durée disait si le compte existe.
+        $email = $data['email'];
+
+        defer(function () use ($email): void {
+            try {
+                Password::sendResetLink(['email' => $email]);
+            } catch (Throwable $exception) {
+                // On garde la classe de l'erreur, jamais l'adresse.
+                Log::warning('Lien de réinitialisation du mot de passe : envoi impossible.', ['exception' => $exception::class]);
+            }
+        });
 
         return response()->json([
             'success' => true,
@@ -70,11 +75,8 @@ class PasswordResetController extends BaseController
                     $user->markEmailAsVerified();
                 }
 
-                // Déconnecte TOUS les appareils : si quelqu'un d'autre avait une session, elle tombe.
-                $user->tokens()->where('revoked', false)->get()->each(function (Token $token) {
-                    RefreshToken::where('access_token_id', $token->id)->update(['revoked' => true]);
-                    $token->revoke();
-                });
+                // Déconnecte TOUS les appareils et annule les demandes en attente : si quelqu'un d'autre avait une session, elle tombe.
+                app(AccountSessions::class)->passwordChanged($user);
 
                 try {
                     $user->notify(new PasswordChanged);

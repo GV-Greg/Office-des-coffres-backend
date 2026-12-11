@@ -418,9 +418,8 @@ Cette route admin est exposée **via l'API** (avec `role:admin` côté Passport)
 les personnages à ce niveau de détail — l'admin Blade liste et valide, il ne modifie pas les attributs joueurs.
 
 **Conséquences** — Colonne `pending_email` nullable ajoutée à `users` (migration #9). Les tokens Passport n'ont pas de FK vers
-`users` : toute révocation passe par `$user->tokens()->…->each(fn($t) => $t->revoke())` avec suppression des refresh tokens associés
-(`RefreshToken::where('access_token_id', $token->id)->update(['revoked' => true])`). Amélioration future envisagée : notification
-email au changement de mot de passe (mentionnée dans le brief, hors scope back #75).
+`users` : toute révocation passe par `App\Services\AccountSessions` (depuis le 11/12/2026, voir « Changer d'identifiants » plus bas).
+Amélioration future envisagée : notification email au changement de mot de passe (mentionnée dans le brief, hors scope back #75).
 
 ---
 
@@ -465,3 +464,24 @@ pris par le cache de configuration de la prod, incident du 04/10/2026).
 (`mayor_mandates`, `council_mandates` : `valid_until`, `in_office_from`, `holds_until` ; `council_office_periods` et `office_history_archive` : `started_at`, `ended_at`).
 Une valeur posée à la main à une autre heure ne bouge pas ; rejouable sans effet. **`down()` est sans effet** : on ne peut pas distinguer une valeur d'origine à 04:00
 d'une valeur migrée. ⚠️ Prod : le déploiement ne lance pas les migrations — `php artisan migrate` à la main ; ni `route:cache` ni `config:cache` nécessaires.
+
+---
+
+## Changer d'identifiants ferme ce qui était ouvert (11/12/2026)
+
+**Contexte** — La connexion révoque les jetons d'accès des autres appareils sans toucher leurs jetons de rafraîchissement : c'est ce qui permet
+d'être connecté sur plusieurs appareils. La réinitialisation ne parcourait que les jetons d'accès **non révoqués** : ces jetons de
+rafraîchissement « orphelins » lui survivaient. Un changement d'adresse en attente et un lien de réinitialisation en attente survivaient aussi à
+un changement de mot de passe.
+
+**Décisions**
+- Plusieurs appareils restent possibles ; **la connexion ne change pas**.
+- Toute réinitialisation, tout changement de mot de passe, et toute confirmation d'une nouvelle adresse par l'API, révoquent **tous** les jetons
+  d'accès et de rafraîchissement du compte, orphelins compris. Le changement depuis le profil garde l'appareil courant.
+- Tout changement de mot de passe **annule le changement d'adresse en attente et tout lien de réinitialisation en attente**.
+- Les deux écrans du panneau qui écrivent un mot de passe suivent la même règle : elle vise le compte, pas l'écran.
+- Un seul endroit : `App\Services\AccountSessions` (`passwordChanged`, `revokeSessions`). Un nouveau chemin qui écrit un mot de passe l'appelle.
+- La demande de lien « mot de passe oublié » fait tout **après la réponse** (`defer()`, jeton compris) : sa durée ne dit plus si le compte existe.
+
+**Réserve** — L'effet de `defer()` en production dépend de la capacité de PHP à fermer la connexion avant la fin du script, non mesurée sur
+l'hébergement.

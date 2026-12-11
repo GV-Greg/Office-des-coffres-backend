@@ -10,6 +10,7 @@ use App\Notifications\VerifyApiEmail;
 use App\Notifications\VerifyEmailChange;
 use App\Services\AccountDeletion;
 use App\Services\AccountExport;
+use App\Services\AccountSessions;
 use App\Services\AdminNotifier;
 use App\Support\LastSeen;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -398,10 +399,7 @@ class AuthController extends BaseController
         Notification::route('mail', $oldEmail)->notify(new EmailChanged($newEmail));
 
         // Révoquer TOUS les tokens OAuth : toutes les sessions antérieures sont fermées.
-        $user->tokens()->where('revoked', false)->get()->each(function (Token $token) {
-            RefreshToken::where('access_token_id', $token->id)->update(['revoked' => true]);
-            $token->revoke();
-        });
+        app(AccountSessions::class)->revokeSessions($user);
 
         return $request->expectsJson()
             ? response()->json(['success' => true, 'message' => 'Adresse email confirmée. Reconnectez-vous avec votre nouvelle adresse.'])
@@ -435,15 +433,8 @@ class AuthController extends BaseController
             'remember_token' => Str::random(60),
         ]);
 
-        // Révoquer tous les tokens SAUF le courant : le joueur reste connecté dans ce navigateur.
-        $user->tokens()
-            ->where('revoked', false)
-            ->when($currentTokenId !== null, fn ($q) => $q->where('id', '!=', $currentTokenId))
-            ->get()
-            ->each(function (Token $token) {
-                RefreshToken::where('access_token_id', $token->id)->update(['revoked' => true]);
-                $token->revoke();
-            });
+        // Révoquer tous les tokens SAUF le courant (le joueur reste connecté dans ce navigateur) et annuler les demandes en attente.
+        app(AccountSessions::class)->passwordChanged($user, $currentTokenId);
 
         // Q5 (fil mot-de-passe-oublie) : un avis part à CHAQUE changement ; il ne bloque jamais le geste du joueur.
         try {

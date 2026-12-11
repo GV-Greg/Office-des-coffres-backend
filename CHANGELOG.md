@@ -9,6 +9,17 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-11] — Sécurité du compte : un changement d'identifiants ferme ce qui était ouvert
+
+### Security
+- **Réinitialisation et changement de mot de passe** : tous les jetons d'accès **et de rafraîchissement** sont révoqués, y compris ceux dont le jeton d'accès l'était déjà (un autre appareil pouvait revenir). Le changement depuis le profil garde l'appareil courant. Même règle pour les deux écrans du panneau qui écrivent un mot de passe, et pour la confirmation d'une nouvelle adresse (`App\Services\AccountSessions`).
+- **Un changement de mot de passe annule** le changement d'adresse en attente (le lien déjà envoyé ne fonctionne plus) et le lien de réinitialisation en attente.
+- **Adresse envoyée en tableau** à la connexion ou à la demande de lien : 422 au lieu de 500.
+- **Demande de lien « mot de passe oublié »** : le jeton et l'email sont traités après la réponse, pour que sa durée ne dise pas si le compte existe (effet non mesuré sur l'hébergement).
+
+### Production
+- Aucune route, migration, `config/*.php`, clé de `.env.example` ni paquet Composer.
+
 ## [2026-12-11] — Sécurité : `phpseclib` 4.0.4
 
 ### Security
