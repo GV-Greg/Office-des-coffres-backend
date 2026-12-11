@@ -208,4 +208,15 @@ return [
         'substantial' => false,
         'decided_by' => 'Greg',
     ],
+    // Grille des lots : réouverture limitée (§ Animation). NON substantielle (décision de Greg, 11/12/2026) : une précision sur une
+    // réouverture déjà possible, aucune donnée nouvelle. Le texte passe AVANT le code ; la commande refuse de l'envoyer.
+    '2026-12-11-reouverture-grille-des-lots' => [
+        'date' => '2026-12-11',
+        'summary' => [
+            'fr' => "Pour la Grille des lots en mode privé, la réouverture d'une grille close n'est possible que si le tirage a eu lieu et tant que vous n'avez pas créé de grille plus récente.",
+            'en' => 'For the Prize Grid in private mode, reopening a closed grid is only possible if the draw has taken place and as long as you have not created a more recent grid.',
+        ],
+        'substantial' => false,
+        'decided_by' => 'Greg',
+    ],
 ];

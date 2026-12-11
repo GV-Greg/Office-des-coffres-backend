@@ -21,10 +21,12 @@ n'en retient que le résumé daté.
 ### Fixed
 - **Course sur le nombre de lots** : l'ajout de lots lit la capacité sous le verrou de la grille et relit le compte après l'écriture ; deux ajouts simultanés ne peuvent plus dépasser `largeur × hauteur` (une grille à 10 lots pour 9 cases faisait échouer le tirage).
 
+- Journal des modifications de la politique : entrée `2026-12-11-reouverture-grille-des-lots`, **non substantielle** (décision de Greg, 11/12/2026) — aucun e-mail aux comptes.
+
 ### Production
 - Aucune route, migration, `config/*.php`, clé de `.env.example` ni paquet Composer : rien à lancer en SSH après le déploiement.
-- Des grilles `confirmed` **sans** `drawn_at` peuvent exister en production (l'ancienne réouverture) : à compter après la fusion.
-- ⚠️ Le texte légal (« en mode privé, vous pouvez la rouvrir ») est à ajuster **avant** la fusion : voir la description de la PR.
+- Des grilles `confirmed` **sans** `drawn_at` peuvent exister en production (l'ancienne réouverture) : à compter après la fusion, avec `php artisan tinker --execute="echo App\Models\AnimRewardsGrid::where('status', 'confirmed')->whereNull('drawn_at')->count();"` (n'affiche qu'un nombre).
+- ⚠️ Le texte légal (« en mode privé, vous pouvez la rouvrir ») est ajusté par une PR du dépôt frontend, à fusionner **avant** celle-ci.
 
 ## [2026-12-11] — Export « mes données » : le PDF devient un résumé, le JSON reste la copie complète
 
