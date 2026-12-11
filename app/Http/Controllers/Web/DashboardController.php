@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Services\AccountDeletion;
 use App\Services\DecodeScoring;
 use App\Support\AnimKinds;
+use App\Support\DeletionPath;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Application;
@@ -109,7 +110,7 @@ class DashboardController extends Controller
 
     public function destroyUser(User $user, AccountDeletion $deletion): RedirectResponse
     {
-        $deletion->deleteUser($user);
+        $deletion->deleteUser($user, DeletionPath::Panel);
 
         return redirect()->route('users')->with('status', 'user-deleted');
     }

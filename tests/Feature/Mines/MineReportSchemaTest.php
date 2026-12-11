@@ -68,7 +68,7 @@ test('supprimer le compte de l\'auteur coupe le lien, le relevé RESTE avec son 
     $character = Character::factory()->for($user)->create(['city_id' => null]);
     $report = mineReport(['character_id' => $character->id, 'office_key' => 'bailli']);
 
-    app(AccountDeletion::class)->deleteUser($user);
+    app(AccountDeletion::class)->deleteUser($user, \App\Support\DeletionPath::Api);
 
     $fresh = $report->fresh();
     expect($fresh)->not->toBeNull()

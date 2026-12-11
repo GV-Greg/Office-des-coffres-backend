@@ -2,6 +2,7 @@
 
 use App\Models\Character;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Laravel\Passport\Passport;
 
 /*
@@ -153,6 +154,115 @@ describe('GET auth/account/export', function () {
 
         // La note interne ne doit jamais apparaître
         expect($json)->not()->toContain('"note"');
+    });
+
+    it('ne contient ni la valeur du hash du mot de passe, ni celle du remember_token, ni une note saisie', function () {
+        $map       = mandateMap();
+        $user      = User::factory()->create(['remember_token' => 'jeton-de-memoire-temoin']);
+        $character = mandatePlayer($map['cityA'], ['user_id' => $user->id]);
+        $mayor     = approvedMayor($character, $map['cityA'], now()->subDays(7)->format('Y-m-d'));
+        $mayor->forceFill(['note' => 'note-interne-temoin'])->save();
+
+        Passport::actingAs($user);
+        $json = $this->getJson('/api/v1/auth/account/export')->assertOk()->getContent();
+
+        // Témoins : les trois valeurs existent bien en base, l'absence prouve donc quelque chose.
+        $user->refresh();
+        expect($user->password)->not->toBeEmpty()
+            ->and($user->remember_token)->toBe('jeton-de-memoire-temoin')
+            ->and($mayor->refresh()->note)->toBe('note-interne-temoin');
+
+        // JSON_UNESCAPED_SLASHES : le hash apparaîtrait tel quel s'il était exporté.
+        expect($json)->not->toContain($user->password)
+            ->and($json)->not->toContain('jeton-de-memoire-temoin')
+            ->and($json)->not->toContain('note-interne-temoin');
+    });
+
+    it('déclare son jeu de caractères : application/json; charset=utf-8', function () {
+        Passport::actingAs(User::factory()->create());
+
+        $response = $this->getJson('/api/v1/auth/account/export')->assertOk();
+
+        expect($response->headers->get('Content-Type'))->toBe('application/json; charset=utf-8');
+    });
+
+    it('donne le dernier passage, le préavis, la date déclarée et le motif d\'une décision', function () {
+        $map       = mandateMap();
+        $user      = User::factory()->create();
+        $character = mandatePlayer($map['cityA'], ['user_id' => $user->id]);
+        $declared  = now()->subDays(7)->format('Y-m-d');
+        $mayor     = approvedMayor($character, $map['cityA'], $declared);
+        $mayor->forceFill(['decision_reason' => 'motif-temoin'])->save();
+        DB::table('users')->where('id', $user->id)->update([
+            'last_seen_at'            => '2026-05-01 10:00:00',
+            'deletion_notice_sent_at' => '2026-05-02 11:00:00',
+        ]);
+        DB::table('customs_officers')->insert([
+            'character_id'              => $character->id,
+            'province_id'               => $map['provinceA']->id,
+            'city_id'                   => $map['cityA']->id,
+            'status'                    => 'approved',
+            'inactivity_notice_sent_at' => '2026-05-03 12:00:00',
+            'created_at'                => now(),
+            'updated_at'                => now(),
+        ]);
+
+        Passport::actingAs($user->fresh());
+        $data = $this->getJson('/api/v1/auth/account/export')->assertOk()->json();
+
+        expect($data['version'])->toBe(1)
+            ->and($data['account']['deletion_notice_sent_at'])->toBe('2026-05-02T11:00:00Z')
+            // `last_seen_at` est réécrit au passage authentifié : seule sa présence est garantie ici.
+            ->and($data['account']['last_seen_at'])->toBeString()
+            ->and($data['mandates'][0]['declared_started_at'])->toBe($declared)
+            ->and($data['mandates'][0]['decision_reason'])->toBe('motif-temoin')
+            ->and($data['customs'][0]['inactivity_notice_sent_at'])->toBe('2026-05-03T12:00:00Z');
+    });
+
+    it('donne toutes les périodes de poste d\'un mandat de conseil, et le poste demandé', function () {
+        atGameTime('2026-05-10 12:00');
+        $map       = mandateMap();
+        $user      = User::factory()->create();
+        $character = mandatePlayer($map['cityA'], ['user_id' => $user->id]);
+        $mandate   = approvedCouncil($character, $map['provinceA'], '2026-05-01', '2026-05-02', null);
+
+        $offices = DB::table('council_offices')->orderBy('id')->limit(3)->pluck('key', 'id');
+        [$first, $second, $wanted] = $offices->keys()->all();
+        foreach ([[$second, '2026-05-06 00:00:00', '2026-07-01 00:00:00'], [$first, '2026-05-02 00:00:00', '2026-05-06 00:00:00']] as [$office, $from, $to]) {
+            DB::table('council_office_periods')->insert([
+                'council_mandate_id' => $mandate->id, 'council_office_id' => $office, 'started_at' => $from, 'ended_at' => $to,
+                'end_reason' => 'fin_du_mandat', 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+        DB::table('council_mandates')->where('id', $mandate->id)->update([
+            'pending_office_id' => $wanted, 'office_requested_at' => '2026-05-09 09:00:00',
+        ]);
+
+        Passport::actingAs($user);
+        $council = $this->getJson('/api/v1/auth/account/export')->assertOk()->json('mandates.0');
+
+        expect($council['office_periods'])->toBe([
+            ['title' => $offices[$first], 'started_at' => '2026-05-02T00:00:00Z', 'ended_at' => '2026-05-06T00:00:00Z'],
+            ['title' => $offices[$second], 'started_at' => '2026-05-06T00:00:00Z', 'ended_at' => '2026-07-01T00:00:00Z'],
+        ])
+            ->and($council['title'])->toBe($offices[$second])
+            ->and($council['office_request'])->toBe(['title' => $offices[$wanted], 'requested_at' => '2026-05-09T09:00:00Z']);
+    });
+
+    it('distingue une demande de ne plus avoir de poste de l\'absence de demande', function () {
+        atGameTime('2026-05-10 12:00');
+        $map       = mandateMap();
+        $user      = User::factory()->create();
+        $character = mandatePlayer($map['cityA'], ['user_id' => $user->id]);
+        $mandate   = approvedCouncil($character, $map['provinceA'], '2026-05-01', '2026-05-02', null);
+        Passport::actingAs($user);
+
+        expect($this->getJson('/api/v1/auth/account/export')->json('mandates.0.office_request'))->toBeNull();
+
+        DB::table('council_mandates')->where('id', $mandate->id)->update(['office_requested_at' => '2026-05-09 09:00:00']);
+
+        expect($this->getJson('/api/v1/auth/account/export')->json('mandates.0.office_request'))
+            ->toBe(['title' => null, 'requested_at' => '2026-05-09T09:00:00Z']);
     });
 
     it('renvoie 429 au 7e appel dans la minute', function () {

@@ -12,6 +12,7 @@ use App\Services\AccountDeletion;
 use App\Services\AccountExport;
 use App\Services\AccountSessions;
 use App\Services\AdminNotifier;
+use App\Support\DeletionPath;
 use App\Support\LastSeen;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Notification;
@@ -233,6 +234,7 @@ class AuthController extends BaseController
             $data,
             200,
             [
+                'Content-Type'        => 'application/json; charset=utf-8',
                 'Content-Disposition' => "attachment; filename=\"office-des-coffres-export-{$date}.json\"",
                 'Cache-Control'       => 'no-store',
             ],
@@ -315,15 +317,10 @@ class AuthController extends BaseController
             return $this->sendError('Mot de passe incorrect.', [], 403);
         }
 
-        $userId = $user->id;
-
         // Porte unique (AccountDeletion) : archive l'historique des postes, efface les traces sans
-        // clé étrangère (jetons OAuth, password_reset_tokens), puis supprime — en une transaction.
-        app(AccountDeletion::class)->deleteUser($user);
-
-        // Trace d'audit volontairement non réidentifiante : l'id suffit à recouper une demande,
-        // sans conserver d'email après un effacement demandé au titre de l'art. 17.
-        Log::info("Account deleted (id={$userId})");
+        // clé étrangère (jetons OAuth, password_reset_tokens), supprime en une transaction, puis écrit
+        // la ligne du journal d'audit.
+        app(AccountDeletion::class)->deleteUser($user, DeletionPath::Api);
 
         return response()->noContent();
     }

@@ -37,6 +37,16 @@ test('la durée de rétention tient la promesse de la politique (12 mois maximum
     expect(config('logging.channels.daily.days'))->toBeGreaterThan(0)->toBeLessThanOrEqual(365);
 });
 
+test('le journal d\'audit des suppressions : quotidien, 180 jours, niveau qui ne dépend pas de LOG_LEVEL', function () {
+    $audit = config('logging.channels.audit');
+
+    expect($audit['driver'])->toBe('daily')
+        ->and($audit['days'])->toBe(180)
+        ->and($audit['level'])->toBe('info')
+        // Le niveau est écrit en dur : un env() ici laisserait le serveur faire taire le journal.
+        ->and(file_get_contents(config_path('logging.php')))->toMatch("/'audit' => \[[^\]]*'level' => 'info',/");
+});
+
 test('le canal de .env.example passe par la rotation', function () {
     preg_match('/^LOG_CHANNEL=(\S+)/m', file_get_contents(base_path('.env.example')), $match);
 

@@ -485,3 +485,20 @@ un changement de mot de passe.
 
 **Réserve** — L'effet de `defer()` en production dépend de la capacité de PHP à fermer la connexion avant la fin du script, non mesurée sur
 l'hébergement.
+
+---
+
+## Toute suppression de compte laisse une trace, dans un journal à part (11/12/2026)
+
+**Contexte** — Seule la suppression par l'API écrivait une ligne, au niveau `info` du journal technique : un `LOG_LEVEL` plus haut la faisait
+taire, et les trois autres voies (panneau, profil web, purge) ne laissaient rien.
+
+**Décisions**
+- Un canal `audit` à part, au niveau écrit en dur, quotidien : une ligne par suppression, par la porte unique `AccountDeletion::deleteUser`.
+- La voie est **obligatoire** à l'appel (`DeletionPath`) : un nouveau chemin de suppression doit la déclarer.
+- La ligne s'écrit **après** la transaction, et son échec (droits du fichier, disque plein) est signalé par `report()` sans défaire ni
+  interrompre rien : le compte est déjà supprimé, le joueur ne doit pas lire une erreur, et la purge doit finir sa boucle. Un canal absent
+  de la configuration en cache ne casse rien non plus : Laravel écrit alors dans son journal de secours.
+- La ligne porte l'horodatage, le numéro interne du compte et la voie. Jamais d'adresse ni de nom : elle suit un effacement demandé (art. 17).
+- 180 jours, comme les journaux techniques, effacés **par la date** par `logs:prune` : la rotation garde 180 *fichiers*, et un journal écrit les
+  seuls jours de suppression resterait des années.

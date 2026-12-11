@@ -144,7 +144,7 @@ test('à la suppression du personnage auteur, l\'entrée reste et le lien est co
     $reader = ($this->seat)('procureur');
     $this->watchlist->add($prevot, 'Reste', 'red', null);
 
-    app(AccountDeletion::class)->deleteUser($prevot->user);
+    app(AccountDeletion::class)->deleteUser($prevot->user, \App\Support\DeletionPath::Api);
 
     expect(CustomsWatchlistEntry::count())->toBe(1)->and(CustomsWatchlistEntry::first()->added_by_character_id)->toBeNull()
         ->and($this->watchlist->list($reader))->toHaveCount(1);

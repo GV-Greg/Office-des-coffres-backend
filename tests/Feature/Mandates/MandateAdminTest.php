@@ -379,7 +379,7 @@ test('un compte supprimé reste dans l\'historique, marqué comme tel', function
     $mandate = approvedCouncil(mandatePlayer($this->map['cityA']), $this->map['provinceA'], '2026-05-01', '2026-05-03', 'juge');
     $pseudo = $mandate->character->pseudo;
 
-    app(AccountDeletion::class)->deleteUser($mandate->character->user);
+    app(AccountDeletion::class)->deleteUser($mandate->character->user, \App\Support\DeletionPath::Api);
 
     $this->actingAs($this->admin)->get("/mandates/history?province={$this->map['provinceA']->id}")
         ->assertOk()->assertSee($pseudo)->assertSee(__('mandates.admin.history_archived'));

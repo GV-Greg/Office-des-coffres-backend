@@ -451,10 +451,10 @@ test('supprimer le compte du douanier efface sa ligne ; celui du décideur laiss
     $officer = $this->officers->request($this->applicant, $this->map['cityA']);
     $this->officers->decide($officer, $this->prevot, true);
 
-    app(AccountDeletion::class)->deleteUser($this->prevot->user);
+    app(AccountDeletion::class)->deleteUser($this->prevot->user, \App\Support\DeletionPath::Api);
     expect($officer->refresh()->decided_by_character_id)->toBeNull()
         ->and($officer->status)->toBe(CustomsOfficer::APPROVED);
 
-    app(AccountDeletion::class)->deleteUser($this->applicant->user);
+    app(AccountDeletion::class)->deleteUser($this->applicant->user, \App\Support\DeletionPath::Api);
     expect(CustomsOfficer::find($officer->id))->toBeNull();
 });

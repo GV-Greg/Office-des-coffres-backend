@@ -9,6 +9,22 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-11] — Données et RGPD : trace des suppressions, export complété
+
+### Added
+- **Journal d'audit des suppressions de compte** (canal `audit`, `storage/logs/audit-AAAA-MM-JJ.log`) : une ligne par suppression, par toutes les voies (API, panneau, profil web, purge), sans adresse ni nom, écrite quel que soit `LOG_LEVEL`, gardée 180 jours (`logs:prune` l'efface comme les journaux techniques). Remplace la ligne `Account deleted` du journal technique, écrite par la seule API.
+- **Export « mes données »** : date du dernier passage et du préavis de suppression, date de début déclarée et motif d'une décision sur un mandat, avis d'inactivité d'un douanier, **toutes les périodes de poste** d'un conseiller et sa demande de poste en attente. `version` inchangée.
+
+### Changed
+- L'export JSON déclare son jeu de caractères (`application/json; charset=utf-8`).
+- **Garde-fous** « table rattachée à un compte » : ils voient aussi les colonnes préfixées (`reviewed_by_character_id`) et les clés étrangères vers `users` ou `characters`.
+- `docs/ARCHITECTURE.md` : verbes et chemins des routes du compte et des personnages corrigés.
+
+### Production
+- 🔴 À lancer en SSH **après** le déploiement : `php artisan config:cache` (canal de journal nouveau).
+- Le texte de la politique de confidentialité (§5) est mis en ligne **avant** ce code (PR du frontend).
+- Aucune route, migration, clé de `.env.example` ni paquet Composer.
+
 ## [2026-12-11] — Sécurité : `laravel/framework` 13.46.0
 
 ### Security

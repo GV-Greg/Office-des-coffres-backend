@@ -11,7 +11,10 @@ use Illuminate\Support\Facades\File;
 beforeEach(function () {
     $this->dir = storage_path('framework/testing/logs-'.uniqid());
     File::ensureDirectoryExists($this->dir);
-    config(['logging.channels.daily.path' => $this->dir.'/laravel.log']);
+    config([
+        'logging.channels.daily.path' => $this->dir.'/laravel.log',
+        'logging.channels.audit.path' => $this->dir.'/audit.log',
+    ]);
     Carbon::setTestNow('2026-10-04 10:00:00');
 });
 
@@ -60,6 +63,27 @@ test('la durée vient de config/logging.php, seule source', function () {
     $this->artisan('logs:prune')->assertSuccessful();
 
     expect(logFiles($this->dir))->toBe(['laravel-2026-09-04.log']);
+});
+
+test('le journal d\'audit des suppressions suit la même règle : 180 jours d\'après sa date', function () {
+    foreach (['2026-04-06', '2026-04-07', '2026-10-04'] as $day) {
+        touch("{$this->dir}/audit-{$day}.log");
+    }
+
+    $this->artisan('logs:prune')->assertSuccessful();
+
+    expect(logFiles($this->dir))->toBe(['audit-2026-04-07.log', 'audit-2026-10-04.log']);
+});
+
+test('canal d\'audit absent (cache périmé) : ses fichiers restent, les autres sont traités, la tâche échoue', function () {
+    config(['logging.channels.audit' => null]);
+    touch("{$this->dir}/audit-2020-01-01.log");
+    touch("{$this->dir}/laravel-2020-01-01.log");
+
+    $this->artisan('logs:prune')->assertFailed();
+
+    expect(logFiles($this->dir))->toBe(['audit-2020-01-01.log'])
+        ->and(MandateHeartbeat::lastSuccess('logs'))->toBeNull();
 });
 
 test('tout fichier hors du motif de la rotation est ignoré', function () {

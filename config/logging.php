@@ -80,6 +80,17 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Journal d'audit des suppressions de compte (/legal/privacy §5) : hors de la pile, et niveau FIXE —
+        // LOG_LEVEL ne doit jamais le faire taire. Même durée que les journaux techniques ; l'effacement par
+        // la date est fait par `logs:prune` (la rotation compte des fichiers, pas des jours).
+        'audit' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/audit.log'),
+            'level' => 'info',
+            'days' => 180,
+            'replace_placeholders' => true,
+        ],
+
         'slack' => [
             'driver' => 'slack',
             'url' => env('LOG_SLACK_WEBHOOK_URL'),

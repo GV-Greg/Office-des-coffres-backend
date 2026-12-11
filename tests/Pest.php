@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\MandateWorkflow;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /*
@@ -69,6 +70,40 @@ function something()
 function activateRewardsType(): void
 {
     AnimActivityType::where('key', 'rewards')->update(['is_active' => true]);
+}
+
+/**
+ * Les tables rattachées à un compte ou à un personnage, détectées sur le schéma : un nom de colonne qui le dit
+ * (`user_id`, `character_id`, `email`, avec ou sans préfixe : `reviewed_by_character_id`), le pivot de Spatie
+ * (`model_id`), ou une clé étrangère vers `users` ou `characters`, quel que soit le nom de la colonne.
+ * Lue par les deux garde-fous (cycle de vie et export).
+ *
+ * @return list<string>
+ */
+function accountLinkedTables(): array
+{
+    $linked = [];
+
+    foreach (Schema::getTables() as $table) {
+        $name = $table['name'];
+
+        // `users` est le compte lui-même, pas une donnée qui lui est rattachée.
+        if (in_array($name, ['users', 'migrations'], true) || str_starts_with($name, 'sqlite_')) {
+            continue;
+        }
+
+        $byName = preg_grep('/^(.+_)?(user_id|character_id|email)$|^model_id$/', Schema::getColumnListing($name));
+        $byForeignKey = array_filter(
+            Schema::getForeignKeys($name),
+            fn (array $key) => in_array($key['foreign_table'], ['users', 'characters'], true),
+        );
+
+        if ($byName !== [] || $byForeignKey !== []) {
+            $linked[] = $name;
+        }
+    }
+
+    return $linked;
 }
 
 /** Une carte minimale : deux provinces, deux villes chacune. */
