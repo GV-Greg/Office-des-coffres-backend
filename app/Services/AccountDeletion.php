@@ -4,10 +4,13 @@ namespace App\Services;
 
 use App\Models\Character;
 use App\Models\User;
+use App\Support\DeletionPath;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Laravel\Passport\AuthCode;
 use Laravel\Passport\DeviceCode;
 use Laravel\Passport\RefreshToken;
+use Throwable;
 
 /**
  * LA porte unique de suppression d'un compte ou d'un personnage (fil mandats-historique, 12).
@@ -30,8 +33,10 @@ class AccountDeletion
      * chemin API effaçait les jetons OAuth et password_reset_tokens : les deux autres laissaient
      * survivre une adresse email à la suppression du compte.
      */
-    public function deleteUser(User $user): void
+    public function deleteUser(User $user, DeletionPath $path): void
     {
+        $id = $user->id;
+
         DB::transaction(function () use ($user) {
             foreach ($user->characters()->get() as $character) {
                 $this->history->archiveCharacter($character);
@@ -39,6 +44,16 @@ class AccountDeletion
             $this->deleteTracesWithoutForeignKey($user);
             $user->delete();
         });
+
+        // Après la transaction : une suppression annulée ne laisse pas de ligne. Le numéro et la voie seulement,
+        // jamais d'adresse ni de nom (art. 17). Canal `audit` : écrit quel que soit LOG_LEVEL.
+        try {
+            Log::channel('audit')->info("compte n° {$id} supprimé", ['voie' => $path->value]);
+        } catch (Throwable $e) {
+            // Le compte est déjà supprimé : une écriture refusée (droits du fichier, disque plein) ne doit ni
+            // annoncer un échec au joueur, ni arrêter la purge au milieu de sa boucle. L'échec se lit au journal technique.
+            report($e);
+        }
     }
 
     /**

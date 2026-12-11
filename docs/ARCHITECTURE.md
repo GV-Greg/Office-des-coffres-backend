@@ -75,15 +75,15 @@ dans `deploy.yml`.
 | POST | `auth/refresh` | AuthController@refresh | — | renouvelle access+refresh |
 | POST | `auth/logout` | AuthController@logout | api | révoque token courant+refresh |
 | GET | `auth/me` | AuthController@me | api | renvoie `user.characters` |
-| POST | `auth/update-email` | AuthController@updateEmail | api | stocke `pending_email`, envoie vérification |
-| GET | `account/email/verify/{id}/{hash}` | AuthController@confirmEmailChange | signé | applique, notifie ancienne, révoque tous tokens |
-| PUT | `auth/password` | AuthController@updatePassword | api | vérifie actuel, révoque sauf courant |
+| PATCH | `auth/account/email` | AuthController@updateEmail | api | stocke `pending_email`, envoie vérification |
+| GET | `auth/account/email/verify/{id}/{hash}` | AuthController@confirmEmailChange | signé | applique, notifie ancienne, révoque tous tokens |
+| PATCH | `auth/account/password` | AuthController@updatePassword | api | vérifie actuel, révoque sauf courant |
 | DELETE | `auth/account` | AuthController@destroyAccount | api | art. 17, exige mot de passe |
-| GET | `auth/export` | AuthController@exportAccount | api | art. 20 RGPD, JSON |
+| GET | `auth/account/export`, `auth/account/export/pdf` | AuthController@exportAccount, @exportAccountPdf | api | art. 20 et 15 RGPD ; voir « Export des données » |
 | GET | `characters` | CharacterController@index | api | personnages du compte |
 | POST | `characters` | CharacterController@store | api | pseudo + city_id |
-| PUT | `characters/{id}` | CharacterController@update | api | changement de ville → revalidation |
-| PUT | `admin/characters/{id}/pseudo` | AdminCharacterController@updatePseudo | api, role:admin | |
+| PATCH | `characters/{id}` | CharacterController@update | api | changement de ville → revalidation |
+| PATCH | `admin/characters/{id}/pseudo` | AdminCharacterController@updatePseudo | api, role:admin | |
 | GET | `map` | MapController@index | — | arbre complet, cache `MapTree` 7j |
 | GET/POST/PUT/DELETE | `characters/{id}/mandates`, `mandates/*`, `council-offices` | MandateController | api (sauf GET offices) | voir « Mandats » |
 | POST | `characters/{id}/mine-reports` | MineReportController@store | api | voir « Registre des mines » |
@@ -147,6 +147,14 @@ Préavis puis suppression (`/legal/privacy` §5). Planifiée 09:00 Paris, heartb
 - Mandat en cours → non supprimé (signalé sur `/dashboard`).
 - 🔴 **Config absente → la purge ne fait rien** (`assertConfigured()`). `accounts.enforce` = `false` impose simulation.
 - Suppression via `AccountDeletion::deleteUser()` (efface traces sans FK : OAuth, `password_reset_tokens`).
+
+## Journal d'audit des suppressions
+
+Canal `audit` (`config/logging.php`, `storage/logs/audit-AAAA-MM-JJ.log`), hors de la pile, niveau **écrit en dur** : `LOG_LEVEL` ne le fait pas taire. `AccountDeletion::deleteUser($user, DeletionPath)` y écrit **une ligne par suppression**, après la transaction : `compte n° <id> supprimé` et la voie (`api`, `panneau`, `profil`, `purge`), jamais d'adresse ni de nom. Conservé 180 jours (`/legal/privacy` §5), effacé par `logs:prune`, qui traite les journaux techniques **et** celui-ci d'après la date du nom de fichier. ⚠️ Prod : `config:cache` après tout changement du canal.
+
+## Export des données
+
+`App\Services\AccountExport` (une méthode par section) : le JSON les porte toutes, le PDF en montre une partie. Un mandat de conseil donne **toutes ses périodes de poste** (`office_periods`) et la demande de poste en attente (`office_request`, `title` nul = demande de ne plus avoir de poste). Ajouter un champ ne change pas `version`. Jamais la `note` interne, le mot de passe ni les jetons. Garde-fous : `AccountExportCoverageTest` et `UserDataLifecycleTest` voient toute table rattachée à un compte par `accountLinkedTables()` (`tests/Pest.php`) : colonnes `user_id`, `character_id`, `email` avec ou sans préfixe, `model_id`, et clés étrangères vers `users` ou `characters`. ⚠️ Limite : une colonne **sans contrainte et au nom libre** (un `owner` entier simple) échappe à la détection ; un nouveau lien vers un compte porte `user_id`/`character_id` ou une clé étrangère.
 
 ## Gabarit des emails
 

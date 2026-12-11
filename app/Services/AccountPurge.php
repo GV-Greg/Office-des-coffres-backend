@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Support\DeletionPath;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use LogicException;
@@ -116,7 +117,7 @@ class AccountPurge
             throw new LogicException("Compte {$user->id} : pas inactif depuis {$this->days('inactivity_days')} jours.");
         }
 
-        $this->deletion->deleteUser($user);
+        $this->deletion->deleteUser($user, DeletionPath::Purge);
     }
 
     /** Enregistre l'avis : à appeler une fois l'email parti, jamais avant. */

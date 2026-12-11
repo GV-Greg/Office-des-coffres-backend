@@ -420,7 +420,7 @@ test('le résumé est planifié à 15:00, fuseau de Paris', function () {
 test('la suppression d\'un compte coupe le lien vers l\'auteur ; le prix reste', function () {
     $price = priceSet(['created_by_character_id' => $this->mines->id, 'updated_by_character_id' => $this->bailli->id]);
 
-    app(AccountDeletion::class)->deleteUser(User::find($this->mines->user_id));
+    app(AccountDeletion::class)->deleteUser(User::find($this->mines->user_id), \App\Support\DeletionPath::Api);
 
     $price = $price->fresh();
     expect($price)->not->toBeNull()

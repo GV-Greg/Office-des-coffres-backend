@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Services\AccountDeletion;
+use App\Support\DeletionPath;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -52,7 +53,7 @@ class ProfileController extends Controller
         Auth::logout();
 
         // Porte unique : archive l'historique des postes, puis supprime (AccountDeletion).
-        app(AccountDeletion::class)->deleteUser($user);
+        app(AccountDeletion::class)->deleteUser($user, DeletionPath::Profile);
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

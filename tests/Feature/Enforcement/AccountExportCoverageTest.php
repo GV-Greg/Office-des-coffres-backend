@@ -92,29 +92,11 @@ $exportDecisions = [
     'model_has_permissions' => 'excluded',
 ];
 
-// Même logique de détection que UserDataLifecycleTest
-$linkColumns    = ['user_id', 'email', 'model_id', 'character_id'];
-$notAccountData = ['users', 'migrations'];
+// La détection est `accountLinkedTables()` (tests/Pest.php), partagée avec UserDataLifecycleTest.
 
 test('toute table liée à un compte a une décision d\'export déclarée',
-    function () use ($exportDecisions, $linkColumns, $notAccountData) {
-        $linked = [];
-
-        foreach (Schema::getTables() as $table) {
-            $name = $table['name'];
-
-            if (in_array($name, $notAccountData, true) || str_starts_with($name, 'sqlite_')) {
-                continue;
-            }
-
-            $columns = Schema::getColumnListing($name);
-
-            if (array_intersect($linkColumns, $columns) !== []) {
-                $linked[] = $name;
-            }
-        }
-
-        $undeclared = array_values(array_diff($linked, array_keys($exportDecisions)));
+    function () use ($exportDecisions) {
+        $undeclared = array_values(array_diff(accountLinkedTables(), array_keys($exportDecisions)));
 
         expect($undeclared)->toBe([], sprintf(
             "Table(s) liée(s) à un compte sans décision d'export : %s.\n" .
@@ -122,6 +104,26 @@ test('toute table liée à un compte a une décision d\'export déclarée',
             implode(', ', $undeclared)
         ));
     });
+
+// Preuve sur des tables d'essai : sans décision, elles feraient échouer le test ci-dessus.
+test('une table rattachée par n\'importe quel nom de colonne est vue et reste sans décision',
+    function (string $table, Closure $columns) use ($exportDecisions) {
+        Schema::create($table, $columns);
+
+        expect(array_diff(accountLinkedTables(), array_keys($exportDecisions)))->toContain($table);
+    })->with([
+        'préfixe devant character_id' => ['essai_relecture', fn ($t) => $t->unsignedBigInteger('reviewed_by_character_id')],
+        'préfixe devant user_id' => ['essai_saisie', fn ($t) => $t->unsignedBigInteger('created_by_user_id')],
+        'préfixe devant email' => ['essai_contact', fn ($t) => $t->string('contact_email')],
+        'clé étrangère au nom libre vers characters' => ['essai_parrain', fn ($t) => $t->foreignId('parrain')->constrained('characters')],
+        'clé étrangère au nom libre vers users' => ['essai_auteur', fn ($t) => $t->foreignId('auteur')->constrained('users')],
+    ]);
+
+test('une table sans lien avec un compte n\'est pas signalée', function () {
+    Schema::create('essai_sans_lien', fn ($t) => $t->string('libelle'));
+
+    expect(accountLinkedTables())->not->toContain('essai_sans_lien');
+});
 
 test('la liste des décisions ne contient pas de table disparue du schéma',
     function () use ($exportDecisions) {

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Character;
 use App\Models\CharacterInventorySettings;
 use App\Models\CouncilMandate;
+use App\Models\CouncilOfficePeriod;
 use App\Models\CustomsReport;
 use App\Models\CustomsWatchlistEntry;
 use App\Models\CustomsOfficer;
@@ -29,6 +30,7 @@ class AccountExport
             'characters.mayorMandates.city.province.kingdom',
             'characters.councilMandates.province.kingdom',
             'characters.councilMandates.officePeriods.office',
+            'characters.councilMandates.pendingOffice',
         ]);
 
         return [
@@ -50,6 +52,18 @@ class AccountExport
         ];
     }
 
+    /** Un instant en UTC (ISO 8601, suffixe Z), ou null. */
+    private function instant(mixed $value): ?string
+    {
+        return $value === null ? null : Carbon::parse($value)->toIso8601ZuluString();
+    }
+
+    /** Un jour (AAAA-MM-JJ), ou null. */
+    private function day(mixed $value): ?string
+    {
+        return $value === null ? null : Carbon::parse($value)->toDateString();
+    }
+
     private function accountSection(User $user): array
     {
         return [
@@ -58,6 +72,9 @@ class AccountExport
             'created_at'        => $user->created_at->toIso8601ZuluString(),
             'updated_at'        => $user->updated_at->toIso8601ZuluString(),
             'roles'             => $user->getRoleNames()->values()->all(),
+            // Dernier passage connecté, et date du préavis de suppression ou du rappel de confirmation.
+            'last_seen_at'            => $this->instant($user->last_seen_at),
+            'deletion_notice_sent_at' => $this->instant($user->deletion_notice_sent_at),
         ];
     }
 
@@ -98,6 +115,8 @@ class AccountExport
                     'status'           => $mandate->effectiveStatus(),
                     'announcement_url' => $mandate->announcement_url,
                     'decision_message' => $mandate->decision_message,
+                    'declared_started_at' => $this->day($mandate->declared_started_at),
+                    'decision_reason'     => $mandate->decision_reason,
                 ];
             }
 
@@ -119,6 +138,23 @@ class AccountExport
                     'status'           => $mandate->effectiveStatus(),
                     'announcement_url' => $mandate->announcement_url,
                     'decision_message' => $mandate->decision_message,
+                    'declared_started_at' => $this->day($mandate->declared_started_at),
+                    'decision_reason'     => $mandate->decision_reason,
+                    // Toutes les périodes de poste du mandat, passées comprises ; `title` reste le poste actuel.
+                    'office_periods'      => $mandate->officePeriods
+                        ->sortBy('started_at')
+                        ->map(fn (CouncilOfficePeriod $period) => [
+                            'title'      => $period->office?->key,
+                            'started_at' => $this->instant($period->started_at),
+                            'ended_at'   => $this->instant($period->ended_at),
+                        ])
+                        ->values()
+                        ->all(),
+                    // Demande en attente : `title` nul = demande de ne plus avoir de poste.
+                    'office_request'      => $mandate->hasOfficeRequest() ? [
+                        'title'        => $mandate->pendingOffice?->getAttribute('key'),
+                        'requested_at' => $this->instant($mandate->office_requested_at),
+                    ] : null,
                 ];
             }
         }
@@ -178,6 +214,7 @@ class AccountExport
                 'last_report_at'  => $row->last_report_at?->toIso8601ZuluString(),
                 'revoked_at'      => $row->revoked_at?->toIso8601ZuluString(),
                 'revocation_reason' => $row->revocation_reason,
+                'inactivity_notice_sent_at' => $this->instant($row->inactivity_notice_sent_at),
             ])
             ->values()
             ->all();

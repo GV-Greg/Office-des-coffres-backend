@@ -125,15 +125,8 @@ $declaredTables = [
     'model_has_permissions' => 'B',
 ];
 
-// Colonnes qui trahissent un lien vers un compte. `model_id` couvre les pivots polymorphes de
-// Spatie, qui ne portent ni user_id ni email. `character_id` (03/10/2026) : un personnage appartient
-// à un compte — sans cette colonne, les mandats et toutes les futures tables de module, rattachées
-// par personnage, échappaient au garde-fou.
-$linkColumns = ['user_id', 'email', 'model_id', 'character_id'];
-
-// `users` est le compte lui-même, pas une donnée qui lui est rattachée : sa suppression est le
-// point de départ, pas une conséquence à déclarer.
-$notAccountData = ['users', 'migrations'];
+// La détection est `accountLinkedTables()` (tests/Pest.php), partagée avec AccountExportCoverageTest :
+// noms de colonnes avec ou sans préfixe, pivot `model_id`, clés étrangères vers `users` ou `characters`.
 
 $categories = <<<'TXT'
     A — cascade (FK ->cascadeOnDelete, le défaut)
@@ -158,24 +151,8 @@ $howToFix = <<<TXT
     TXT;
 
 test('toute table portant un lien vers un compte est déclarée avec sa catégorie',
-    function () use ($declaredTables, $linkColumns, $notAccountData, $howToFix) {
-        $linked = [];
-
-        foreach (Schema::getTables() as $table) {
-            $name = $table['name'];
-
-            if (in_array($name, $notAccountData, true) || str_starts_with($name, 'sqlite_')) {
-                continue;
-            }
-
-            $columns = Schema::getColumnListing($name);
-
-            if (array_intersect($linkColumns, $columns) !== []) {
-                $linked[] = $name;
-            }
-        }
-
-        $undeclared = array_values(array_diff($linked, array_keys($declaredTables)));
+    function () use ($declaredTables, $howToFix) {
+        $undeclared = array_values(array_diff(accountLinkedTables(), array_keys($declaredTables)));
 
         expect($undeclared)->toBe([], sprintf(
             "Table(s) rattachée(s) à un compte sans catégorie déclarée : %s.\n".
@@ -184,6 +161,12 @@ test('toute table portant un lien vers un compte est déclarée avec sa catégor
             $howToFix
         ));
     });
+
+test('une table rattachée à un personnage par un nom préfixé, sans catégorie, est vue', function () use ($declaredTables) {
+    Schema::create('essai_validation', fn ($t) => $t->unsignedBigInteger('validated_by_character_id'));
+
+    expect(array_diff(accountLinkedTables(), array_keys($declaredTables)))->toContain('essai_validation');
+});
 
 test('la liste déclarée ne contient pas de table disparue du schéma', function () use ($declaredTables) {
     // Le pendant du test ci-dessus : une table supprimée par une migration doit sortir de la

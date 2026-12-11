@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
  * La date fait foi par le NOM du fichier (laravel-AAAA-MM-JJ.log, un fichier = les lignes d'un
  * jour), dans le fuseau de l'application, celui de Monolog. La durée est lue dans
  * config/logging.php : une seule source. Tout autre fichier du dossier est ignoré.
+ * Vaut pour les journaux techniques et pour le journal d'audit (audit-AAAA-MM-JJ.log).
  */
 class PruneLogs extends Command
 {
@@ -26,18 +27,46 @@ class PruneLogs extends Command
 
     protected $description = 'Supprime les journaux quotidiens plus anciens que la durée de rétention.';
 
+    /** Les canaux quotidiens dont la durée est promise : journaux techniques et journal d'audit. */
+    private const CHANNELS = ['daily', 'audit'];
+
     public function handle(): int
     {
-        $path = (string) config('logging.channels.daily.path');
-        $days = config('logging.channels.daily.days');
+        $deleted = 0;
+        $misconfigured = [];
 
-        // Sans durée (config en cache périmée), (int) null = 0 effacerait TOUS les journaux sauf
-        // celui du jour : on s'arrête, sans heartbeat (incident accounts:purge du 04/10/2026).
-        if (! is_int($days) || $days <= 0) {
-            $this->error(__('logs.misconfigured'));
+        foreach (self::CHANNELS as $channel) {
+            $path = (string) config("logging.channels.{$channel}.path");
+            $days = config("logging.channels.{$channel}.days");
+
+            // Sans durée (config en cache périmée), (int) null = 0 effacerait TOUS les journaux sauf
+            // celui du jour : ce canal est laissé intact (incident accounts:purge du 04/10/2026).
+            if ($path === '' || ! is_int($days) || $days <= 0) {
+                $misconfigured[] = $channel;
+
+                continue;
+            }
+
+            $deleted += $this->prune($path, $days);
+        }
+
+        // Un canal mal réglé = échec, sans heartbeat : l'alerte du tableau de bord le dira.
+        if ($misconfigured !== []) {
+            foreach ($misconfigured as $channel) {
+                $this->error(__('logs.misconfigured', ['channel' => $channel]));
+            }
 
             return self::FAILURE;
         }
+
+        MandateHeartbeat::record('logs');
+        $this->info(__('logs.pruned', ['count' => $deleted, 'days' => config('logging.channels.daily.days')]));
+
+        return self::SUCCESS;
+    }
+
+    private function prune(string $path, int $days): int
+    {
         $base = preg_quote(pathinfo($path, PATHINFO_FILENAME), '/');
         $limit = Carbon::now()->startOfDay()->subDays($days);
         $deleted = 0;
@@ -55,9 +84,6 @@ class PruneLogs extends Command
             }
         }
 
-        MandateHeartbeat::record('logs');
-        $this->info(__('logs.pruned', ['count' => $deleted, 'days' => $days]));
-
-        return self::SUCCESS;
+        return $deleted;
     }
 }

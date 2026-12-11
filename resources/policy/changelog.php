@@ -197,4 +197,15 @@ return [
         'substantial' => true,
         'decided_by' => 'Greg',
     ],
+    // Journal des suppressions de compte (§5). NON substantielle (décision de Greg, 11/12/2026) : une trace technique sans
+    // adresse ni nom, même durée que les journaux techniques. Le texte passe AVANT le code ; la commande refuse de l'envoyer.
+    '2026-12-11-journal-des-suppressions' => [
+        'date' => '2026-12-11',
+        'summary' => [
+            'fr' => "La durée de conservation du journal des suppressions de compte est précisée : il garde le numéro interne du compte, la date et la voie de suppression, sans adresse ni nom, pendant 180 jours.",
+            'en' => 'The retention of the account deletion log is now stated: it keeps the internal account number, the date and the deletion path, with no address or name, for 180 days.',
+        ],
+        'substantial' => false,
+        'decided_by' => 'Greg',
+    ],
 ];

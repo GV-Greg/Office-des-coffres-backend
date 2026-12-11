@@ -183,7 +183,7 @@ test('la suppression d\'un compte coupe les liens vers l\'auteur ; les naissance
     $this->postJson(livestock($this, $this->bailli, '/births'), birthBody())->assertCreated();
     $this->postJson(livestock($this, $this->bailli, '/prices'), feedBody())->assertCreated();
 
-    app(AccountDeletion::class)->deleteUser(User::find($this->bailli->user_id));
+    app(AccountDeletion::class)->deleteUser(User::find($this->bailli->user_id), \App\Support\DeletionPath::Api);
 
     expect(LivestockBirth::sole()->character_id)->toBeNull()
         ->and(ProvinceFeedPrice::sole()->created_by_character_id)->toBeNull();
