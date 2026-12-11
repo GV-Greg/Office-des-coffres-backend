@@ -516,3 +516,19 @@ taire, et les trois autres voies (panneau, profil web, purge) ne laissaient rien
 - `App\Services\AccountExportPdf` reste construit **à partir de `AccountExport::build()`** : aucune liste de champs dans la vue ni dans le contrôleur ; textes dans `lang/{fr,en}/export.php`.
 - **Chaque section du JSON est imprimée (`account`, `characters`), comptée (`COUNTED`, `INVENTORY`) ou déclarée hors PDF avec sa raison (`EXCLUDED`)** ; un champ de `characters[]` non imprimé est déclaré (`HIDDEN_CHARACTER_FIELDS`). Une section ou un champ ajouté au JSON qui n'est rien de cela fait échouer `AccountExportPdfParityTest` ; les compteurs imprimés y sont comparés au nombre d'éléments du JSON par personnage.
 - Le PDF reste **bilingue** : une page en français, puis une en anglais (le compte n'a pas de langue). Les trois explications de fin du JSON viennent des mêmes fichiers de langue (« français / anglais »), octet pour octet comme avant.
+
+---
+
+## Grille des lots : clôture, réouverture, case attribuée (11/12/2026)
+
+**Contexte** — Le contrôleur a trouvé quatre défauts dans la grille : une grille close sans tirage devenait publique et révélait ses lots ; elle pouvait être rouverte et passait à `confirmed` sans tirage (ni `drawn_at`, ni places) ; une case attribuée pouvait être écrasée ou vidée ; le nombre de lots était vérifié hors verrou (deux ajouts simultanés dépassaient `width × height`). Greg a tranché le 11/12/2026 (échange `corrections-controleur/04` Q7 à Q10, brief § 2 décision 3).
+
+**Décisions**
+- **Close sans tirage : définitive** — quel que soit celui qui la clôt, y compris `anim:close-inactive` (30 jours sans action) : une grille jamais tirée puis close par l'inactivité ne se rouvre pas. Jamais publique, jamais de lot révélé ; l'organisateur en crée une nouvelle. **Close après le tirage** : publique, tout révélé, **rouvrable tant qu'aucune grille plus récente du même organisateur n'existe** (même close). Rien n'est mémorisé : si la plus récente est supprimée, l'ancienne redevient rouvrable (Q9, « au plus simple »). À la réouverture, les lots non réclamés sont de nouveau cachés (Q8).
+- La règle vit à **un seul endroit** (`RewardsGridReopening`), lue par le geste et par `can_reopen` : le bouton ne promet jamais ce que le geste refuse.
+- **Ancrage géographique inchangé** : un seul niveau (royaume OU province OU ville), comme Décode ; le point « royaume avec province » du brief est retiré (Q7).
+- **Case attribuée : ni modifiée, ni vidée** (`lot_already_assigned`). Le même nom renvoyé n'est pas une modification : aucun refus.
+- **G07** : verrou sur la ligne de la grille + compte relu après l'écriture (Q10). La borne ne dépend pas du verrou seul : sur SQLite, qui l'ignore, le test simule l'ajout concurrent.
+- Les messages d'erreur de la grille sont **propres à la grille** (`grid_not_found`, `grid_not_owner`, `grid_full`, `grid_not_filled`, `grid_already_open`) ; ceux de Décode gardent leurs clés « activité ».
+
+**Écart signalé** — Le texte légal dit « en mode privé, vous pouvez la rouvrir et tout est conservé » (`legal.*` · Animation, durées de conservation). Pour la grille, la réouverture est désormais limitée ; la formule est à ajuster dans une PR frontend **avant** la fusion de ce lot (proposition dans l'échange `corrections-controleur`).

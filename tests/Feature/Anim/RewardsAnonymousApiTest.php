@@ -204,6 +204,25 @@ test('clôture : snapshot non nul, données personnelles effacées', function ()
     // Ce comportement est couvert dans RewardsGridWorkflowTest.
 });
 
+test('grille sans compte close SANS tirage : jamais publique, aucun lot dévoilé ; close après tirage : publique, tout est révélé', function () {
+    // Close sans tirage : le résumé figé existe, mais la page publique n'est jamais ouverte.
+    createAnonGrid($this)->assertCreated();
+    $grid = AnimRewardsGrid::first();
+    rewardsAnonCall($this, $grid->slug, 'lots', ['names' => ['A', 'B']])->assertCreated();
+    rewardsAnonCall($this, $grid->slug, 'close')->assertOk();
+
+    $this->getJson("/api/v1/anim/rewards-grids/{$grid->slug}")->assertNotFound()->assertJsonPath('code', 'grid_not_found');
+
+    // Close après le tirage : publique, et la clôture révèle tous les lots.
+    createAnonGrid($this, ['slug' => 'grille-des-elfes', 'organizer_name' => 'Elfie'], '93.184.216.35')->assertCreated();
+    rewardsAnonCall($this, 'grille-des-elfes', 'lots', ['names' => ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']])->assertCreated();
+    rewardsAnonCall($this, 'grille-des-elfes', 'draw')->assertOk();
+    rewardsAnonCall($this, 'grille-des-elfes', 'close')->assertOk();
+
+    $lots = $this->getJson('/api/v1/anim/rewards-grids/grille-des-elfes')->assertOk()->json('grid.lots');
+    expect(collect($lots)->pluck('name')->filter()->count())->toBe(9);
+});
+
 // ─── Réouverture impossible ───────────────────────────────────────────────────
 
 test('une grille sans compte ne peut pas être rouverte', function () {

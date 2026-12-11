@@ -35,8 +35,10 @@ use Illuminate\Support\Facades\Hash;
  *   peut encore en sortir. Les nouvelles grilles ne le traversent plus.)
  *
  * Règles :
- *  - Une grille PRIVÉE ne se supprime que close ; réouverture si aucune autre grille active du même type.
+ *  - Une grille PRIVÉE ne se supprime que close ; sa réouverture suit RewardsGridReopening (close après le tirage, et
+ *    aucune grille plus récente du même organisateur). La clôture libère la place « une grille ouverte par personnage ».
  *  - Une grille SANS COMPTE ne se rouvre jamais et son auteur ne la supprime pas (l'administrateur le peut).
+ *  - Une case attribuée ne se modifie ni ne se vide plus (décision de Greg, 11/12/2026).
  *  - Une seule grille sans compte non close par connexion (empreinte d'IP).
  *  - Catégorie C : `character_id` nullOnDelete — une suppression de compte NE SUPPRIME PAS la grille.
  */
@@ -45,6 +47,7 @@ class RewardsGridWorkflow
     public function __construct(
         private readonly RewardsGridClosing $closing,
         private readonly AnimMailer $mailer,
+        private readonly RewardsGridReopening $reopening,
     ) {}
 
     /**
@@ -72,7 +75,7 @@ class RewardsGridWorkflow
     {
         $this->assertCreatable($type, $data);
         if ($this->hasActiveOfType($actor, $type)) {
-            throw MandateRefusal::make('name', 'anim.api.activity_already_active');
+            throw MandateRefusal::make('name', 'anim.api.grid_already_open');
         }
 
         return $this->persist($this->attributes($type, $data) + [
@@ -152,19 +155,8 @@ class RewardsGridWorkflow
     public function addLot(Character|AnimActor $actor, AnimRewardsGrid $grid, string $name): AnimRewardsList
     {
         $this->authorize($actor, $grid);
-        if (! $grid->isEditable()) {
-            throw MandateRefusal::make('activity', 'anim.api.grid_not_editable');
-        }
-        if ($grid->lots()->count() >= $grid->capacity()) {
-            throw MandateRefusal::make('name', 'anim.api.grid_full');
-        }
 
-        return DB::transaction(function () use ($grid, $name) {
-            $lot = $grid->lots()->create(['name' => $name]);
-            $this->updateStatusAfterLotChange($grid);
-
-            return $lot;
-        });
+        return $this->insertLots($grid, [$name])[0];
     }
 
     /**
@@ -181,22 +173,8 @@ class RewardsGridWorkflow
     public function addLots(Character|AnimActor $actor, AnimRewardsGrid $grid, array $names): array
     {
         $this->authorize($actor, $grid);
-        if (! $grid->isEditable()) {
-            throw MandateRefusal::make('activity', 'anim.api.grid_not_editable');
-        }
-        if ($grid->lots()->count() + count($names) > $grid->capacity()) {
-            throw MandateRefusal::make('name', 'anim.api.grid_full');
-        }
 
-        return DB::transaction(function () use ($grid, $names) {
-            $created = [];
-            foreach ($names as $name) {
-                $created[] = $grid->lots()->create(['name' => $name]);
-            }
-            $this->updateStatusAfterLotChange($grid);
-
-            return $created;
-        });
+        return $this->insertLots($grid, $names);
     }
 
     /**
@@ -215,8 +193,10 @@ class RewardsGridWorkflow
         }
 
         DB::transaction(function () use ($grid, $lot) {
+            // Même verrou que l'ajout : le statut se déduit d'un compte que personne ne change entre-temps.
+            $locked = AnimRewardsGrid::query()->lockForUpdate()->findOrFail($grid->id);
             $lot->delete();
-            $this->updateStatusAfterLotChange($grid->fresh());
+            $this->updateStatusAfterLotChange($locked);
         });
     }
 
@@ -254,8 +234,12 @@ class RewardsGridWorkflow
     }
 
     /**
-     * Assigne (ou désassigne) un joueur à une case. `player = null` retire l'assignation. Autorisé seulement en
-     * `confirmed`. `is_taken` reste inchangé : c'est un geste séparé (lot remis).
+     * Attribue un joueur à une case libre. Autorisé seulement en `confirmed`. `is_taken` reste inchangé : c'est un
+     * geste séparé (lot remis).
+     *
+     * Une case DÉJÀ attribuée ne se modifie ni ne se vide (décision de Greg, 11/12/2026) : refus `lot_already_assigned`,
+     * qu'on envoie un autre nom ou `null`. Renvoyer le même nom ne change rien et ne refuse rien (un double envoi). La case
+     * est relue sous verrou, pour que deux gestes simultanés ne s'écrasent pas.
      *
      * @throws MandateRefusal
      */
@@ -269,9 +253,21 @@ class RewardsGridWorkflow
             throw self::forbidden();
         }
 
-        $lot->forceFill(['player' => $player])->save();
+        return DB::transaction(function () use ($lot, $player) {
+            $current = AnimRewardsList::query()->lockForUpdate()->findOrFail($lot->id);
 
-        return $lot;
+            if ($current->player !== null) {
+                if ($current->player === $player) {
+                    return $current;
+                }
+
+                throw MandateRefusal::make('activity', 'anim.api.lot_already_assigned');
+            }
+
+            $current->forceFill(['player' => $player])->save();
+
+            return $current;
+        });
     }
 
     /**
@@ -313,21 +309,17 @@ class RewardsGridWorkflow
     }
 
     /**
-     * Rouvre une grille PRIVÉE close. Jamais une grille sans compte.
+     * Rouvre une grille PRIVÉE close APRÈS son tirage, tant que l'organisateur n'a pas créé de grille plus récente
+     * (RewardsGridReopening). Elle revient à `confirmed` — le tirage a eu lieu, donc les places existent — et ses lots
+     * non réclamés sont de nouveau cachés. Jamais une grille sans compte, jamais une grille close sans tirage.
      *
      * @throws MandateRefusal
      */
     public function reopen(Character|AnimActor $actor, AnimRewardsGrid $grid): AnimRewardsGrid
     {
         $this->authorize($actor, $grid);
-        if ($grid->is_anonymous) {
-            throw MandateRefusal::make('activity', 'anim.api.reopen_anonymous');
-        }
-        if (! $grid->isClosed()) {
-            throw MandateRefusal::make('activity', 'anim.api.activity_not_closed');
-        }
-        if ($this->hasActiveOfType(AnimActor::of($actor)->character, $grid->type, $grid)) {
-            throw MandateRefusal::make('activity', 'anim.api.reopen_blocked');
+        if ($refusal = $this->reopening->refusal($grid)) {
+            throw MandateRefusal::make('activity', 'anim.api.'.$refusal);
         }
 
         $grid->forceFill(['status' => AnimRewardsGrid::CONFIRMED, 'closed_at' => null])->save();
@@ -436,6 +428,47 @@ class RewardsGridWorkflow
         }
     }
 
+    /**
+     * Ajoute des lots, TOUT OU RIEN, sous le verrou de la ligne de la grille : la capacité et le statut sont lus APRÈS
+     * le verrou, donc deux ajouts simultanés (un double envoi du dernier lot) se suivent au lieu de lire le même
+     * compte et de dépasser `width × height` (G07 ; `draw()` lirait alors une place qui n'existe pas). Le compte est
+     * relu après l'écriture : s'il dépasse, tout est annulé — la borne ne dépend pas du verrou seul.
+     *
+     * @param  list<string>  $names
+     * @return list<AnimRewardsList>
+     *
+     * @throws MandateRefusal
+     */
+    private function insertLots(AnimRewardsGrid $grid, array $names): array
+    {
+        $created = DB::transaction(function () use ($grid, $names) {
+            $locked = AnimRewardsGrid::query()->lockForUpdate()->findOrFail($grid->id);
+
+            if (! $locked->isEditable()) {
+                throw MandateRefusal::make('activity', 'anim.api.grid_not_editable');
+            }
+            if ($locked->lots()->count() + count($names) > $locked->capacity()) {
+                throw MandateRefusal::make('name', 'anim.api.grid_full');
+            }
+
+            $lots = [];
+            foreach ($names as $name) {
+                $lots[] = $locked->lots()->create(['name' => $name]);
+            }
+
+            if ($locked->lots()->count() > $locked->capacity()) {
+                throw MandateRefusal::make('name', 'anim.api.grid_full');
+            }
+            $this->updateStatusAfterLotChange($locked);
+
+            return $lots;
+        });
+
+        $grid->refresh();
+
+        return $created;
+    }
+
     /** Met à jour le statut de la grille après ajout/suppression d'un lot. */
     private function updateStatusAfterLotChange(AnimRewardsGrid $grid): void
     {
@@ -453,19 +486,18 @@ class RewardsGridWorkflow
         }
     }
 
-    /** Une autre grille du même type, non close, pour ce personnage (hors la grille donnée). */
-    private function hasActiveOfType(Character $actor, AnimActivityType $type, ?AnimRewardsGrid $except = null): bool
+    /** Une grille du même type, non close, pour ce personnage : la clôture libère la place, une grille close ne compte pas. */
+    private function hasActiveOfType(Character $actor, AnimActivityType $type): bool
     {
         return AnimRewardsGrid::query()
             ->where('character_id', $actor->id)
             ->where('activity_type_id', $type->id)
             ->where('status', '!=', AnimRewardsGrid::CLOSED)
-            ->when($except, fn ($q) => $q->whereKeyNot($except->id))
             ->exists();
     }
 
     private static function forbidden(): MandateRefusal
     {
-        return MandateRefusal::make('activity', 'anim.api.not_owner')->status(403);
+        return MandateRefusal::make('activity', 'anim.api.grid_not_owner')->status(403);
     }
 }

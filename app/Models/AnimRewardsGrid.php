@@ -37,9 +37,6 @@ class AnimRewardsGrid extends Model
     /** Années pendant lesquelles la page d'une grille SANS COMPTE reste en ligne après sa clôture. */
     public const RETENTION_YEARS = 5;
 
-    /** Statuts où la grille est visible publiquement (depuis le tirage). */
-    public const PUBLIC_STATUSES = [self::DRAWED, self::CONFIRMED, self::CLOSED];
-
     /** Statuts où l'on peut encore ajouter/retirer des lots. */
     public const EDITABLE_STATUSES = [self::NEW, self::INCOMPLETE, self::FILLED];
 
@@ -75,9 +72,23 @@ class AnimRewardsGrid extends Model
         return $this->status === self::CLOSED;
     }
 
+    /** Le tirage a eu lieu (une grille close sans tirage garde `drawn_at` nul). */
+    public function wasDrawn(): bool
+    {
+        return $this->drawn_at !== null;
+    }
+
+    /**
+     * Visible publiquement : depuis le tirage. Une grille close SANS tirage ne l'est jamais, et ne révèle aucun lot
+     * (décision de Greg, 11/12/2026).
+     */
     public function isPublic(): bool
     {
-        return in_array($this->status, self::PUBLIC_STATUSES, true);
+        return match ($this->status) {
+            self::DRAWED, self::CONFIRMED => true,
+            self::CLOSED => $this->wasDrawn(),
+            default => false,
+        };
     }
 
     public function isEditable(): bool

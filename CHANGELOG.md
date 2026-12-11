@@ -9,6 +9,23 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-11] — Grille des lots : clôture, réouverture, case attribuée, course sur les lots
+
+### Changed
+- **Grille close SANS tirage : définitive.** Elle n'est plus jamais publique (la page publique répond 404) et ne dévoile aucun lot ; elle ne se rouvre plus, ni par l'API ni par l'interface (`reopen_not_drawn`). Avant, une grille close avant son tirage était publique d'office, et rouverte elle passait à `confirmed` sans tirage ni places.
+- **Grille close APRÈS le tirage** : publique, tous les lots révélés à la clôture ; elle se rouvre (retour à `confirmed`, l'attribution continue, les lots non réclamés sont de nouveau cachés) **tant que l'organisateur n'a pas créé de grille plus récente**, même close (`reopen_superseded`). Rien n'est mémorisé : si la plus récente est supprimée, l'ancienne se rouvre de nouveau. `can_reopen` suit la même règle que le geste.
+- La clôture libère la place « une grille ouverte par personnage ».
+- **Une case attribuée ne se modifie ni ne se vide** (`lot_already_assigned`) ; renvoyer le même nom ne change rien.
+- **Messages propres à la grille**, FR et EN : « grille non trouvée », « vous n'êtes pas le créateur de cette grille », « tous les lots sont déjà placés », « la grille n'est pas prête pour le tirage », « une grille est déjà ouverte » (la grille n'emprunte plus les messages « activité » de Décode, dont les clés restent).
+
+### Fixed
+- **Course sur le nombre de lots** : l'ajout de lots lit la capacité sous le verrou de la grille et relit le compte après l'écriture ; deux ajouts simultanés ne peuvent plus dépasser `largeur × hauteur` (une grille à 10 lots pour 9 cases faisait échouer le tirage).
+
+### Production
+- Aucune route, migration, `config/*.php`, clé de `.env.example` ni paquet Composer : rien à lancer en SSH après le déploiement.
+- Des grilles `confirmed` **sans** `drawn_at` peuvent exister en production (l'ancienne réouverture) : à compter après la fusion.
+- ⚠️ Le texte légal (« en mode privé, vous pouvez la rouvrir ») est à ajuster **avant** la fusion : voir la description de la PR.
+
 ## [2026-12-11] — Export « mes données » : le PDF devient un résumé, le JSON reste la copie complète
 
 ### Changed

@@ -14,10 +14,17 @@ use App\Models\AnimRewardsList;
  * Règles de visibilité du nom des lots :
  *  - Avant `drawed` (new/incomplete/filled) : réservé à l'organisateur via l'écran de gestion.
  *  - `drawed`/`confirmed` : la place est connue, mais le nom du lot est MASQUÉ pour les cases non choisies (suspens).
- *  - `closed` : tout est révélé.
+ *    Une grille rouverte après sa clôture redevient `confirmed` : ses lots non réclamés sont de nouveau cachés.
+ *  - `closed` APRÈS le tirage : tout est révélé.
+ *  - `closed` SANS tirage : rien n'est révélé (jamais publique, voir `AnimRewardsGrid::isPublic()`) ; l'organisateur,
+ *    lui, voit ses lots.
  */
 class RewardsGridReader
 {
+    public function __construct(
+        private readonly RewardsGridReopening $reopening,
+    ) {}
+
     public function read(AnimRewardsGrid $grid, bool $forOwner = false): array
     {
         $grid->loadMissing(['character', 'kingdom', 'province', 'city', 'type']);
@@ -29,11 +36,11 @@ class RewardsGridReader
         $lots = $grid->lots()->get();
 
         $data = $this->base($grid) + [
-            'lots' => $this->formatLots($lots, $grid->status, $forOwner),
+            'lots' => $this->formatLots($lots, $grid, $forOwner),
         ];
 
         if ($forOwner) {
-            $data['can_reopen'] = ! $grid->is_anonymous && $grid->isClosed();
+            $data['can_reopen'] = $this->reopening->refusal($grid) === null;
             if ($grid->is_anonymous) {
                 $data['email'] = ['set' => $grid->organizer_email !== null, 'verified' => $grid->hasVerifiedEmail()];
             }
@@ -97,17 +104,18 @@ class RewardsGridReader
             'drawn_at' => $grid->drawn_at?->toIso8601String(),
             'confirmed_at' => $grid->confirmed_at?->toIso8601String(),
             'closed_at' => $grid->closed_at?->toIso8601String(),
-            'lots' => $this->formatLots($lots, AnimRewardsGrid::CLOSED, false),
+            'lots' => $this->formatLots($lots, $grid, false),
         ];
     }
 
     /**
      * @param  \Illuminate\Database\Eloquent\Collection<int, AnimRewardsList>  $lots
      */
-    private function formatLots($lots, string $status, bool $forOwner): array
+    private function formatLots($lots, AnimRewardsGrid $grid, bool $forOwner): array
     {
-        $revealNames = $status === AnimRewardsGrid::CLOSED || $forOwner;
-        $isPublicPhase = in_array($status, AnimRewardsGrid::PUBLIC_STATUSES, true);
+        // La clôture ne révèle les lots qu'après un tirage : close sans tirage, rien n'est dévoilé.
+        $revealNames = ($grid->isClosed() && $grid->wasDrawn()) || $forOwner;
+        $isPublicPhase = $grid->isPublic();
 
         return $lots->map(function (AnimRewardsList $lot) use ($revealNames, $isPublicPhase, $forOwner) {
             $data = [
