@@ -20,6 +20,15 @@ n'en retient que le résumé daté.
 ### Production
 - Aucune route, migration, `config/*.php`, clé de `.env.example` ni paquet Composer.
 
+## [2026-12-11] — Sécurité : `phpseclib` 4.0.4
+
+### Security
+- **`phpseclib/phpseclib` 4.0.3 → 4.0.4** (demandé par Laravel Passport), pour trois avis publiés contre 4.0.3, dont deux de gravité haute (GHSA-q4pw-cp3q-jxmp, GHSA-f6hj-qcr5-v472). Aucun autre paquet ne change.
+
+### Production
+- 🔴 À lancer en SSH **après** le déploiement : `composer install --no-dev` (`vendor/` n'est pas déployé par FTP).
+- Aucune route, migration, `config/*.php` ni clé de `.env.example`.
+
 ## [2026-12-10] — Boost : configuration restreinte du serveur MCP (`config/boost.php`)
 
 ### Added
