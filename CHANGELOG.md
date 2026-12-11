@@ -9,6 +9,16 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-11] — Sécurité : `laravel/framework` 13.46.0
+
+### Security
+- **`laravel/framework` 13.45.0 → 13.46.0**, pour les avis de gravité moyenne publiés contre 13.45.0. Aucun autre paquet ne change.
+- La mise à jour précédente de **`nesbot/carbon` 3.15.1 → 3.15.2** (Dependabot, avec trois paquets `symfony`) corrige deux avis de gravité moyenne.
+
+### Production
+- 🔴 À lancer en SSH **après** le déploiement : `composer install --no-dev`, puis `php artisan config:cache` et `php artisan route:cache`.
+- Aucune route, migration, `config/*.php` ni clé de `.env.example`.
+
 ## [2026-12-11] — Sécurité du compte : un changement d'identifiants ferme ce qui était ouvert
 
 ### Security
