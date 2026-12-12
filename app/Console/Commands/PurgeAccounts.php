@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Exceptions\AccountNotPurgeable;
 use App\Models\User;
 use App\Notifications\InactiveAccountNotice;
 use App\Notifications\UnverifiedAccountReminder;
@@ -54,7 +55,7 @@ class PurgeAccounts extends Command
 
         $rows = [];
         $blocked = [];
-        $counts = array_fill_keys(['remind', 'notify', 'delete', 'blocked', 'failed'], 0);
+        $counts = array_fill_keys(['remind', 'notify', 'delete', 'blocked', 'failed', 'kept'], 0);
 
         foreach ($purge->unverifiedToDelete()->concat($purge->inactiveToDelete()) as $user) {
             if ($characters = $purge->charactersInOffice($user)) {
@@ -64,11 +65,17 @@ class PurgeAccounts extends Command
 
                 continue;
             }
-            $rows[] = $this->row('delete', $user);
-            $counts['delete']++;
+            $action = 'delete';
             if (! $simulate) {
-                $purge->delete($user);
+                try {
+                    $purge->delete($user);
+                } catch (AccountNotPurgeable) {
+                    // Le compte a changé depuis le chargement de la liste : il reste, le passage continue.
+                    $action = 'kept';
+                }
             }
+            $rows[] = $this->row($action, $user);
+            $counts[$action]++;
         }
 
         $notices = $purge->unverifiedToRemind()->map(fn (User $user) => ['remind', $user])

@@ -143,7 +143,8 @@ dans `deploy.yml`.
 Préavis puis suppression (`/legal/privacy` §5). Planifiée 09:00 Paris, heartbeat `accounts`.
 - Vérifié inactif : préavis à 335j, suppression à 365j **et** ≥ 30j après préavis.
 - Non confirmé : rappel à J+23 (nouveau lien signé), suppression à J+30 **et** ≥ 7j après rappel.
-- 🔴 **Aucune suppression sans avis enregistré** (`AccountPurge::delete()` → `LogicException`).
+- 🔴 **Aucune suppression sans avis enregistré** (`AccountPurge::delete()` → `AccountNotPurgeable`, une `LogicException`).
+- 🔴 **Chaque compte est relu et verrouillé dans la transaction de suppression** (`AccountDeletion::deleteUser()`, paramètre `$recheck`) : disparu, confirmation changée, avis absent ou trop récent, passage récent → gardé (ligne « conservé » de la commande), le passage continue. SQLite ignore le verrou : les tests couvrent la relecture, pas lui.
 - ⚠️ `last_seen_at` **nul** → jamais prévenable ni supprimable. Ne jamais `COALESCE`.
 - Mandat en cours → non supprimé (signalé sur `/dashboard`).
 - 🔴 **Config absente → la purge ne fait rien** (`assertConfigured()`). `accounts.enforce` = `false` impose simulation.

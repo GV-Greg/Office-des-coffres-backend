@@ -29,6 +29,7 @@ return [
             'delete' => 'suppression',
             'blocked' => 'BLOQUÉ : poste en cours',
             'failed' => "ÉCHEC d'envoi",
+            'kept' => 'conservé : a changé',
         ],
         'detail_deletion' => 'suppression à partir du :date',
         'misconfigured' => ':key absente ou invalide — config en cache périmée ? Lancer php artisan config:cache en SSH. Rien n\'a été fait.',
