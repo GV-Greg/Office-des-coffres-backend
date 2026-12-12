@@ -213,6 +213,20 @@ test('un titulaire corrige un jeu de prix de sa période (200) ; l\'auteur de la
     expect($price->fresh()->hourly_rate)->toBe(1.25);
 });
 
+test('le POST, le PUT, la liste et le jeu en vigueur rendent la province sous la même forme', function () {
+    $province = ['id' => $this->province->id, 'name' => $this->province->province_name];
+    Passport::actingAs($this->mines->user);
+
+    $created = $this->postJson(pricesUrl($this), priceBody(['effective_from' => '2026-05-08']))->assertCreated()
+        ->assertJsonPath('price.province', $province);
+    $id = $created->json('price.id');
+
+    $this->putJson(pricesUrl($this, "/$id"), priceBody(['effective_from' => '2026-05-08', 'hourly_rate' => 1.25]))
+        ->assertOk()->assertJsonPath('price.province', $province);
+    $this->getJson(pricesUrl($this))->assertOk()->assertJsonPath('prices.0.province', $province);
+    $this->getJson(pricesUrl($this, '/current'))->assertOk()->assertJsonPath('price.province', $province);
+});
+
 test('le dirigeant ne corrige rien (403)', function () {
     $price = priceSet(['effective_from' => '2026-05-08']);
     Passport::actingAs($this->comte->user);

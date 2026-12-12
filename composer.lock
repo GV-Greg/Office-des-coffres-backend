@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "278ef205a632043afaaa5d1acd898ad8",
+    "content-hash": "917992ac2598364f4f62fb99eadc05ba",
     "packages": [
         {
             "name": "andreiio/blade-remix-icon",
@@ -10266,7 +10266,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-06-05T09:00:01+00:00"
+            "time": "2026-06-05T09:00:01+00:00",
+            "published-time": "2026-06-05T09:00:18+00:00"
         },
         {
             "name": "phpunit/php-code-coverage",

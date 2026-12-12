@@ -9,6 +9,26 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-12] — Tableau de bord du panneau, réponse des prix des mines, `phpunit` déclaré
+
+### Fixed
+- **Tableau de bord, alerte d'inactivité** : la ligne affichait le texte brut « :days j restant » ; elle dit maintenant le nombre de jours (« 6 j restant »). Le contrôleur fournissait `days_left` alors que le texte attend `:days`.
+- **Tableau de bord, encadré des mandats expirants** : le lien affichait la clé de traduction `mandates.admin.nav_running` ; il porte le libellé « En cours » (`tab_running`) et mène toujours à la page des mandats en cours.
+- **Tableau de bord, fil d'activité** : l'événement « mandat expiré » menait à la page des refus et révocations, où ce mandat ne figure pas ; il mène à la page « Historique » de la province du mandat (la ville pour un maire).
+
+### Changed
+- **Réponse des prix des mines** : le `POST`, le `PUT`, la liste et le jeu en vigueur rendent la même forme, qui ajoute `province` (`id`, `name`) à `province_id`. Le frontend n'est pas touché : une clé de plus ne change rien pour lui.
+- `phpunit/phpunit` `^12` déclaré en `require-dev` (il était déjà installé comme dépendance de Pest, en 12.5.33) : le verrou ne change que son empreinte.
+
+### Added
+- **Décision** : un mandat passé reste figé sur les prix du jour de ses relevés ; le mandat en cours applique la table par date (`docs/DECISIONS.md`, `corrections-controleur/04` Q11). Aucun code.
+
+### Tests
+- Tableau de bord : le texte des jours restants, le classement des activités inactives, le libellé et le lien de l'encadré, **chacune des sources du fil d'activité** (mandat approuvé, mandat expiré, relevé de mine, prix des mines, Décode créée / lancée / coffre percé / clôturée), le tri du plus récent au plus ancien et le plafond de 20 événements. Réponse des prix : la province dans les quatre réponses.
+
+### Production
+- Aucune route, migration, `config/*.php`, clé de `.env.example` ni paquet de production (`phpunit` est en `require-dev`, absent de `composer install --no-dev`) : rien à lancer en SSH après le déploiement.
+
 ## [2026-12-11] — Grille des lots : clôture, réouverture, case attribuée, course sur les lots
 
 ### Changed

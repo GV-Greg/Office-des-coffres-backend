@@ -4,9 +4,12 @@ use App\Models\AnimActivityType;
 use App\Models\Character;
 use App\Models\MineReport;
 use App\Models\Province;
+use App\Models\ProvinceMinePrice;
 use App\Models\User;
+use App\Services\DecodeProposals;
 use App\Services\DecodeWorkflow;
 use App\Services\RewardsGridWorkflow;
+use App\Support\AnimSlug;
 use Illuminate\Support\Carbon;
 
 /*
@@ -207,6 +210,192 @@ test('le fil est vide si aucun événement n\'existe', function () {
     $this->actingAs($admin)->get('/dashboard')
         ->assertOk()
         ->assertSee('Activité récente');
+});
+
+// ─── Alertes : texte des jours restants, libellé du lien, page visée ────────────────────────────
+
+test('l\'alerte d\'inactivité dit le nombre de jours restants, pas le nom du paramètre', function () {
+    $admin = mandateAdmin();
+    $map = mandateMap();
+    $type = AnimActivityType::where('key', 'decode')->firstOrFail();
+    $workflow = app(DecodeWorkflow::class);
+
+    atGameTime(Carbon::now()->subDays(24)->toDateTimeString());
+    $workflow->create(mandatePlayer($map['cityA']), $type, ['name' => 'Vieux Coffre', 'slug' => 'vieux-coffre', 'province_id' => $map['provinceA']->id]);
+    Carbon::setTestNow();
+
+    // Fermeture automatique à 30 jours sans action : 24 jours écoulés, 6 restants.
+    $this->actingAs($admin)->get('/dashboard')
+        ->assertOk()
+        ->assertSee('6 j restant')
+        ->assertDontSee(':days', false);
+});
+
+test('les activités inactives sont classées de la plus proche de la fermeture à la plus lointaine', function () {
+    $admin = mandateAdmin();
+    $map = mandateMap();
+    $type = AnimActivityType::where('key', 'decode')->firstOrFail();
+    $workflow = app(DecodeWorkflow::class);
+
+    foreach ([[24, 'Moins pressée'], [28, 'Plus pressée']] as [$days, $name]) {
+        atGameTime(Carbon::now()->subDays($days)->toDateTimeString());
+        $workflow->create(mandatePlayer($map['cityA']), $type, ['name' => $name, 'slug' => AnimSlug::propose($name), 'province_id' => $map['provinceA']->id]);
+        Carbon::setTestNow();
+    }
+
+    $alerts = $this->actingAs($admin)->get('/dashboard')->assertOk()->viewData('inactiveActivities');
+
+    expect($alerts->pluck('name')->all())->toBe(['Plus pressée', 'Moins pressée'])
+        ->and($alerts->pluck('days')->all())->toBe([2, 6]);
+});
+
+test('le lien de l\'encadré des mandats expirants porte le libellé « En cours », jamais une clé de traduction', function () {
+    $admin = mandateAdmin();
+    $map = mandateMap();
+    atGameTime('2026-10-29 12:00');
+    approvedMayor(mandatePlayer($map['cityA']), $map['cityA'], '2026-10-01');
+
+    $this->actingAs($admin)->get('/dashboard')
+        ->assertOk()
+        ->assertSee('Mandats expirant dans 7 jours')
+        ->assertSee('href="'.route('mandates.running').'"', false)
+        ->assertSee('En cours')
+        ->assertDontSee('mandates.admin.');
+});
+
+// ─── Fil d'activité : une source après l'autre, le tri, le plafond ─────────────────────────────
+
+/** Les événements du fil de l'écran, tels que la vue les reçoit. */
+function dashboardFeed($test, $admin)
+{
+    return $test->actingAs($admin)->get('/dashboard')->assertOk()->viewData('recentActivity');
+}
+
+/** Le premier événement dont le texte contient $fragment, ou échec explicite. */
+function feedEvent($feed, string $fragment): array
+{
+    $event = $feed->first(fn ($e) => str_contains($e['text'], $fragment));
+    expect($event)->not->toBeNull("aucun événement du fil ne contient « $fragment »");
+
+    return $event;
+}
+
+test('le fil montre un mandat approuvé et mène à la page des mandats en cours', function () {
+    $admin = mandateAdmin();
+    $map = mandateMap();
+    atGameTime('2026-10-29 12:00');
+    $player = mandatePlayer($map['cityA']);
+    approvedMayor($player, $map['cityA'], '2026-10-24');
+
+    $event = feedEvent(dashboardFeed($this, $admin), 'Mandat approuvé : '.$player->pseudo.' (maire — Arras)');
+
+    expect($event['url'])->toBe(route('mandates.running'));
+});
+
+test('le fil montre un mandat expiré et mène à l\'Historique de sa province, pas aux refus et révocations', function () {
+    $admin = mandateAdmin();
+    $map = mandateMap();
+    atGameTime('2026-10-29 12:00');
+    $mayor = mandatePlayer($map['cityA']);
+    $council = mandatePlayer($map['cityB']);
+    approvedMayor($mayor, $map['cityA'], '2026-10-01');
+    approvedCouncil($council, $map['provinceB'], '2026-10-01', '2026-10-01', 'bailli');
+    // Maire : 30 jours ; conseil : 60 jours (config/mandates.php). Au 15/12, les deux sont expirés.
+    atGameTime('2026-12-15 12:00');
+
+    $feed = dashboardFeed($this, $admin);
+    $expiredMayor = feedEvent($feed, 'Mandat expiré : '.$mayor->pseudo.' (maire — Arras)');
+    $expiredCouncil = feedEvent($feed, 'Mandat expiré : '.$council->pseudo.' (conseiller — Berry)');
+
+    // Le maire mène à la province de sa ville ; le conseiller, à la sienne.
+    expect($expiredMayor['url'])->toBe(route('mandates.history', ['province' => $map['provinceA']->id]))
+        ->and($expiredCouncil['url'])->toBe(route('mandates.history', ['province' => $map['provinceB']->id]))
+        ->and($expiredMayor['url'])->not->toBe(route('mandates.decisions'));
+
+    // Et la page visée montre bien ce mandat expiré.
+    $this->actingAs($admin)->get($expiredMayor['url'])->assertOk()->assertSee($mayor->pseudo);
+});
+
+test('le fil montre un relevé de mine et une mise à jour de prix', function () {
+    $admin = mandateAdmin();
+    $map = mandateMap();
+    $author = mandatePlayer($map['cityA'], ['pseudo' => 'Mineur']);
+    MineReport::create([
+        'province_id'  => $map['provinceA']->id,
+        'reported_at'  => '2026-10-20',
+        'character_id' => $author->id,
+        'office_key'   => 'commissaire_mines',
+        'payload'      => ['raw' => 'test', 'prices' => [], 'rate' => 0.5],
+        'active'       => true,
+    ]);
+    ProvinceMinePrice::factory()->create(['province_id' => $map['provinceA']->id, 'created_by_character_id' => $author->id]);
+
+    $feed = dashboardFeed($this, $admin);
+
+    feedEvent($feed, 'Relevé mines : Artois par Mineur');
+    feedEvent($feed, 'Prix mines mis à jour : Artois par Mineur');
+});
+
+test('le fil montre une activité Décode créée, lancée, un coffre percé et une activité clôturée', function () {
+    $admin = mandateAdmin();
+    $map = mandateMap();
+    $type = AnimActivityType::where('key', 'decode')->firstOrFail();
+    $workflow = app(DecodeWorkflow::class);
+    $orga = mandatePlayer($map['cityA']);
+
+    $activity = $workflow->create($orga, $type, ['name' => 'Coffre du Fil', 'slug' => 'coffre-du-fil', 'province_id' => $map['provinceA']->id]);
+    $secret = $workflow->generateSecret($orga, $activity);
+    app(DecodeProposals::class)->submit($orga, $activity, $secret, decodeSecretCode($secret->id), 'Aldric');
+    $workflow->close($orga, $activity->refresh());
+
+    $feed = dashboardFeed($this, $admin);
+
+    feedEvent($feed, 'Activité créée : « Coffre du Fil » par '.$orga->pseudo);
+    feedEvent($feed, 'Activité lancée : « Coffre du Fil »');
+    feedEvent($feed, 'Coffre percé : « Coffre du Fil » par Aldric');
+    feedEvent($feed, 'Activité clôturée : « Coffre du Fil »');
+});
+
+test('le fil est trié du plus récent au plus ancien, toutes sources mêlées', function () {
+    $admin = mandateAdmin();
+    User::factory()->create(['email' => 'ancien@test.com', 'created_at' => '2026-01-01 10:00:00']);
+    Character::factory()->create(['pseudo' => 'Milieu', 'city_id' => null, 'created_at' => '2026-02-01 10:00:00']);
+    MineReport::create([
+        'province_id' => Province::factory()->create()->id, 'reported_at' => '2026-10-20', 'character_id' => null,
+        'office_key' => 'commissaire_mines', 'payload' => ['raw' => 'x', 'prices' => [], 'rate' => 0.5], 'active' => true,
+        'created_at' => '2026-03-01 10:00:00',
+    ]);
+
+    $feed = dashboardFeed($this, $admin);
+    $dates = $feed->map(fn ($e) => $e['date']->getTimestamp())->all();
+
+    expect($dates)->toBe(collect($dates)->sortDesc()->values()->all());
+
+    $position = fn (string $fragment) => $feed->search(fn ($e) => str_contains($e['text'], $fragment));
+    expect($position('Relevé mines'))->toBeLessThan($position('Personnage créé : Milieu'))
+        ->and($position('Personnage créé : Milieu'))->toBeLessThan($position('ancien@test.com'));
+});
+
+test('le fil est plafonné aux 20 événements les plus récents', function () {
+    $admin = mandateAdmin();
+    foreach (range(1, 25) as $i) {
+        Character::factory()->create([
+            'pseudo'     => sprintf('Perso-%02d', $i),
+            'user_id'    => $admin->id,
+            'city_id'    => null,
+            'created_at' => Carbon::parse('2026-01-01 10:00:00')->addDays($i),
+        ]);
+    }
+
+    $feed = dashboardFeed($this, $admin);
+    $texts = $feed->pluck('text')->implode("\n");
+
+    // 25 personnages + le compte administrateur : 20 gardés, les plus récents.
+    expect($feed)->toHaveCount(20)
+        ->and($texts)->toContain('Perso-25')
+        ->and($texts)->toContain('Perso-07')
+        ->and($texts)->not->toContain('Perso-06')
+        ->and($texts)->not->toContain('Perso-01');
 });
 
 // ─── Grille des lots ────────────────────────────────────────────────────────────────────────────
