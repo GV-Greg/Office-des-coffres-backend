@@ -407,6 +407,21 @@ test('un bilan saisi pendant l\'envoi de l\'avis : aucun avis enregistré', func
         ->and(Artisan::output())->toContain('0 avis envoyé(s)');
 });
 
+test('un bilan écrit après l\'enregistrement de l\'avis l\'efface, même si le douanier a été chargé avant', function () {
+    $officer = approvedOfficer($this);
+    Carbon::setTestNow($this->officers->lapsesAt($officer)->copy()->subDays(7));
+    $loadedByTheReport = $officer->fresh(); // la requête du bilan charge le douanier avant le passage
+
+    Artisan::call('customs:inactivity');
+    expect($officer->fresh()->inactivity_notice_sent_at)->not->toBeNull(); // témoin : l'avis est posé entre-temps
+
+    $this->officers->recordReport($loadedByTheReport);
+
+    expect($officer->fresh()->inactivity_notice_sent_at)->toBeNull()
+        ->and($officer->fresh()->last_report_at->toDateTimeString())->toBe(Carbon::now()->toDateTimeString())
+        ->and($loadedByTheReport->isDirty())->toBeFalse();
+});
+
 test('la tâche est planifiée à 09:00 Paris et écrit son passage réussi', function () {
     $event = collect(app(Schedule::class)->events())->first(fn ($e) => str_contains((string) $e->command, 'customs:inactivity'));
 

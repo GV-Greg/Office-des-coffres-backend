@@ -111,7 +111,11 @@ class CustomsOfficers
     /** Appelée par la saisie d'un bilan (PR 3) : remet le compteur d'inactivité à zéro. */
     public function recordReport(CustomsOfficer $officer): void
     {
-        $officer->forceFill(['last_report_at' => Carbon::now(), 'inactivity_notice_sent_at' => null])->save();
+        // Écrit explicitement, pas par `save()` : le douanier a pu être chargé avant qu'un avis soit enregistré, et
+        // « null » sur une valeur déjà nulle en mémoire ne serait pas écrit.
+        $values = ['last_report_at' => Carbon::now(), 'inactivity_notice_sent_at' => null];
+        $officer->newQuery()->whereKey($officer->getKey())->update($values);
+        $officer->forceFill($values)->syncOriginalAttributes(array_keys($values));
     }
 
     public function inactivityDays(Province $province): int

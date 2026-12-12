@@ -164,6 +164,15 @@ test('R3 bis — une valeur CORRIGÉE, même nombre de faits, est acceptée', fu
     expect(MineReport::count())->toBe(2)->and(MineReport::where('active', true)->count())->toBe(1);
 });
 
+test('R3 bis — un relevé PLUS COURT qui corrige une valeur est accepté', function () use ($twoDays) {
+    postReport($this, $this->commissaire, mineDay($twoDays))->assertCreated();
+
+    postReport($this, $this->commissaire, mineDay(['2026-05-09' => ['heures' => 60]]), ['confirm_replace' => true])->assertCreated();
+
+    expect(MineReport::count())->toBe(2)
+        ->and(MineReport::where('active', true)->sole()->payload['report']['mines'][0]['days'])->toBe(['2026-05-09' => ['heures' => 60]]);
+});
+
 test('la comparaison ignore le libellé de langue et l\'ordre des mines, et claveté sur le nœud', function () {
     $fr = ['mines' => [
         ['number' => 1, 'noeud' => '236', 'label' => "Mine d'or", 'days' => ['2026-05-09' => ['heures' => 5]]],
