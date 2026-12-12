@@ -32,6 +32,8 @@ use Throwable;
  * la réservation et l'envoi laisse un compte réservé sans confirmation (`sent_at` nul) ; la reprise le signale, ne le
  * renvoie pas (mieux vaut un oubli signalé qu'un doublon) et la trace de l'entrée le compte dans `failures`. Un groupe dont les
  * entrées n'ont pas été servies aux mêmes comptes (une entrée relancée seule) est refusé : on termine chaque entrée en la nommant.
+ * La trace par destinataire est effacée 30 jours après la clôture de l'entrée (`policy:prune-recipients`) ; `policy_notifications`,
+ * elle, reste et suffit à refuser un second envoi.
  */
 class NotifyPolicyUpdate extends Command
 {

@@ -14,7 +14,8 @@ return new class extends Migration
      * échec total ou partiel bloquait toute relance. La ligne est RÉSERVÉE (`sent_at` nul) avant l'envoi, confirmée après,
      * effacée si l'envoi échoue : aucun compte ne reçoit deux fois, et une relance ne sert que les comptes non servis.
      *
-     * Catégorie A : elle disparaît avec le compte (FK `cascadeOnDelete`), jamais conservée. Hors de l'export art. 20
+     * Catégorie A : elle disparaît avec le compte (FK `cascadeOnDelete`), et au plus tard 30 jours après la clôture de
+     * l'entrée (`policy:prune-recipients`). Hors de l'export art. 20
      * (trace d'exploitation sans contenu). `policy_notifications` reste la trace PAR ENTRÉE : écrite une fois tous les
      * comptes servis, elle seule ferme l'entrée.
      */

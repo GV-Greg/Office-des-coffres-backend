@@ -1,7 +1,9 @@
 <?php
 
+use App\Console\Commands\PrunePolicyRecipients;
 use App\Models\User;
 use App\Notifications\PolicyUpdated;
+use App\Support\MandateHeartbeat;
 use App\Support\PolicyChangelog;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Notifications\Events\NotificationSending;
@@ -254,6 +256,63 @@ test('tous les comptes déjà servis : la relance ne renvoie rien et ferme l\'en
 
     Notification::assertNothingSent();
     expect(DB::table('policy_notifications')->where('entry_id', 'e')->exists())->toBeTrue();
+});
+
+// --- Purge de la trace par destinataire : 30 jours après la clôture de l'entrée (Greg, 12/12/2026) ---
+
+test('la purge efface la trace par destinataire 30 jours après la clôture de l\'entrée, pas avant', function () {
+    $user = User::factory()->create();
+    foreach (['vieille' => 31, 'recente' => 29] as $entry => $days) {
+        DB::table('policy_notifications')->insert(['entry_id' => $entry, 'recipients' => 1, 'failures' => 0, 'sent_at' => Carbon::now()->subDays($days)]);
+        DB::table('policy_notification_recipients')->insert(['entry_id' => $entry, 'user_id' => $user->id, 'sent_at' => Carbon::now()->subDays($days)]);
+    }
+
+    $this->artisan('policy:prune-recipients')->expectsOutputToContain('1 ligne(s)')->assertSuccessful();
+
+    expect(DB::table('policy_notification_recipients')->pluck('entry_id')->all())->toBe(['recente'])
+        ->and(DB::table('policy_notifications')->count())->toBe(2); // la trace par entrée n'est jamais purgée
+});
+
+test('la purge ne touche jamais une entrée non terminée : la reprise en dépend', function () {
+    $user = User::factory()->create();
+    DB::table('policy_notification_recipients')->insert([
+        ['entry_id' => 'ouverte', 'user_id' => $user->id, 'sent_at' => Carbon::now()->subDays(400)],
+        ['entry_id' => 'reservee', 'user_id' => $user->id, 'sent_at' => null],
+    ]);
+
+    $this->artisan('policy:prune-recipients')->assertSuccessful();
+
+    expect(DB::table('policy_notification_recipients')->count())->toBe(2);
+});
+
+test('après la purge, une entrée close ne peut pas repartir : la trace par entrée suffit', function () {
+    Notification::fake();
+    withChangelog(['e' => policyEntry(['date' => '2026-10-16'])]);
+    $user = User::factory()->create();
+    DB::table('policy_notifications')->insert(['entry_id' => 'e', 'recipients' => 1, 'failures' => 0, 'sent_at' => Carbon::now()->subDays(40)]);
+    DB::table('policy_notification_recipients')->insert(['entry_id' => 'e', 'user_id' => $user->id, 'sent_at' => Carbon::now()->subDays(40)]);
+
+    $this->artisan('policy:prune-recipients')->assertSuccessful();
+    expect(DB::table('policy_notification_recipients')->count())->toBe(0);
+
+    // Par son identifiant : refusée. Par le jour : ignorée, rien à envoyer. Même avec --force et --again.
+    $this->artisan('policy:notify', ['entries' => ['e'], '--force' => true, '--again' => true])->assertFailed();
+    $this->artisan('policy:notify', ['--day' => '2026-10-16', '--force' => true, '--again' => true])->assertFailed();
+
+    Notification::assertNothingSent();
+    expect(DB::table('policy_notification_recipients')->count())->toBe(0);
+});
+
+test('la purge est planifiée chaque jour et laisse son horodatage de passage ; elle n\'efface rien en simple lecture du planificateur', function () {
+    $event = collect(app(Schedule::class)->events())->first(fn ($e) => str_contains($e->command ?? '', 'policy:prune-recipients'));
+
+    expect($event)->not->toBeNull()->and($event->expression)->toBe('0 9 * * *')
+        ->and(MandateHeartbeat::lastSuccess('policy_recipients'))->toBeNull();
+
+    $this->artisan('policy:prune-recipients')->assertSuccessful();
+
+    expect(MandateHeartbeat::lastSuccess('policy_recipients'))->not->toBeNull()
+        ->and(PrunePolicyRecipients::RETENTION_DAYS)->toBe(30);
 });
 
 test('un envoi groupé trace chaque entrée du groupe pour chaque compte ; la trace disparaît avec le compte (catégorie A)', function () {

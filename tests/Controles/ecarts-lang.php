@@ -355,6 +355,7 @@ return [
             'scheduler.tasks.decode',
             'scheduler.tasks.decode_purge',
             'scheduler.tasks.logs',
+            'scheduler.tasks.policy_recipients',
             'scheduler.tasks.prices',
             'scheduler.tasks.purge',
             'scheduler.tasks.reminders',

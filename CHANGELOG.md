@@ -37,6 +37,9 @@ n'en retient que le résumé daté.
 - **Annonce de maintenance réutilisée : les deux messages repartent.** Une annonce dont le cycle est achevé, réutilisée avec un début « maintenant » (pas strictement futur), n'envoyait pas la fermeture et envoyait seule la réouverture (constat G01). Le hook `saving` réarme les deux messages quand le début ET la fin sont déplacés sur un cycle achevé ; une prolongation en cours de maintenance ne renvoie pas la fermeture.
 - **`php artisan key:generate` est de nouveau refusée en production, `--force` compris.** Laravel 13 résout la commande par sa classe, plus par l'alias `command.key.generate` : l'ancien blocage ne s'exécutait plus. Il passe par un `extend` de la classe (et non un `bind`, que le fournisseur différé d'Artisan écraserait). Test `KeyGenerateProtectionTest` (faux fichier d'environnement jetable : le vrai n'est jamais écrit).
 
+### Added
+- **`policy:prune-recipients`, la trace par destinataire des e-mails de politique s'efface 30 jours après la clôture de l'entrée** (décision de Greg : ces lignes ne servent qu'à éviter un doublon pendant un envoi et sa reprise). Planifiée chaque jour à 09:00 (Paris), avec son horodatage de passage (`policy_recipients`, visible dans `mandates:status` et l'alerte du tableau de bord). La durée est une constante de la commande, pas une clé de configuration. Elle ne touche que les entrées closes : la ligne par entrée (`policy_notifications`, sans compte ni adresse) n'est jamais purgée et suffit à refuser un second envoi ; une entrée jamais terminée garde ses lignes (la reprise en dépend). Tests : bornes de 29 et 31 jours, entrée non terminée, aucun renvoi possible après la purge, planification.
+
 ### Changed
 - **Sondes à la réouverture.** Un déploiement qui laisse l'Office fermé saute les sondes de l'origine canonique, du CORS et des routes ; l'action `up` du workflow « Maintenance » les lance maintenant. Les deux contrôles en ligne de `deploy.yml` deviennent `scripts/probe-origin.sh` et `scripts/probe-cors.sh` (même logique, une seule définition pour les deux workflows) ; `probe-routes.sh` est repris tel quel.
 - README : le bypass de maintenance du site des joueurs se **tape** dans le champ de la page de maintenance (plus d'adresse `/maintenance/{secret}` depuis le 06/12/2026).
@@ -44,6 +47,7 @@ n'en retient que le résumé daté.
 ### Production
 - 🔴 **`php artisan migrate`** en SSH après le déploiement (deux migrations : six colonnes en `MEDIUMTEXT` — MariaDB recopie les tables, petites, quelques secondes — et la table `policy_notification_recipients`). Tant qu'elle n'est pas lancée, un très long collage donne encore l'erreur ; `policy:notify` ne doit pas être lancé avant. Puis `php artisan module-data:check` : « Tout est en ordre. ».
 - Aucune route, `config/*.php`, clé de `.env.example` ni paquet Composer : pas de `route:cache`, `config:cache` ni `composer install`.
+- La nouvelle tâche planifiée n'a pas encore d'horodatage de passage : l'alerte du tableau de bord la nommera (« aucun passage enregistré ») jusqu'à son premier passage à 09:00, au plus 24 h après le déploiement. Fausse alarme attendue, comme après tout `cache:clear`.
 - Premier vrai passage des scripts de sonde au prochain déploiement ou à la prochaine réouverture à la main.
 
 ## [2026-12-11] — Grille des lots : clôture, réouverture, case attribuée, course sur les lots

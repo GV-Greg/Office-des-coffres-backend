@@ -113,7 +113,7 @@ $declaredTables = [
     'province_feed_prices' => 'C',
 
     // A — trace d'envoi de `policy:notify` PAR DESTINATAIRE (12/12/2026, corrections du contrôleur lot 4, `04` § 5) : « qui a reçu quel
-    // e-mail de politique ». Elle disparaît avec le compte (`user_id` cascadeOnDelete), jamais conservée. Tenu par Policy/PolicyNotifyTest.
+    // e-mail de politique ». Elle disparaît avec le compte (`user_id` cascadeOnDelete), et 30 jours après la clôture de l'entrée (`policy:prune-recipients`). Tenu par Policy/PolicyNotifyTest.
     'policy_notification_recipients' => 'A',
 
     // B — nettoyage explicite dans App\Services\AccountDeletion (tous les chemins de suppression,

@@ -34,6 +34,7 @@ class MandateHeartbeat
         'decode' => 'anim:close-inactive',
         'decode_purge' => 'anim:purge-closed',
         'customs' => 'customs:inactivity',
+        'policy_recipients' => 'policy:prune-recipients',
     ];
 
     public static function record(string $task): void
