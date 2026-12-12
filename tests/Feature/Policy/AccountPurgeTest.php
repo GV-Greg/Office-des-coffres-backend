@@ -1,11 +1,14 @@
 <?php
 
 use App\Console\Commands\PurgeAccounts;
+use App\Exceptions\AccountNotPurgeable;
 use App\Models\OfficeHistoryArchive;
 use App\Models\User;
 use App\Notifications\InactiveAccountNotice;
 use App\Notifications\UnverifiedAccountReminder;
+use App\Services\AccountDeletion;
 use App\Services\AccountPurge;
+use App\Support\DeletionPath;
 use App\Support\LastSeen;
 use App\Support\MandateHeartbeat;
 use App\Support\PolicyChangelog;
@@ -229,6 +232,67 @@ test('Q4 : le rappel porte un lien de vérification valable jusqu\'à la suppres
     expect($user->fresh()->hasVerifiedEmail())->toBeTrue()
         ->and($user->fresh()->deletion_notice_sent_at)->toBeNull();
 });
+
+// ─── Compte changé depuis le chargement de la liste ────────────────────────────────────────
+// La purge charge sa liste puis traite les comptes un par un : chacun est relu avant d'être supprimé.
+
+/** Ce qui peut arriver à un compte entre le chargement de la liste et son tour. */
+function changeAccount(int $id, string $change): void
+{
+    $user = User::findOrFail($id);
+
+    match ($change) {
+        'retour' => LastSeen::record($user),
+        'confirmation' => $user->markEmailAsVerified(),
+        'avis renouvelé' => app(AccountPurge::class)->recordNotice($user),
+        'suppression par le joueur' => app(AccountDeletion::class)->deleteUser($user, DeletionPath::Api),
+    };
+}
+
+/** Un compte supprimable. Le non confirmé est assez ancien pour qu'une fois confirmé, seule la confirmation le protège. */
+function purgeableAccount(string $state): User
+{
+    return $state === 'confirmé' ? verifiedAccount(400, 31) : unverifiedAccount(400, 40);
+}
+
+test('un compte qui a changé depuis son chargement n\'est pas supprimé', function (string $state, string $change) {
+    $user = purgeableAccount($state);
+    $loaded = User::findOrFail($user->id);
+
+    changeAccount($user->id, $change);
+
+    expect(fn () => app(AccountPurge::class)->delete($loaded))->toThrow(AccountNotPurgeable::class);
+    expect(User::whereKey($user->id)->exists())->toBe($change !== 'suppression par le joueur');
+})->with([
+    'joueur confirmé revenu' => ['confirmé', 'retour'],
+    'joueur jamais confirmé revenu' => ['jamais confirmé', 'retour'],
+    'compte confirmé dans l\'intervalle' => ['jamais confirmé', 'confirmation'],
+    'avis renouvelé, trop récent' => ['confirmé', 'avis renouvelé'],
+    'compte déjà supprimé par le joueur' => ['confirmé', 'suppression par le joueur'],
+]);
+
+test('pendant le passage, le compte qui change est gardé et les suivants sont traités', function (string $state, string $change) {
+    $first = purgeableAccount($state);
+    $second = purgeableAccount($state);
+    $third = purgeableAccount($state);
+    User::deleting(function (User $deleted) use ($first, $second, $change) {
+        if ($deleted->id === $first->id) {
+            changeAccount($second->id, $change);
+        }
+    });
+
+    $this->artisan('accounts:purge')
+        ->expectsOutputToContain(__('accounts.command.actions.kept'))
+        ->expectsOutputToContain(__('accounts.command.summary', ['remind' => 0, 'notify' => 0, 'delete' => 2, 'blocked' => 0, 'failed' => 0]))
+        ->assertSuccessful();
+
+    expect(User::find($first->id))->toBeNull()
+        ->and(User::find($second->id))->not->toBeNull()
+        ->and(User::find($third->id))->toBeNull();
+})->with([
+    'retour du joueur' => ['confirmé', 'retour'],
+    'confirmation du compte' => ['jamais confirmé', 'confirmation'],
+]);
 
 // ─── Simulation, échecs, configuration ─────────────────────────────────────────────────────
 

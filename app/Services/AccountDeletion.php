@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Character;
 use App\Models\User;
 use App\Support\DeletionPath;
+use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Laravel\Passport\AuthCode;
@@ -32,12 +33,23 @@ class AccountDeletion
      * chemins (API, admin, profil Breeze, purge des comptes inactifs). Jusqu'au 04/10/2026, seul le
      * chemin API effaçait les jetons OAuth et password_reset_tokens : les deux autres laissaient
      * survivre une adresse email à la suppression du compte.
+     *
+     * `$recheck`, pour une suppression décidée sur un compte chargé plus tôt (la purge) : il reçoit le
+     * compte relu et verrouillé dans la transaction (null s'il n'existe plus), et rend celui à supprimer
+     * ou lève une exception — rien n'est alors écrit, ni au journal d'audit.
+     *
+     * @param  (Closure(?User): User)|null  $recheck
      */
-    public function deleteUser(User $user, DeletionPath $path): void
+    public function deleteUser(User $user, DeletionPath $path, ?Closure $recheck = null): void
     {
         $id = $user->id;
 
-        DB::transaction(function () use ($user) {
+        DB::transaction(function () use ($user, $recheck) {
+            if ($recheck !== null) {
+                // Première requête de la transaction : le verrou tient jusqu'à la fin de la suppression.
+                $user = $recheck(User::query()->lockForUpdate()->find($user->getKey()));
+            }
+
             foreach ($user->characters()->get() as $character) {
                 $this->history->archiveCharacter($character);
             }

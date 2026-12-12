@@ -2,11 +2,11 @@
 
 namespace App\Services;
 
+use App\Exceptions\AccountNotPurgeable;
 use App\Models\User;
 use App\Support\DeletionPath;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
-use LogicException;
 use RuntimeException;
 
 /**
@@ -101,23 +101,45 @@ class AccountPurge
     }
 
     /**
-     * La seule suppression de la purge. Refuse tout compte dont l'avis n'est pas enregistré, ou
-     * enregistré depuis moins que le délai promis — quel que soit l'appelant.
+     * La seule suppression de la purge. Le compte est relu et verrouillé au moment de le supprimer :
+     * `$user` ne sert qu'à le désigner, et à dire s'il était confirmé quand il a été choisi.
+     *
+     * @throws AccountNotPurgeable le compte ne remplit plus les conditions ; il n'est pas touché.
      */
     public function delete(User $user): void
     {
-        $minDays = $this->days($user->hasVerifiedEmail() ? 'inactivity_notice_days' : 'unverified_min_notice_days');
-        $notice = $user->deletion_notice_sent_at;
+        $id = (int) $user->id;
+        $wasVerified = $user->hasVerifiedEmail();
+
+        $this->deletion->deleteUser($user, DeletionPath::Purge,
+            fn (?User $current) => $this->assertPurgeable($id, $wasVerified, $current));
+    }
+
+    /**
+     * Refuse tout compte disparu, dont la confirmation a changé, dont l'avis n'est pas enregistré ou
+     * l'est depuis moins que le délai promis, ou qui est repassé — quel que soit l'appelant.
+     */
+    private function assertPurgeable(int $id, bool $wasVerified, ?User $current): User
+    {
+        if ($current === null) {
+            throw new AccountNotPurgeable("Compte {$id} : n'existe plus.");
+        }
+        if ($current->hasVerifiedEmail() !== $wasVerified) {
+            throw new AccountNotPurgeable("Compte {$id} : confirmation changée depuis qu'il a été choisi.");
+        }
+
+        $minDays = $this->days($wasVerified ? 'inactivity_notice_days' : 'unverified_min_notice_days');
+        $notice = $current->deletion_notice_sent_at;
 
         if ($notice === null || $notice->greaterThan(Carbon::now()->subDays($minDays))) {
-            throw new LogicException("Compte {$user->id} : aucune suppression sans avis enregistré depuis au moins {$minDays} jours.");
+            throw new AccountNotPurgeable("Compte {$id} : aucune suppression sans avis enregistré depuis au moins {$minDays} jours.");
         }
-        if ($user->hasVerifiedEmail() && ($user->last_seen_at === null
-            || $user->last_seen_at->greaterThan(Carbon::now()->subDays($this->days('inactivity_days'))))) {
-            throw new LogicException("Compte {$user->id} : pas inactif depuis {$this->days('inactivity_days')} jours.");
+        if ($wasVerified && ($current->last_seen_at === null
+            || $current->last_seen_at->greaterThan(Carbon::now()->subDays($this->days('inactivity_days'))))) {
+            throw new AccountNotPurgeable("Compte {$id} : pas inactif depuis {$this->days('inactivity_days')} jours.");
         }
 
-        $this->deletion->deleteUser($user, DeletionPath::Purge);
+        return $current;
     }
 
     /** Enregistre l'avis : à appeler une fois l'email parti, jamais avant. */

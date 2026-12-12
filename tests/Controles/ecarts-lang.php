@@ -25,6 +25,7 @@ return [
             'command.actions.blocked',
             'command.actions.delete',
             'command.actions.failed',
+            'command.actions.kept',
             'command.actions.notify',
             'command.actions.remind',
             'command.columns.0',

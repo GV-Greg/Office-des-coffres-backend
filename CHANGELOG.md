@@ -9,6 +9,11 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-12] — La purge relit chaque compte avant de le supprimer
+
+### Fixed
+- **Purge des comptes** (`accounts:purge`) : les conditions de suppression sont vérifiées sur le compte relu et verrouillé au moment de le supprimer. Un compte qui ne les remplit plus est gardé (« conservé : a changé ») et le passage continue.
+
 ## [2026-12-12] — Renvoi de l'e-mail de confirmation après la réponse, middlewares inutilisés retirés
 
 ### Security
