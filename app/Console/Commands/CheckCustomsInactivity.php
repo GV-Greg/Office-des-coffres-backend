@@ -39,20 +39,20 @@ class CheckCustomsInactivity extends Command
                     return;
                 }
 
+                // La liste date du début du passage : chaque geste relit le douanier avant d'agir.
                 if ($officers->isInactive($officer, $now)) {
-                    $officers->revokeForInactivity($officer);
-                    $revoked++;
+                    if ($officers->revokeForInactivity($officer, $now)) {
+                        $revoked++;
+                    }
 
                     return;
                 }
 
-                $noticeFrom = $lapse->copy()->subDays(CustomsOfficer::INACTIVITY_NOTICE_DAYS);
-                if ($now->greaterThanOrEqualTo($noticeFrom) && $officer->inactivity_notice_sent_at === null) {
-                    $user = $officer->character?->user;
-                    if ($user) {
-                        $user->notify(new CustomsInactivityNotice($officer, $lapse));
-                    }
-                    $officer->forceFill(['inactivity_notice_sent_at' => $now])->save();
+                if (! $current = $officers->dueForInactivityNotice($officer, $now)) {
+                    return;
+                }
+                $current->character?->user?->notify(new CustomsInactivityNotice($current, $officers->lapsesAt($current)));
+                if ($officers->recordInactivityNoticeIfDue($current, $now)) {
                     $noticed++;
                 }
             });

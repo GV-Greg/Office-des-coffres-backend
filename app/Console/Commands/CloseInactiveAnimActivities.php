@@ -34,7 +34,12 @@ class CloseInactiveAnimActivities extends Command
 
             $model::query()
                 ->where('status', '!=', $model::CLOSED)
-                ->each(function ($activity) use ($workflow, $limit, &$closed) {
+                ->each(function ($listed) use ($workflow, $limit, &$closed) {
+                    // Relue à son tour : close, supprimée ou relancée depuis le chargement de la liste, elle n'est pas touchée.
+                    $activity = $listed->fresh();
+                    if ($activity === null || $activity->isClosed()) {
+                        return;
+                    }
                     if ($workflow->lastActionAt($activity)->lessThan($limit)) {
                         $workflow->closeNow($activity);
                         $closed++;

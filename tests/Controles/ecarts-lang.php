@@ -33,6 +33,7 @@ return [
             'command.columns.2',
             'command.columns.3',
             'command.detail_deletion',
+            'command.detail_sent_not_recorded',
             'command.dry_run',
             'command.misconfigured',
             'command.not_enforced',

@@ -9,6 +9,7 @@ use App\Models\CustomsOfficer;
 use App\Models\Province;
 use App\Models\ProvinceSecuritySettings;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * SEUL écrivain des douaniers (module Sécurité, Greg, 21/11/2026).
@@ -151,10 +152,53 @@ class CustomsOfficers
         return $lapse !== null && ($now ?? Carbon::now())->greaterThanOrEqualTo($lapse);
     }
 
-    /** Révocation automatique pour inactivité (tâche planifiée, province SANS trio connu). */
-    public function revokeForInactivity(CustomsOfficer $officer): CustomsOfficer
+    /**
+     * Révocation automatique pour inactivité (tâche planifiée, province SANS trio connu). Le douanier est relu, verrouillé :
+     * faux s'il n'est plus en fonction ou plus inactif (bilan saisi depuis le chargement de la liste), rien n'est écrit.
+     */
+    public function revokeForInactivity(CustomsOfficer $officer, Carbon $now): bool
     {
-        return $this->close($officer, CustomsOfficer::REASON_INACTIVITY, null);
+        return DB::transaction(function () use ($officer, $now) {
+            $current = CustomsOfficer::query()->approved()->lockForUpdate()->find($officer->id);
+
+            if ($current === null || ! $this->isInactive($current, $now)) {
+                return false;
+            }
+            $this->close($current, CustomsOfficer::REASON_INACTIVITY, null);
+
+            return true;
+        });
+    }
+
+    /** Le douanier relu : null s'il n'attend pas (ou plus) l'avis qui précède la révocation. */
+    public function dueForInactivityNotice(CustomsOfficer $officer, Carbon $now, bool $lock = false): ?CustomsOfficer
+    {
+        $current = CustomsOfficer::query()->approved()->whereNull('inactivity_notice_sent_at')
+            ->with('character.user', 'province')
+            ->when($lock, fn ($q) => $q->lockForUpdate())
+            ->find($officer->id);
+        $lapse = $current ? $this->lapsesAt($current) : null;
+
+        if ($lapse === null || $now->lessThan($lapse->copy()->subDays(CustomsOfficer::INACTIVITY_NOTICE_DAYS))) {
+            return null;
+        }
+
+        return $current;
+    }
+
+    /** Après l'envoi : relit le douanier, verrouillé, et n'enregistre l'avis que s'il l'attend encore. */
+    public function recordInactivityNoticeIfDue(CustomsOfficer $officer, Carbon $now): bool
+    {
+        return DB::transaction(function () use ($officer, $now) {
+            $current = $this->dueForInactivityNotice($officer, $now, lock: true);
+
+            if ($current === null) {
+                return false;
+            }
+            $current->forceFill(['inactivity_notice_sent_at' => $now])->save();
+
+            return true;
+        });
     }
 
     /**

@@ -5,8 +5,10 @@ namespace App\Services;
 use App\Exceptions\AccountNotPurgeable;
 use App\Models\User;
 use App\Support\DeletionPath;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
@@ -35,11 +37,7 @@ class AccountPurge
     /** Comptes vérifiés à prévenir : 11 mois sans passage, aucun préavis en cours. */
     public function inactiveToNotify(): Collection
     {
-        return User::query()
-            ->whereNotNull('email_verified_at')
-            ->whereNull('deletion_notice_sent_at')
-            ->where('last_seen_at', '<=', Carbon::now()->subDays($this->days('inactivity_days') - $this->days('inactivity_notice_days')))
-            ->orderBy('id')->get();
+        return $this->inactiveAwaitingNotice()->orderBy('id')->get();
     }
 
     /** Comptes vérifiés supprimables : 12 mois sans passage, préavis d'au moins 30 jours. */
@@ -55,11 +53,7 @@ class AccountPurge
     /** Comptes jamais confirmés à rappeler : J+23, aucun rappel en cours. */
     public function unverifiedToRemind(): Collection
     {
-        return User::query()
-            ->whereNull('email_verified_at')
-            ->whereNull('deletion_notice_sent_at')
-            ->where('created_at', '<=', Carbon::now()->subDays($this->days('unverified_reminder_after_days')))
-            ->orderBy('id')->get();
+        return $this->unverifiedAwaitingReminder()->orderBy('id')->get();
     }
 
     /** Comptes jamais confirmés supprimables : J+30, rappel d'au moins 7 jours. */
@@ -142,6 +136,39 @@ class AccountPurge
         return $current;
     }
 
+    /**
+     * Le compte choisi, relu au moment de l'aviser : null s'il n'attend plus cet avis (disparu, confirmation
+     * changée, passage récent, avis déjà enregistré). `$chosen` ne sert qu'à le désigner et à dire quel avis
+     * était prévu. Les conditions sont celles qui choisissent la liste : une seule écriture.
+     */
+    public function dueForNotice(User $chosen, bool $lock = false): ?User
+    {
+        $query = $chosen->hasVerifiedEmail() ? $this->inactiveAwaitingNotice() : $this->unverifiedAwaitingReminder();
+
+        $current = $query->whereKey($chosen->getKey())->when($lock, fn (Builder $q) => $q->lockForUpdate())->first();
+
+        // Le rappel ne se choisit pas sur le dernier passage : un retour depuis le choix se voit à la date qui a bougé.
+        return $current?->last_seen_at?->getTimestamp() === $chosen->last_seen_at?->getTimestamp() ? $current : null;
+    }
+
+    /**
+     * Après l'envoi : relit le compte, verrouillé, et n'enregistre l'avis que s'il l'attend encore.
+     * Faux = l'email est parti mais rien n'est écrit, donc aucune suppression ne s'appuiera dessus.
+     */
+    public function recordNoticeIfDue(User $chosen): bool
+    {
+        return DB::transaction(function () use ($chosen) {
+            $current = $this->dueForNotice($chosen, lock: true);
+
+            if ($current === null) {
+                return false;
+            }
+            $this->recordNotice($current);
+
+            return true;
+        });
+    }
+
     /** Enregistre l'avis : à appeler une fois l'email parti, jamais avant. */
     public function recordNotice(User $user): void
     {
@@ -149,6 +176,24 @@ class AccountPurge
         $values = ['deletion_notice_sent_at' => Carbon::now()];
         $user->newQuery()->toBase()->where($user->getKeyName(), $user->getKey())->update($values);
         $user->forceFill($values)->syncOriginalAttributes(array_keys($values));
+    }
+
+    /** @return Builder<User> */
+    private function inactiveAwaitingNotice(): Builder
+    {
+        return User::query()
+            ->whereNotNull('email_verified_at')
+            ->whereNull('deletion_notice_sent_at')
+            ->where('last_seen_at', '<=', Carbon::now()->subDays($this->days('inactivity_days') - $this->days('inactivity_notice_days')));
+    }
+
+    /** @return Builder<User> */
+    private function unverifiedAwaitingReminder(): Builder
+    {
+        return User::query()
+            ->whereNull('email_verified_at')
+            ->whereNull('deletion_notice_sent_at')
+            ->where('created_at', '<=', Carbon::now()->subDays($this->days('unverified_reminder_after_days')));
     }
 
     /**

@@ -9,6 +9,13 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-12] — Les tâches planifiées relisent avant d'agir
+
+### Fixed
+- **Purge des comptes** (`accounts:purge`) : préavis et rappels sont vérifiés sur le compte relu, avant l'envoi puis avant l'enregistrement. Le résumé compte les comptes conservés.
+- **Clôture automatique des activités** (`anim:close-inactive`) : chaque activité est relue à son tour ; close ou relancée entre-temps, elle n'est pas touchée.
+- **Douaniers inactifs** (`customs:inactivity`) : le douanier est relu avant l'avis, avant son enregistrement et avant la révocation.
+
 ## [2026-12-12] — La purge relit chaque compte avant de le supprimer
 
 ### Fixed

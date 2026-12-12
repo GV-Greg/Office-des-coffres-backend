@@ -81,7 +81,15 @@ class PurgeAccounts extends Command
         $notices = $purge->unverifiedToRemind()->map(fn (User $user) => ['remind', $user])
             ->concat($purge->inactiveToNotify()->map(fn (User $user) => ['notify', $user]));
 
-        foreach ($notices as [$action, $user]) {
+        foreach ($notices as [$action, $chosen]) {
+            // Relu avant l'envoi : le compte a pu changer depuis le chargement de la liste.
+            $user = $simulate ? $chosen : $purge->dueForNotice($chosen);
+            if ($user === null) {
+                $rows[] = $this->row('kept', $chosen);
+                $counts['kept']++;
+
+                continue;
+            }
             $date = $purge->deletionDate($user);
             if (! $simulate && ! $this->send($user, $action === 'remind'
                 ? new UnverifiedAccountReminder($date)
@@ -91,8 +99,12 @@ class PurgeAccounts extends Command
 
                 continue;
             }
-            if (! $simulate) {
-                $purge->recordNotice($user); // l'avis n'est enregistré qu'une fois parti
+            // L'avis n'est enregistré qu'une fois parti, et seulement si le compte l'attend encore.
+            if (! $simulate && ! $purge->recordNoticeIfDue($user)) {
+                $rows[] = $this->row('kept', $user, __('accounts.command.detail_sent_not_recorded'));
+                $counts['kept']++;
+
+                continue;
             }
             $rows[] = $this->row($action, $user, __('accounts.command.detail_deletion', ['date' => $date->format('d/m/Y')]));
             $counts[$action]++;

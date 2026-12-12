@@ -4,6 +4,7 @@ use App\Exceptions\MandateRefusal;
 use App\Models\Character;
 use App\Models\CustomsOfficer;
 use App\Models\ProvinceSecuritySettings;
+use App\Models\User;
 use App\Notifications\CustomsInactivityNotice;
 use App\Services\AccountDeletion;
 use App\Services\AccountExport;
@@ -11,9 +12,12 @@ use App\Services\CustomsOfficers;
 use App\Services\MandateAuthority;
 use App\Support\MandateHeartbeat;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Notifications\ChannelManager;
+use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Passport\Passport;
 
@@ -330,6 +334,77 @@ test('un bilan saisi après l\'avis annule l\'avis et repousse l\'échéance', f
 
     expect($officer->refresh()->status)->toBe(CustomsOfficer::APPROVED)->and($officer->inactivity_notice_sent_at)->toBeNull();
     Notification::assertSentToTimes($this->applicant->user, CustomsInactivityNotice::class, 1);
+});
+
+// ─── Douanier qui saisit un bilan pendant le passage : relu avant d'être avisé ou révoqué ──
+// SQLite ignore le verrou : ces tests prouvent la relecture, pas le verrou (essayé à la main sur MariaDB).
+
+/** Deux douaniers approuvés, sans trio connu, à la même échéance. */
+function twoOfficers($test): array
+{
+    $first = approvedOfficer($test);
+    $other = mandatePlayer($test->map['cityA'], ['pseudo' => 'Second']);
+    $second = $test->officers->decideAsAdmin($test->officers->request($other, $test->map['cityA']), true);
+
+    return [$first, $second];
+}
+
+/** Vrai envoi (le faux de beforeEach ne lève aucun événement) : $while s'exécute pendant l'envoi de chaque avis. */
+function whenCustomsNoticeIsSending(Closure $while): void
+{
+    config(['mail.default' => 'array']);
+    Notification::swap(new ChannelManager(app()));
+    Event::listen(NotificationSending::class, function (NotificationSending $event) use ($while) {
+        $while($event->notifiable); // rien à rendre : un retour annulerait l'envoi
+    });
+}
+
+test('un bilan saisi pendant le passage protège de la révocation', function () {
+    [$first, $second] = twoOfficers($this);
+    Carbon::setTestNow($this->officers->lapsesAt($first)->copy()->addMinute());
+    CustomsOfficer::updated(function (CustomsOfficer $updated) use ($first, $second) {
+        if ($updated->id === $first->id && $updated->status === CustomsOfficer::REVOKED) {
+            $this->officers->recordReport($second->fresh());
+        }
+    });
+
+    expect(Artisan::call('customs:inactivity'))->toBe(0);
+
+    expect($first->refresh()->status)->toBe(CustomsOfficer::REVOKED)
+        ->and($second->refresh()->status)->toBe(CustomsOfficer::APPROVED)
+        ->and(Artisan::output())->toContain('1 accès révoqué(s)');
+});
+
+test('un bilan saisi avant le tour du douanier : ni email ni avis', function () {
+    [$first, $second] = twoOfficers($this);
+    Carbon::setTestNow($this->officers->lapsesAt($first)->copy()->subDays(7));
+    $sent = [];
+    whenCustomsNoticeIsSending(function (User $to) use (&$sent, $second) {
+        $sent[] = $to->id;
+        $this->officers->recordReport($second->fresh());
+    });
+
+    expect(Artisan::call('customs:inactivity'))->toBe(0);
+
+    expect($sent)->toBe([$first->character->user_id])
+        ->and($second->refresh()->inactivity_notice_sent_at)->toBeNull()
+        ->and(Artisan::output())->toContain('1 avis envoyé(s)');
+});
+
+test('un bilan saisi pendant l\'envoi de l\'avis : aucun avis enregistré', function () {
+    $officer = approvedOfficer($this);
+    Carbon::setTestNow($this->officers->lapsesAt($officer)->copy()->subDays(7));
+    $sent = 0;
+    whenCustomsNoticeIsSending(function () use (&$sent, $officer) {
+        $sent++;
+        $this->officers->recordReport($officer->fresh());
+    });
+
+    expect(Artisan::call('customs:inactivity'))->toBe(0);
+
+    expect($sent)->toBe(1) // l'email est parti : il ne se rattrape pas
+        ->and($officer->refresh()->inactivity_notice_sent_at)->toBeNull()
+        ->and(Artisan::output())->toContain('0 avis envoyé(s)');
 });
 
 test('la tâche est planifiée à 09:00 Paris et écrit son passage réussi', function () {
