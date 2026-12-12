@@ -69,7 +69,7 @@ return [
 
     // Les trois explications de fin : source UNIQUE du PDF et du JSON (le JSON les porte en « français / anglais »).
     'not_included' => [
-        'browser_storage' => 'Vos préférences (thème, langue, consentement) et vos saisies dans les modules publics (Bilan des mines, Guet) sont conservées dans votre navigateur uniquement — elles ne sont pas transmises à nos serveurs et n\'apparaissent donc pas ici.',
+        'browser_storage' => 'Vos préférences (thème, langue, consentement) et vos saisies dans les modules accessibles sans compte (Bilan des mines, Guet) sont conservées dans votre navigateur uniquement — elles ne sont pas transmises à nos serveurs et n\'apparaissent donc pas ici.',
         'shared_data' => 'Les réglages et l\'inventaire de la ville ou de la province que vous gérez (maire, commissaire au commerce), ainsi que les naissances et les prix de la nourriture du Livre des naissances, appartiennent à la collectivité, pas à vous : ils n\'apparaissent pas ici.',
         'credentials' => 'Votre mot de passe (stocké sous forme hachée, non réversible) et vos jetons de connexion sont exclus de cet export pour votre sécurité.',
     ],

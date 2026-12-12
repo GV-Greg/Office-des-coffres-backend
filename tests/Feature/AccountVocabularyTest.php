@@ -27,6 +27,10 @@ function accountVocabularyForbidden(): array
         '/\b(private|public)\s+(activity|activities|grids?)\b/iu' => '« private / public activity or grid »',
         '/\boutils?\s+publics?\b/iu' => '« outils publics »',
         '/\bpublic\s+tools?\b/iu' => '« public tools »',
+        '/\boutils?\s+privés?\b/iu' => '« outils privés »',
+        '/\bprivate\s+tools?\b/iu' => '« private tools »',
+        '/\bmodules?\s+publics?\b/iu' => '« modules publics »',
+        '/\bpublic\s+modules?\b/iu' => '« public modules »',
     ];
 }
 
@@ -77,7 +81,7 @@ test('le détecteur reconnaît les formules refusées et laisse passer les autre
     $matches = fn (string $text) => collect(array_keys(accountVocabularyForbidden()))
         ->contains(fn ($pattern) => preg_match($pattern, $text) === 1);
 
-    foreach (['en mode privé', 'in public mode', 'Une activité privée', 'public tools', 'les deux modes', 'outils publics'] as $bad) {
+    foreach (['en mode privé', 'in public mode', 'Une activité privée', 'public tools', 'les deux modes', 'outils publics', 'outils privés', 'private tools', 'modules publics', 'public modules'] as $bad) {
         expect($matches($bad))->toBeTrue($bad);
     }
     foreach (["la page publique de l'activité", 'Procureur public', 'avec un compte', 'sans compte', 'Public Prosecutor'] as $fine) {
