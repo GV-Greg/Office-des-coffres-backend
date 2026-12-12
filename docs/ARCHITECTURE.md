@@ -1,7 +1,7 @@
 # Architecture technique — Backend (Laravel 13)
 
 > Référence structurelle chargée automatiquement (voir `CLAUDE.md` racine). Mise à jour :
-> 11/12/2026. Vérifier le code avant de citer un détail précis si ce fichier date de plus de
+> 12/12/2026. Vérifier le code avant de citer un détail précis si ce fichier date de plus de
 > quelques semaines.
 
 Laravel 13 (PHP 8.4) + Passport (OAuth2) + Spatie Permission + MariaDB 11.4.13. Hébergement
@@ -68,7 +68,7 @@ dans `deploy.yml`.
 |---|---|---|---|---|
 | POST | `auth/register` | AuthController@register | — | email+password, envoie vérification |
 | GET | `auth/verify-email/{id}/{hash}` | AuthController@verifyEmail | signé | marque vérifié, token, redirige FRONTEND_URL |
-| POST | `auth/resend-verification` | AuthController@resendVerification | — | |
+| POST | `auth/resend-verification` | AuthController@resendVerification | — | réponse toujours identique ; recherche du compte et envoi **après la réponse** (`defer()`) ; `throttle:6,1` |
 | POST | `maintenance/bypass` | MaintenanceBypassController@store | — | secret de maintenance contre cookie natif ; joignable en maintenance ; 422 unique ; `throttle:maintenance-bypass` ; voir « Mode maintenance » |
 | POST | `auth/forgot-password` | PasswordResetController@forgot | — | réponse **toujours identique** (pas d'oracle) ; `throttle:password-reset` (3/min par adresse, 10/h par IP) ; voir « Mot de passe oublié » |
 | POST | `auth/reset-password` | PasswordResetController@reset | — | jeton+email+nouveau mot de passe ; **une seule** réponse 422 `invalid_token` ; `throttle:password-reset-confirm` (10/min par IP) |
@@ -173,7 +173,7 @@ Fond `slate-800`, logo PNG du **site des joueurs**, carte claire liseré orange,
 
 Fil `admin/echanges/mot-de-passe-oublie/` (état des lieux 01, questions 02, **réponses de Greg 03 : toutes les recommandations**) ; texte légal `Legal.Privacy` §4 (ligne du jeton) et §5 (`PasswordReset`), **non substantiel**, en ligne avant le code. `PasswordResetController` : `forgot` répond **toujours pareil** (Q7) et fait tout **après la réponse** (`defer()` : sa durée ne dit pas si le compte existe), l'envoi qui échoue est journalisé par sa classe, jamais l'adresse ; `reset` (broker de Laravel, jeton **haché** en base `password_reset_tokens`, **60 min**, à usage unique) : mot de passe changé, **email confirmé** si ce n'était pas fait (Q4), **tous les jetons Passport révoqués** (Q6, voir ci-dessous), email d'avis `PasswordChanged` (Q5, aussi depuis le profil), jeton faux / adresse inconnue / expiré = **la même réponse**. `User::sendPasswordResetNotification` envoie `PasswordResetLink` (gabarit de l'Office, FR puis EN) avec `App\Support\PasswordResetLink` : lien vers le **site des joueurs** (`/reset-password?token&email`), **jamais** le domaine d'administration — y compris pour le formulaire Blade de l'administration. 🔴 **`auth:clear-resets` est planifié chaque jour** (promesse « nettoyage quotidien » du §5). ⚠️ **Prod** : `route:cache` (2 routes) ; aucune migration, `config/*.php`, `.env` ni paquet. Tests : `Api/PasswordResetTest`.
 
-🔴 **`App\Services\AccountSessions` (11/12/2026) : porte unique des révocations après un changement d'identifiants.** `passwordChanged()` (réinitialisation et profil, API **et** panneau) annule `pending_email` et le lien de réinitialisation en attente puis coupe les sessions ; `revokeSessions()` (aussi à la confirmation d'une nouvelle adresse) révoque accès **et** rafraîchissement, **y compris** ceux dont le jeton d'accès est déjà révoqué (la connexion les laisse vivre, pour plusieurs appareils). Un nouveau chemin qui écrit un mot de passe l'appelle. Les limiteurs `login` et `password-reset` lisent l'adresse par `limiterEmail()` (une adresse en tableau : 422, pas 500). Tests : `Api/AccountCredentialsTest`.
+🔴 **`App\Services\AccountSessions` (11/12/2026) : porte unique des révocations après un changement d'identifiants.** `passwordChanged()` (réinitialisation et profil, API **et** panneau) annule `pending_email` et le lien de réinitialisation en attente puis coupe les sessions ; `revokeSessions()` (aussi à la confirmation d'une nouvelle adresse) révoque accès **et** rafraîchissement, **y compris** ceux dont le jeton d'accès est déjà révoqué (la connexion les laisse vivre, pour plusieurs appareils). Un nouveau chemin qui écrit un mot de passe l'appelle. Les sessions du **panneau** (garde `web`) ne passent pas par cette porte : `$middleware->authenticateSessions()` (`bootstrap/app.php`) compare à chaque requête l'empreinte du mot de passe gardée en session ; la session qui fait le changement reste ouverte, les autres sont fermées. La même empreinte, dans le cookie « se souvenir de moi », le périme. Les limiteurs `login` et `password-reset` lisent l'adresse par `limiterEmail()` (une adresse en tableau : 422, pas 500). Tests : `Api/AccountCredentialsTest`.
 
 ## Inscription / vérification d'email
 

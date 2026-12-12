@@ -4,7 +4,10 @@ use App\Models\City;
 use App\Models\User;
 use App\Notifications\VerifyApiEmail;
 use Database\Seeders\PassportClientSeeder;
+use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\URL;
@@ -174,6 +177,34 @@ test('redemander un email pour un compte déjà vérifié ne renvoie rien', func
         ->assertOk()->assertJsonPath('success', true);
 
     Notification::assertNothingSent();
+});
+
+test('le renvoi répond AVANT d\'envoyer : sa durée ne dit pas si un compte attend sa confirmation', function () {
+    Notification::fake();
+    $user = User::factory()->unverified()->create();
+    $sentAtResponse = null;
+    Event::listen(RequestHandled::class, function () use ($user, &$sentAtResponse): void {
+        $sentAtResponse = Notification::sent($user, VerifyApiEmail::class)->count();
+    });
+
+    $this->postJson('/api/v1/auth/resend-verification', ['email' => $user->email])->assertOk();
+
+    expect($sentAtResponse)->toBe(0);
+    Notification::assertSentTo($user, VerifyApiEmail::class);
+});
+
+test('un renvoi dont l\'envoi échoue répond comme les autres, et le journal ne garde pas l\'adresse', function () {
+    $user = User::factory()->unverified()->create();
+    Notification::shouldReceive('send')->once()->andThrow(new RuntimeException('smtp '.$user->email));
+    Log::spy();
+
+    $this->postJson('/api/v1/auth/resend-verification', ['email' => $user->email])
+        ->assertOk()->assertJsonPath('success', true);
+
+    Log::shouldHaveReceived('warning')->once()->withArgs(
+        fn (string $message, array $context): bool => $context === ['exception' => RuntimeException::class]
+            && ! str_contains($message, $user->email)
+    );
 });
 
 // --- Login ---

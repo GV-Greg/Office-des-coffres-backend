@@ -486,6 +486,12 @@ un changement de mot de passe.
 **Réserve** — L'effet de `defer()` en production dépend de la capacité de PHP à fermer la connexion avant la fin du script, non mesurée sur
 l'hébergement.
 
+**Complément (12/12/2026)**
+- La règle vaut aussi pour les **sessions du panneau** : `authenticateSessions()` de Laravel lie chaque session au mot de passe avec lequel elle a
+  été ouverte. La session qui fait le changement reste ouverte. Retenu plutôt qu'un effacement des sessions dans `AccountSessions`, qui dépendrait
+  du pilote de session.
+- Le renvoi de l'e-mail de confirmation passe **après la réponse**, comme la demande de lien.
+
 ---
 
 ## Toute suppression de compte laisse une trace, dans un journal à part (11/12/2026)
