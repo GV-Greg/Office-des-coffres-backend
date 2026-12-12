@@ -28,7 +28,8 @@ HEADERS="$WORK/headers"
 BODY="$WORK/body"
 
 is_page() {
-  tr -d '\r' < "$HEADERS" | grep -qi '^content-type:.*html'
+  # Pas de `| grep -q` sous pipefail : sa sortie dépend d'une course (shellcheck SC2337).
+  grep -qi '^content-type:.*html' < <(tr -d '\r' < "$HEADERS")
 }
 
 # Les NOMS d'en-têtes de la dernière réponse, jamais leurs valeurs (ni `Server`, ni un cookie) : de quoi reconnaître d'où vient une page de contrôle sans

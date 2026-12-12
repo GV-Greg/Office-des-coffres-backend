@@ -373,6 +373,7 @@ return [
             'redate.to',
         ],
         'policy' => [
+            'command.all_served',
             'command.already_sent',
             'command.already_today',
             'command.bad_day',
@@ -380,6 +381,7 @@ return [
             'command.confirm',
             'command.done',
             'command.ids_and_day',
+            'command.inconsistent_group',
             'command.malformed',
             'command.no_recipient',
             'command.not_substantial',
@@ -387,6 +389,7 @@ return [
             'command.nothing_to_send',
             'command.partial',
             'command.recipients',
+            'command.resume',
             'command.several_days',
             'command.skipped_already_sent',
             'command.skipped_not_substantial',

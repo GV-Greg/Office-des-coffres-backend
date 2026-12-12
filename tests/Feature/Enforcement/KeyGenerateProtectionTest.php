@@ -1,5 +1,7 @@
 <?php
 
+use Symfony\Component\Yaml\Yaml;
+
 /*
 |--------------------------------------------------------------------------
 | Garde-fou — `php artisan key:generate` est refusée en production
@@ -40,4 +42,23 @@ test('hors production, key:generate reste celle de Laravel', function () {
     $this->artisan('key:generate', ['--show' => true])->assertSuccessful();
 
     expect(file_get_contents($this->envDir.'/.env'))->toBe("APP_KEY=base64:FAUSSE-CLE-D-ESSAI\n");
+});
+
+// Le fichier de référence `.env.example` déclare APP_ENV=production : un poste jetable (CI) ou neuf qui le copie puis lance `key:generate`
+// se ferait refuser (constaté sur la back #153 : les jobs « Backend (Pest) » et « Migrations » échouaient avant leurs tests). Chaque appel
+// que la CI en fait change donc l'environnement pour cette étape seule, jamais dans le fichier.
+test('chaque étape de la CI qui lance key:generate le fait avec APP_ENV=local', function () {
+    $steps = collect(Yaml::parseFile(dirname(__DIR__, 3).'/.github/workflows/tests.yml')['jobs'])
+        ->flatMap(fn (array $job) => $job['steps'] ?? [])
+        ->filter(fn (array $step) => str_contains($step['run'] ?? '', 'key:generate'));
+
+    expect($steps)->not->toBeEmpty()
+        ->and($steps->every(fn (array $step) => ($step['env']['APP_ENV'] ?? null) === 'local'))->toBeTrue();
+});
+
+test('le script d\'entrée du conteneur de développement génère la clé avec APP_ENV=local, seulement quand le .env n\'en a pas', function () {
+    $script = file_get_contents(dirname(__DIR__, 3).'/docker-entrypoint.sh');
+
+    expect($script)->toContain("grep '^APP_KEY=base64:' .env")
+        ->toContain('APP_ENV=local php artisan key:generate --force');
 });

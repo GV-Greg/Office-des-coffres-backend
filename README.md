@@ -154,7 +154,7 @@ Via Docker (`docker-compose.dev.yml` à la racine du workspace, conteneurs `odc-
 docker compose -f ../docker-compose.dev.yml up -d db backend
 docker exec odc-backend composer install
 docker exec odc-backend sh -c '[ -f .env ] || cp .env.example .env'   # jamais par-dessus un .env existant
-docker exec odc-backend php artisan key:generate                      # première installation seulement
+docker exec -e APP_ENV=local odc-backend php artisan key:generate     # première installation seulement ; `.env.example` dit APP_ENV=production, où la commande est refusée
 docker exec odc-backend php artisan migrate
 ```
 

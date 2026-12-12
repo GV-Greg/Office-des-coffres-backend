@@ -20,7 +20,9 @@ THIRD="https://example.org"
 allow_origin() {
   for attempt in 1 2 3 4 5; do
     HEADERS=$(curl -sS -o /dev/null -D - --max-time 15 -H "Origin: $1" "$API" || true)
-    if echo "$HEADERS" | head -1 | grep -q ' 200'; then
+    # Pas de `| grep -q` dans une chaîne sous pipefail : sa sortie dépend d'une course (shellcheck SC2337).
+    FIRST_LINE=$(printf '%s\n' "$HEADERS" | head -n 1)
+    if [[ "$FIRST_LINE" == *' 200'* ]]; then
       echo "$HEADERS" | tr -d '\r' | grep -i '^access-control-allow-origin:' | sed 's/^[^:]*: *//'
       return 0
     fi
