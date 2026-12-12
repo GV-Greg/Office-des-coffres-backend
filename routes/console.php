@@ -73,6 +73,13 @@ Schedule::command('customs:inactivity')
     ->dailyAt(config('mandates.schedule_at'))->timezone(config('mandates.timezone'));
 
 /*
+| E-mails de politique — trace par destinataire (`policy_notification_recipients`) effacée 30 jours après la clôture de l'entrée
+| (Greg, 12/12/2026). Durée en constante dans la commande, pas en configuration. Une fois par jour, heartbeat `policy_recipients`.
+*/
+Schedule::command('policy:prune-recipients')
+    ->dailyAt(config('mandates.schedule_at'))->timezone(config('mandates.timezone'));
+
+/*
 | Annonces de maintenance relayées sur Discord (05/12/2026) : chaque minute, y compris pendant la maintenance
 | (Laravel saute sinon les tâches planifiées). Le verrou expire en 5 minutes : un passage tué ne bloque pas la suite
 | pendant les 24 h du défaut.

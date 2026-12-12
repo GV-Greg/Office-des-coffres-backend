@@ -56,6 +56,16 @@ test('un commissaire aux mines enregistre un relevé dans la province de son POS
         ->and($report->payload['rate'])->toBe(0.7);
 });
 
+test('un collage de la longueur maximale (200 000 caractères) est enregistré et relu à l\'identique ; un caractère de plus est refusé', function () use ($twoDays) {
+    // Chiffré, il pèse bien plus que 65 535 octets : la colonne est un MEDIUMTEXT (EncryptedColumnCapacityTest).
+    $raw = str_repeat('é', 200000);
+
+    postReport($this, $this->commissaire, mineDay($twoDays), ['raw' => $raw])->assertCreated();
+    expect(MineReport::sole()->payload['raw'])->toBe($raw);
+
+    postReport($this, $this->commissaire, mineDay($twoDays), ['raw' => $raw.'é'])->assertUnprocessable()->assertJsonValidationErrors('raw');
+});
+
 test('le bailli écrit aussi, estampillé bailli', function () use ($twoDays) {
     $bailli = mandatePlayer($this->map['cityA']);
     approvedCouncil($bailli, $this->map['provinceA'], '2026-05-01', '2026-05-03', 'bailli');

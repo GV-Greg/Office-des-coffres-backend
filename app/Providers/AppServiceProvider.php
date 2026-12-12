@@ -172,15 +172,23 @@ class AppServiceProvider extends ServiceProvider
      */
     private function protectKeyGenerateInProduction(): void
     {
-        if (! $this->app->environment('production')) {
-            return;
-        }
-
-        $this->app->extend('command.key.generate', function () {
+        // Corrections du contrôleur, lot 4 : Laravel 13 n'enregistre plus la commande sous l'alias `command.key.generate`
+        // (l'ancien `extend` de cet alias ne s'exécutait donc plus), il résout la CLASSE. On lie donc la classe, et
+        // l'environnement se lit À L'EXÉCUTION : la commande reste celle de Laravel partout ailleurs qu'en production.
+        // `extend` et non `bind` : le fournisseur d'Artisan est différé et enregistre ses commandes au premier besoin, ce qui
+        // écraserait un `bind` posé ici ; une extension s'applique après toute résolution.
+        $this->app->extend(KeyGenerateCommand::class, function () {
             return new class extends KeyGenerateCommand
             {
                 public function handle(): int
                 {
+                    if (! $this->laravel->environment('production')) {
+                        // `handle()` de Laravel ne rend rien (void) : hors production, on garde son comportement et son code de sortie (0).
+                        parent::handle();
+
+                        return self::SUCCESS;
+                    }
+
                     $this->components->error(
                         'key:generate est désactivée en production sur ce projet. Faire tourner '
                         .'APP_KEY déconnecte tout le monde, et un --force sur MODULE_DATA_KEY '

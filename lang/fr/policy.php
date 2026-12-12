@@ -31,7 +31,10 @@ return [
         'recipients' => 'Destinataires (comptes à l\'email vérifié) : :count',
         'confirm' => "Envoyer maintenant ? L'envoi est irréversible.",
         'cancelled' => "Annulé : rien n'est envoyé.",
-        'partial' => 'Envoi partiel : :sent envoyé(s), :failures échec(s) — détail dans laravel.log. L\'entrée est marquée envoyée.',
+        'inconsistent_group' => 'Refusé : les entrées (:ids) n\'ont pas été servies aux mêmes comptes (l\'une d\'elles a été envoyée seule, ou un envoi a été interrompu). Les regrouper enverrait un email en double ou en oublierait. Terminez d\'abord chaque entrée à part, en la nommant : policy:notify <identifiant>.',
+        'resume' => 'Reprise : :served compte(s) déjà servi(s), :reserved réservé(s) sans confirmation (envoi interrompu : non renvoyé(s), à vérifier), :pending à servir.',
+        'partial' => 'Envoi partiel : :sent envoyé(s) à ce passage, :failures échec(s) — détail dans laravel.log. L\'entrée n\'est PAS marquée envoyée : relancez la même commande, seuls les comptes non servis recevront l\'email.',
         'done' => ':count email(s) envoyé(s).',
+        'all_served' => 'Tous les comptes sont déjà servis : l\'entrée est marquée envoyée, rien n\'est renvoyé.',
     ],
 ];

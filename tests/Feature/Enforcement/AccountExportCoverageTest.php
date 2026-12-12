@@ -76,6 +76,11 @@ $exportDecisions = [
     'livestock_births' => 'excluded',
     'province_feed_prices' => 'excluded',
 
+    // A — trace d'envoi des e-mails de politique (`policy:notify`, lot 4 des corrections du contrôleur) : entrée du journal, compte,
+    // date d'envoi. Trace d'exploitation sans contenu, qui disparaît avec le compte : non exportée (l'e-mail lui-même est une
+    // information légale que le compte a reçue à son adresse).
+    'policy_notification_recipients' => 'excluded',
+
     // Secrets techniques — exclus volontairement pour la sécurité du joueur
     // (brief §1 et section "not_included.credentials" de l'export).
     'oauth_access_tokens'  => 'excluded',

@@ -1,14 +1,15 @@
 <?php
 
-// La fonction `probe` de l'étape « Vérifier la redirection vers l'origine canonique » de deploy.yml est extraite
-// du fichier et exécutée par bash avec un faux curl : un nouvel essai pour les seules erreurs RÉSEAU (curl sort
-// en erreur, comme le « Resolving timed out » du 01/12/2026 côté frontend), jamais pour une réponse du serveur,
-// bonne ou mauvaise.
+// La fonction `probe` de scripts/probe-origin.sh (l'étape « Vérifier la redirection vers l'origine canonique » de deploy.yml
+// en vivait, jusqu'au lot 4 des corrections du contrôleur : elle est dans un script que deploy.yml ET l'action « up » du
+// workflow Maintenance lancent) est extraite du fichier et exécutée par bash avec un faux curl : un nouvel essai pour les
+// seules erreurs RÉSEAU (curl sort en erreur, comme le « Resolving timed out » du 01/12/2026 côté frontend), jamais pour
+// une réponse du serveur, bonne ou mauvaise.
 
 function probeFunction(): string
 {
-    $deploy = str_replace("\r\n", "\n", file_get_contents(dirname(__DIR__, 3).'/.github/workflows/deploy.yml'));
-    preg_match('/^ {10}probe\(\) \{\n.*?\n {10}\}$/ms', $deploy, $found);
+    $script = str_replace("\r\n", "\n", file_get_contents(dirname(__DIR__, 3).'/scripts/probe-origin.sh'));
+    preg_match('/^probe\(\) \{\n.*?\n\}$/ms', $script, $found);
 
     return $found[0] ?? '';
 }
@@ -44,7 +45,7 @@ SH);
     return ['out' => trim($out), 'attempts' => $attempts, 'err' => $err, 'code' => $code];
 }
 
-test('la fonction est bien trouvée dans deploy.yml', function () {
+test('la fonction est bien trouvée dans scripts/probe-origin.sh', function () {
     expect(probeFunction())->not->toBe('');
 });
 
