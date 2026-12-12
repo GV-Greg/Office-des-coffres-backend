@@ -67,7 +67,7 @@ test('les activités récentes montrent mode, organisateur, lieu et état — l\
 
     $this->actingAs(mandateAdmin())->get('/anim')
         ->assertOk()
-        ->assertSee('Coffre des Marches')->assertSee($orga->pseudo)->assertSee('Artois')->assertSee('Privée')
+        ->assertSee('Coffre des Marches')->assertSee($orga->pseudo)->assertSee('Artois')->assertSee('Avec compte')
         ->assertSee('Sans compte')->assertSee('Artifice')->assertSee('Royaume');
 });
 
