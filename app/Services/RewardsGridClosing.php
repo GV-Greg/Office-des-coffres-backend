@@ -11,7 +11,9 @@ use Illuminate\Support\Facades\DB;
  * sans action (`anim:close-inactive`). Un seul chemin, pour qu'aucune clôture n'oublie d'effacer ce que la décision
  * de Greg promet.
  *
- *  - Grille PRIVÉE : elle passe à `closed` et GARDE tout (réouverture possible, jamais de suppression automatique).
+ *  - Grille PRIVÉE : elle passe à `closed` et GARDE tout (jamais de suppression automatique). Elle ne se rouvre que si le
+ *    tirage a eu lieu et qu'aucune grille plus récente n'existe (RewardsGridReopening) : close SANS tirage — y compris par
+ *    les 30 jours d'inactivité —, elle est définitive, jamais publique, et l'organisateur en crée une nouvelle.
  *  - Grille SANS COMPTE : clôture DÉFINITIVE. Dans UNE transaction, la photo figée est écrite et les données
  *    personnelles sont effacées — mot de passe haché, empreinte d'IP, adresse email, jeton de réinitialisation.
  *    Les LOTS restent en base (données communautaires) et sont purges à 5 ans par `anim:purge-closed`.

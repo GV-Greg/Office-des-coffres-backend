@@ -36,15 +36,15 @@ class RewardsGridController extends Controller
         private readonly RewardsGridReader $reader,
     ) {}
 
-    /** Page publique par SLUG, lecture seule. Les deux modes. Visible depuis `drawed`. */
+    /** Page publique par SLUG, lecture seule. Les deux modes. Visible depuis le tirage ; jamais une grille close sans tirage (404). */
     public function show(string $slug): JsonResponse
     {
         $grid = AnimRewardsGrid::where('slug', $slug)->first();
         if (! $grid) {
-            return AnimApiErrors::error(404, 'anim.api.activity_not_found');
+            return AnimApiErrors::error(404, 'anim.api.grid_not_found');
         }
         if (! $grid->isPublic()) {
-            return AnimApiErrors::error(404, 'anim.api.activity_not_found');
+            return AnimApiErrors::error(404, 'anim.api.grid_not_found');
         }
 
         return response()->json(['success' => true, 'grid' => $this->reader->read($grid)]);
@@ -159,7 +159,7 @@ class RewardsGridController extends Controller
     {
         $gridModel = AnimRewardsGrid::find($grid);
         if (! $gridModel) {
-            return AnimApiErrors::error(404, 'anim.api.activity_not_found');
+            return AnimApiErrors::error(404, 'anim.api.grid_not_found');
         }
         $this->workflow->delete($this->workflow->ownerOf($request->user(), $gridModel), $gridModel);
 
@@ -171,7 +171,7 @@ class RewardsGridController extends Controller
     {
         $grid = AnimRewardsGrid::find($id);
         if (! $grid) {
-            return AnimApiErrors::error(404, 'anim.api.activity_not_found');
+            return AnimApiErrors::error(404, 'anim.api.grid_not_found');
         }
         $result = $gesture($this->workflow->ownerOf($request->user(), $grid), $grid);
 

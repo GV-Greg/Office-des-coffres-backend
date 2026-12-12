@@ -5,8 +5,10 @@ use App\Models\AnimActivityType;
 use App\Models\AnimRewardsGrid;
 use App\Models\AnimRewardsList;
 use App\Services\AnimActor;
+use App\Services\RewardsGridReader;
 use App\Services\RewardsGridWorkflow;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 
 /*
 | Grille des lots — machine d'état, autorisations, lots, tirage, assignation, clôture, réouverture.
@@ -108,7 +110,7 @@ test('type désactivé : refusé', function () {
 test('une seule grille non close par type et par personnage', function () {
     rewardsGrid($this);
     $e = wfRefusal(fn () => $this->workflow->create($this->orga, $this->type, ['slug' => 'autre-grille', 'name' => 'Autre', 'width' => 3, 'height' => 3, 'province_id' => $this->map['provinceA']->id]));
-    expect($e->codes)->toBe(['name' => 'activity_already_active']);
+    expect($e->codes)->toBe(['name' => 'grid_already_open']);
 });
 
 // ─── Lots et transitions d'état ──────────────────────────────────────────────
@@ -183,9 +185,34 @@ test('draw refusé si la grille n\'est pas remplie', function () {
     expect($e->codes)->toBe(['activity' => 'grid_not_filled']);
 });
 
+// Deux onglets : le second a lu la grille « filled » AVANT que le premier ne tire. Le statut est relu sous le verrou (le gardien, 12/12).
+test('un retrait lancé sur une grille lue avant un tirage est refusé : la grille tirée reste tirée', function () {
+    $grid = fillGrid($this->workflow, $this->orga, rewardsGrid($this));
+    $stale = AnimRewardsGrid::findOrFail($grid->id); // lue « filled »
+    $this->workflow->draw($this->orga, $grid->refresh());
+
+    $e = wfRefusal(fn () => $this->workflow->removeLot($this->orga, $stale, $stale->lots()->first()));
+
+    expect($e->codes)->toBe(['activity' => 'grid_not_editable'])
+        ->and($grid->refresh()->status)->toBe('confirmed')
+        ->and($grid->lots()->count())->toBe(9);
+});
+
+test('un second tirage lancé sur une grille lue avant le premier est refusé : les places ne sont pas retirées au sort', function () {
+    $grid = fillGrid($this->workflow, $this->orga, rewardsGrid($this));
+    $stale = AnimRewardsGrid::findOrFail($grid->id); // lue « filled »
+    $this->workflow->draw($this->orga, $grid->refresh());
+    $places = $grid->lots()->orderBy('id')->pluck('place')->all();
+
+    $e = wfRefusal(fn () => $this->workflow->draw($this->orga, $stale));
+
+    expect($e->codes)->toBe(['activity' => 'grid_not_filled'])
+        ->and($grid->lots()->orderBy('id')->pluck('place')->all())->toBe($places);
+});
+
 // ─── Assignation ─────────────────────────────────────────────────────────────
 
-test('assign : set et unset du joueur sur un lot, seulement en confirmed', function () {
+test('assign : une case libre reçoit un joueur, seulement en confirmed', function () {
     $grid = fillGrid($this->workflow, $this->orga, rewardsGrid($this));
     $this->workflow->draw($this->orga, $grid->refresh()); // draw → confirmed directement
     $grid->refresh();
@@ -194,8 +221,26 @@ test('assign : set et unset du joueur sur un lot, seulement en confirmed', funct
     $updated = $this->workflow->assign($this->orga, $grid, $lot, 'Brunehaut');
     expect($updated->player)->toBe('Brunehaut');
 
-    $unset = $this->workflow->assign($this->orga, $grid, $lot->refresh(), null);
-    expect($unset->player)->toBeNull();
+    // Une case libre qu'on « vide » reste libre : rien à refuser.
+    $free = $grid->lots()->skip(1)->first();
+    expect($this->workflow->assign($this->orga, $grid, $free, null)->player)->toBeNull();
+});
+
+test('assign : une case DÉJÀ attribuée ne se modifie ni ne se vide, et rien n\'est écrit', function () {
+    $grid = fillGrid($this->workflow, $this->orga, rewardsGrid($this));
+    $this->workflow->draw($this->orga, $grid->refresh());
+    $grid->refresh();
+    $lot = $grid->lots()->first();
+    $this->workflow->assign($this->orga, $grid, $lot, 'Brunehaut');
+
+    foreach (['Chlodowald', null] as $other) {
+        $e = wfRefusal(fn () => $this->workflow->assign($this->orga, $grid, $lot->refresh(), $other));
+        expect($e->codes)->toBe(['activity' => 'lot_already_assigned'])
+            ->and($lot->refresh()->player)->toBe('Brunehaut');
+    }
+
+    // Le même nom renvoyé (double envoi) ne modifie rien : pas de refus.
+    expect($this->workflow->assign($this->orga, $grid, $lot->refresh(), 'Brunehaut')->player)->toBe('Brunehaut');
 });
 
 test('assign refusé si pas en confirmed', function () {
@@ -270,19 +315,29 @@ test('réouverture PRIVÉE : revient en confirmed (lots et places conservés)', 
     expect($reopened->lots()->whereNull('place')->count())->toBe(0);
 });
 
-test('réouverture refusée : activité non close, sans compte, autre active', function () {
+/** Une grille complète, tirée puis close : le cas où la réouverture est permise. */
+function closedDrawnGrid($test, string $slug = 'grille-des-marches'): AnimRewardsGrid
+{
+    $grid = otherGrid($test, $slug);
+    fillGrid($test->workflow, $test->orga, $grid);
+    $test->workflow->draw($test->orga, $grid->refresh());
+    $test->workflow->close($test->orga, $grid->refresh());
+
+    return $grid->refresh();
+}
+
+function otherGrid($test, string $slug, $actor = null): AnimRewardsGrid
+{
+    return $test->workflow->create($actor ?? $test->orga, $test->type, ['slug' => $slug, 'name' => 'Autre '.$slug, 'width' => 3, 'height' => 3, 'province_id' => $test->map['provinceA']->id]);
+}
+
+test('réouverture refusée : activité non close, sans compte', function () {
     $grid = fillGrid($this->workflow, $this->orga, rewardsGrid($this));
     $this->workflow->draw($this->orga, $grid->refresh());
 
     // Pas encore close.
     $e1 = wfRefusal(fn () => $this->workflow->reopen($this->orga, $grid->refresh()));
     expect($e1->codes)->toBe(['activity' => 'activity_not_closed']);
-
-    // Close puis une seconde grille active → réouverture bloquée.
-    $this->workflow->close($this->orga, $grid->refresh());
-    $second = $this->workflow->create($this->orga, $this->type, ['slug' => 'grille-deux', 'name' => 'Deux', 'width' => 3, 'height' => 3, 'province_id' => $this->map['provinceA']->id]);
-    $e2 = wfRefusal(fn () => $this->workflow->reopen($this->orga, $grid->refresh()));
-    expect($e2->codes)->toBe(['activity' => 'reopen_blocked']);
 
     // Grille SANS COMPTE close : jamais rouvrable.
     $anon = $this->workflow->createAnonymous($this->type, [
@@ -293,6 +348,197 @@ test('réouverture refusée : activité non close, sans compte, autre active', f
     $this->workflow->close(AnimActor::forAnonymous($anon), $anon->refresh());
     $e3 = wfRefusal(fn () => $this->workflow->reopen(AnimActor::forAnonymous($anon), $anon->refresh()));
     expect($e3->codes)->toBe(['activity' => 'reopen_anonymous']);
+});
+
+test('réouverture : une grille close SANS tirage ne se rouvre jamais, quel que soit son remplissage', function () {
+    foreach ([['grille-vide', 0], ['grille-moitie', 4], ['grille-pleine', 9]] as [$slug, $lots]) {
+        $grid = otherGrid($this, $slug);
+        for ($i = 1; $i <= $lots; $i++) {
+            $this->workflow->addLot($this->orga, $grid->refresh(), "Lot $i");
+        }
+        $this->workflow->close($this->orga, $grid->refresh());
+
+        $e = wfRefusal(fn () => $this->workflow->reopen($this->orga, $grid->refresh()));
+
+        // Avant : elle revenait à `confirmed` sans tirage (ni `drawn_at`, ni places) — un état qui ne mène nulle part.
+        expect($e->codes)->toBe(['activity' => 'reopen_not_drawn'])
+            ->and($grid->refresh()->status)->toBe('closed')
+            ->and($grid->drawn_at)->toBeNull()
+            ->and($grid->closed_at)->not->toBeNull();
+    }
+});
+
+test('réouverture : close APRÈS le tirage, elle revient à confirmed, tirage et places conservés, et l\'attribution continue', function () {
+    $grid = closedDrawnGrid($this);
+    $drawnAt = $grid->drawn_at;
+
+    $reopened = $this->workflow->reopen($this->orga, $grid->refresh());
+
+    expect($reopened->status)->toBe('confirmed')
+        ->and($reopened->closed_at)->toBeNull()
+        ->and($reopened->drawn_at->equalTo($drawnAt))->toBeTrue()
+        ->and($reopened->lots()->whereNull('place')->count())->toBe(0);
+
+    $lot = $reopened->lots()->first();
+    expect($this->workflow->assign($this->orga, $reopened, $lot, 'Brunehaut')->player)->toBe('Brunehaut');
+});
+
+test('réouverture refusée dès que l\'organisateur a créé une grille plus récente, même close ; permise de nouveau si elle disparaît', function () {
+    $old = closedDrawnGrid($this, 'grille-ancienne');
+    $newer = otherGrid($this, 'grille-recente');
+    $code = fn () => wfRefusal(fn () => $this->workflow->reopen($this->orga, $old->refresh()))->codes;
+
+    // Une grille plus récente, ouverte…
+    expect($code())->toBe(['activity' => 'reopen_superseded']);
+
+    // … ou close, jamais tirée : la règle ne regarde que sa présence.
+    $this->workflow->close($this->orga, $newer->refresh());
+    expect($code())->toBe(['activity' => 'reopen_superseded']);
+
+    // La grille d'un AUTRE organisateur, plus récente elle aussi, ne compte pas ; rien n'est mémorisé : une fois la plus
+    // récente supprimée, l'ancienne est de nouveau rouvrable (décision de Greg).
+    otherGrid($this, 'grille-etrangere', $this->other);
+    $this->workflow->delete($this->orga, $newer->refresh());
+
+    expect($this->workflow->reopen($this->orga, $old->refresh())->status)->toBe('confirmed');
+});
+
+test('la clôture libère la place « une grille ouverte par personnage »', function () {
+    $first = rewardsGrid($this);
+    $e = wfRefusal(fn () => otherGrid($this, 'grille-deux'));
+    expect($e->codes)->toBe(['name' => 'grid_already_open']);
+
+    $this->workflow->close($this->orga, $first->refresh());
+
+    expect(otherGrid($this, 'grille-deux')->status)->toBe('new');
+});
+
+test('une grille close SANS tirage n\'est jamais publique et ne révèle aucun lot ; AVEC compte et tirée, le public ne voit que les lots attribués', function () {
+    $reader = app(RewardsGridReader::class);
+
+    // Close sans tirage : des lots, mais rien de public.
+    $undrawn = otherGrid($this, 'grille-sans-tirage');
+    foreach (['A', 'B', 'C', 'D'] as $name) {
+        $this->workflow->addLot($this->orga, $undrawn->refresh(), $name);
+    }
+    $this->workflow->close($this->orga, $undrawn->refresh());
+    $undrawn->refresh();
+
+    expect($undrawn->isPublic())->toBeFalse()
+        ->and(collect($reader->read($undrawn)['lots'])->pluck('name')->filter()->all())->toBe([])
+        ->and(collect($reader->read($undrawn, forOwner: true)['lots'])->pluck('name')->all())->toBe(['A', 'B', 'C', 'D'])
+        ->and($reader->read($undrawn, forOwner: true)['can_reopen'])->toBeFalse();
+
+    // Close après le tirage, AVEC compte : publique et rouvrable, mais ses lots non attribués ne sont PAS envoyés (décision de
+    // Greg, 12/12/2026) : la réouverture ne pourrait pas les « recacher ». L'organisateur, lui, voit tout.
+    $drawn = closedDrawnGrid($this, 'grille-tiree');
+    $names = collect($reader->read($drawn)['lots'])->pluck('name');
+
+    expect($drawn->isPublic())->toBeTrue()
+        ->and($names->filter()->count())->toBe(0)
+        ->and(collect($reader->read($drawn, forOwner: true)['lots'])->pluck('name')->filter()->count())->toBe(9)
+        ->and($reader->read($drawn, forOwner: true)['can_reopen'])->toBeTrue();
+});
+
+test('close avec compte et tirée : la réponse publique ne contient AUCUN nom de lot non attribué, seulement ceux qu\'un joueur a choisis', function () {
+    $reader = app(RewardsGridReader::class);
+    $grid = otherGrid($this, 'grille-un-lot-choisi');
+    fillGrid($this->workflow, $this->orga, $grid);
+    $this->workflow->draw($this->orga, $grid->refresh());
+    $claimed = $grid->lots()->orderBy('id')->first();
+    $this->workflow->assign($this->orga, $grid->refresh(), $claimed, 'Brunehaut');
+    $this->workflow->close($this->orga, $grid->refresh());
+
+    $public = $reader->read($grid->refresh());
+    $others = $grid->lots()->where('id', '!=', $claimed->id)->pluck('name')->all();
+    $json = json_encode($public, JSON_UNESCAPED_UNICODE);
+
+    expect(collect($public['lots'])->pluck('name')->filter()->all())->toBe([$claimed->name]);
+    foreach ($others as $name) {
+        expect($json)->not->toContain('"'.$name.'"');
+    }
+});
+
+test('close SANS compte et tirée : clôture définitive, la page publique révèle TOUS les lots, attribués ou non', function () {
+    $reader = app(RewardsGridReader::class);
+    $grid = $this->workflow->createAnonymous($this->type, [
+        'slug' => 'grille-anon-tiree', 'name' => 'Grille anonyme tirée', 'width' => 3, 'height' => 3,
+        'organizer_name' => 'Artifice', 'password' => 'un-bon-mot-de-passe',
+        'province_id' => $this->map['provinceA']->id,
+    ], null);
+    $actor = AnimActor::forAnonymous($grid);
+    fillGrid($this->workflow, $actor, $grid);
+    $this->workflow->draw($actor, $grid->refresh());
+    $this->workflow->assign($actor, $grid->refresh(), $grid->lots()->orderBy('id')->first(), 'Brunehaut');
+
+    // Avant la clôture : les lots non attribués restent cachés.
+    expect(collect($reader->read($grid->refresh())['lots'])->pluck('name')->filter()->count())->toBe(1);
+
+    $this->workflow->close($actor, $grid->refresh());
+
+    $names = collect($reader->read($grid->refresh())['lots'])->pluck('name');
+    expect($names->filter()->count())->toBe(9)
+        ->and($grid->refresh()->isPublic())->toBeTrue();
+});
+
+test('close SANS compte et SANS tirage : aucun nom de lot n\'est envoyé', function () {
+    $reader = app(RewardsGridReader::class);
+    $grid = $this->workflow->createAnonymous($this->type, [
+        'slug' => 'anon-sans-tirage', 'name' => 'Grille anonyme', 'width' => 3, 'height' => 3,
+        'organizer_name' => 'Artifice', 'password' => 'un-bon-mot-de-passe',
+        'province_id' => $this->map['provinceA']->id,
+    ], null);
+    $actor = AnimActor::forAnonymous($grid);
+    $this->workflow->addLot($actor, $grid, 'Lot A');
+    $this->workflow->close($actor, $grid->refresh());
+
+    expect(collect($reader->read($grid->refresh())['lots'])->pluck('name')->filter()->all())->toBe([]);
+});
+
+test('à la réouverture, les lots non réclamés sont de nouveau cachés ; ceux qu\'un joueur a choisis restent visibles', function () {
+    $reader = app(RewardsGridReader::class);
+    $grid = otherGrid($this, 'grille-rouverte');
+    fillGrid($this->workflow, $this->orga, $grid);
+    $this->workflow->draw($this->orga, $grid->refresh());
+    $claimed = $grid->lots()->first();
+    $this->workflow->assign($this->orga, $grid->refresh(), $claimed, 'Brunehaut');
+    $this->workflow->close($this->orga, $grid->refresh());
+    // Close, avec compte : le public ne voit que le lot attribué (les 8 autres ne sont pas envoyés).
+    expect(collect($reader->read($grid->refresh())['lots'])->pluck('name')->filter()->count())->toBe(1);
+
+    $this->workflow->reopen($this->orga, $grid->refresh());
+
+    $lots = collect($reader->read($grid->refresh())['lots']);
+    expect($lots->firstWhere('id', $claimed->id)['name'])->toBe($claimed->name)
+        ->and($lots->where('id', '!=', $claimed->id)->pluck('name')->filter()->all())->toBe([]);
+});
+
+// ─── Course sur le nombre de lots (G07) ──────────────────────────────────────
+
+test('un lot qui ferait dépasser la capacité est refusé et annulé, même si un autre ajout est passé entre la vérification et l\'écriture', function () {
+    $grid = rewardsGrid($this);
+    for ($i = 1; $i <= 8; $i++) {
+        $this->workflow->addLot($this->orga, $grid->refresh(), "Lot $i");
+    }
+
+    // Un second ajout simultané : une ligne de plus apparaît dès qu'on écrit le dernier lot. Avant, rien ne la voyait :
+    // la grille gardait 10 lots pour 9 cases, `filled`, et `draw()` lisait une place qui n'existe pas.
+    $intruded = false;
+    Event::listen('eloquent.creating: '.AnimRewardsList::class, function () use ($grid, &$intruded) {
+        if ($intruded) {
+            return;
+        }
+        $intruded = true;
+        DB::table('anim_rewards_lists')->insert(['grid_id' => $grid->id, 'name' => 'Intrus', 'created_at' => now(), 'updated_at' => now()]);
+    });
+
+    $e = wfRefusal(fn () => $this->workflow->addLot($this->orga, $grid->refresh(), 'Dernier'));
+
+    Event::forget('eloquent.creating: '.AnimRewardsList::class);
+    expect($intruded)->toBeTrue()
+        ->and($e->codes)->toBe(['name' => 'grid_full'])
+        ->and($grid->lots()->count())->toBeLessThanOrEqual($grid->capacity())
+        ->and($grid->refresh()->status)->toBe('incomplete');
 });
 
 // ─── Suppression ─────────────────────────────────────────────────────────────
@@ -337,7 +583,7 @@ test('403 not_owner : un autre personnage ne peut rien faire', function () {
         fn () => $this->workflow->close($this->other, $grid),
     ] as $gesture) {
         $e = wfRefusal($gesture);
-        expect($e->status)->toBe(403)->and($e->codes)->toBe(['activity' => 'not_owner']);
+        expect($e->status)->toBe(403)->and($e->codes)->toBe(['activity' => 'grid_not_owner']);
     }
 });
 

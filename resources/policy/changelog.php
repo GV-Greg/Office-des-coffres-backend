@@ -169,7 +169,7 @@ return [
     '2026-11-25-reinitialisation-mot-de-passe' => [
         'date' => '2026-11-25',
         'summary' => [
-            'fr' => "La réinitialisation du mot de passe est détaillée : le jeton du lien reçu par email est conservé haché, 60 minutes au plus, puis effacé ; choisir un nouveau mot de passe vous déconnecte de tous vos appareils et un email vous prévient du changement.",
+            'fr' => 'La réinitialisation du mot de passe est détaillée : le jeton du lien reçu par email est conservé haché, 60 minutes au plus, puis effacé ; choisir un nouveau mot de passe vous déconnecte de tous vos appareils et un email vous prévient du changement.',
             'en' => 'Password reset is now detailed: the token of the link you receive by email is kept hashed for 60 minutes at most, then erased; choosing a new password signs you out of all your devices and an email warns you of the change.',
         ],
         'substantial' => false,
@@ -192,7 +192,7 @@ return [
         'date' => '2026-11-28',
         'summary' => [
             'fr' => "Un nouvel outil, le Livre des naissances, permet au bailli d'inscrire les naissances d'animaux de sa province, et de tenir le prix de leur nourriture dans « Mon bureau ». L'Office les conserve sans limite de durée, les naissances chiffrées, lisibles du bailli, du dirigeant et des anciens titulaires pour leur période ; elles ne figurent pas dans l'export de vos données. Consultez la politique de confidentialité mise à jour pour le détail.",
-            'en' => "A new tool, the Birth Register, lets the Sheriff record the births of animals in their province, and keep the price of their food in “My desk”. The Office keeps them with no time limit, births encrypted, readable by the Sheriff, the leader and former holders for their period; they are not part of your data export. See the updated privacy policy for details.",
+            'en' => 'A new tool, the Birth Register, lets the Sheriff record the births of animals in their province, and keep the price of their food in “My desk”. The Office keeps them with no time limit, births encrypted, readable by the Sheriff, the leader and former holders for their period; they are not part of your data export. See the updated privacy policy for details.',
         ],
         'substantial' => true,
         'decided_by' => 'Greg',
@@ -202,8 +202,19 @@ return [
     '2026-12-11-journal-des-suppressions' => [
         'date' => '2026-12-11',
         'summary' => [
-            'fr' => "La durée de conservation du journal des suppressions de compte est précisée : il garde le numéro interne du compte, la date et la voie de suppression, sans adresse ni nom, pendant 180 jours.",
+            'fr' => 'La durée de conservation du journal des suppressions de compte est précisée : il garde le numéro interne du compte, la date et la voie de suppression, sans adresse ni nom, pendant 180 jours.',
             'en' => 'The retention of the account deletion log is now stated: it keeps the internal account number, the date and the deletion path, with no address or name, for 180 days.',
+        ],
+        'substantial' => false,
+        'decided_by' => 'Greg',
+    ],
+    // Grille des lots : réouverture limitée (§ Animation). NON substantielle (décision de Greg, 11/12/2026) : une précision sur une
+    // réouverture déjà possible, aucune donnée nouvelle. Le texte passe AVANT le code ; la commande refuse de l'envoyer.
+    '2026-12-11-reouverture-grille-des-lots' => [
+        'date' => '2026-12-11',
+        'summary' => [
+            'fr' => "Pour une Grille des lots créée avec un compte, la réouverture d'une grille close n'est possible que si le tirage a eu lieu et tant que vous n'avez pas créé de grille plus récente ; sa page publique ne montre alors que les lots attribués. Pour une grille créée sans compte, la clôture reste définitive et révèle tous les lots.",
+            'en' => 'For a Prize Grid created with an account, reopening a closed grid is only possible if the draw has taken place and as long as you have not created a more recent grid; its public page then only shows the assigned prizes. For a grid created without an account, closing remains final and reveals all prizes.',
         ],
         'substantial' => false,
         'decided_by' => 'Greg',

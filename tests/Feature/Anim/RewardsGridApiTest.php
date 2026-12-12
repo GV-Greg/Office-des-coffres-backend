@@ -182,7 +182,7 @@ test('plusieurs lots : seul l\'organisateur ; refusé aussi une fois la grille t
     Passport::actingAs($this->other->user);
     $this->postJson("/api/v1/rewards-grids/{$grid->id}/lots", ['names' => ['A', 'B']])
         ->assertForbidden()
-        ->assertJsonPath('codes.activity', 'not_owner');
+        ->assertJsonPath('codes.activity', 'grid_not_owner');
 
     Passport::actingAs($this->orga->user);
     $this->postJson("/api/v1/rewards-grids/{$grid->id}/lots", ['names' => ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']])->assertCreated();
@@ -251,6 +251,143 @@ test('réouverture d\'une grille close', function () {
         ->assertJsonPath('grid.status', 'confirmed');
 });
 
+/** Remplit la grille de test (3 × 3), la tire, puis la clôt. */
+function drawAndCloseGrid($test): AnimRewardsGrid
+{
+    $grid = AnimRewardsGrid::firstOrFail();
+    $test->postJson("/api/v1/rewards-grids/{$grid->id}/lots", ['names' => ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']])->assertCreated();
+    $test->postJson("/api/v1/rewards-grids/{$grid->id}/draw")->assertOk();
+    $test->postJson("/api/v1/rewards-grids/{$grid->id}/close")->assertOk();
+
+    return $grid->refresh();
+}
+
+test('grille close SANS tirage : page publique en 404, rien de dévoilé, l\'organisateur voit ses lots, pas de réouverture', function () {
+    Passport::actingAs($this->orga->user);
+    createGrid($this)->assertCreated();
+    $grid = AnimRewardsGrid::first();
+    $this->postJson("/api/v1/rewards-grids/{$grid->id}/lots", ['names' => ['A', 'B']])->assertCreated();
+
+    $this->postJson("/api/v1/rewards-grids/{$grid->id}/close")->assertOk()
+        ->assertJsonPath('grid.status', 'closed')
+        ->assertJsonPath('grid.can_reopen', false);
+
+    // Avant : une grille `closed` était publique d'office et révélait ses lots.
+    $this->getJson("/api/v1/anim/rewards-grids/{$grid->slug}")->assertNotFound()->assertJsonPath('code', 'grid_not_found');
+    $this->getJson($this->base)->assertOk()
+        ->assertJsonPath('grids.0.lots.0.name', 'A')
+        ->assertJsonPath('grids.0.can_reopen', false);
+
+    $this->postJson("/api/v1/rewards-grids/{$grid->id}/reopen")->assertStatus(422)
+        ->assertJsonPath('codes.activity', 'reopen_not_drawn')
+        ->assertJsonPath('messages.activity.fr', 'Une grille close avant son tirage ne se rouvre pas : créez-en une nouvelle.')
+        ->assertJsonPath('messages.activity.en', 'A grid closed before its draw cannot be reopened: create a new one.');
+    expect($grid->refresh()->status)->toBe('closed');
+});
+
+test('grille privée close APRÈS le tirage : publique, mais les lots non attribués ne sont PAS envoyés ; l\'organisateur voit tout ; rouvrable jusqu\'à une grille plus récente', function () {
+    Passport::actingAs($this->orga->user);
+    createGrid($this)->assertCreated();
+    $grid = drawAndCloseGrid($this);
+
+    // Règle de Greg (12/12/2026) : une grille avec compte se rouvre, ses lots non attribués ne sortent jamais vers le public.
+    $public = $this->getJson("/api/v1/anim/rewards-grids/{$grid->slug}")->assertOk();
+    expect(collect($public->json('grid.lots'))->pluck('name')->filter()->all())->toBe([]);
+    foreach (['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'] as $name) {
+        expect($public->getContent())->not->toContain('"name":"'.$name.'"');
+    }
+    $mine = collect($this->getJson($this->base)->assertOk()->json('grids.0.lots'))->pluck('name')->sort()->values()->all();
+    expect($mine)->toBe(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']);
+    $this->getJson($this->base)->assertJsonPath('grids.0.can_reopen', true);
+
+    // Une grille plus récente (la clôture libère la place) : l'ancienne n'est plus rouvrable, bouton compris.
+    $this->postJson($this->base, ['slug' => 'grille-recente', 'name' => 'Grille récente', 'width' => 3, 'height' => 3, 'province_id' => $this->map['provinceA']->id])->assertCreated();
+    $this->getJson($this->base)->assertOk()->assertJsonPath('grids.1.slug', 'grille-des-marches')->assertJsonPath('grids.1.can_reopen', false);
+
+    $this->postJson("/api/v1/rewards-grids/{$grid->id}/reopen")->assertStatus(422)
+        ->assertJsonPath('codes.activity', 'reopen_superseded')
+        ->assertJsonPath('messages.activity.fr', 'Vous avez créé une grille plus récente : celle-ci ne se rouvre plus.')
+        ->assertJsonPath('messages.activity.en', 'You have created a more recent grid: this one can no longer be reopened.');
+});
+
+test('case attribuée : l\'API refuse de la modifier ou de la vider, message FR et EN', function () {
+    Passport::actingAs($this->orga->user);
+    createGrid($this)->assertCreated();
+    $grid = AnimRewardsGrid::first();
+    $this->postJson("/api/v1/rewards-grids/{$grid->id}/lots", ['names' => ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']])->assertCreated();
+    $this->postJson("/api/v1/rewards-grids/{$grid->id}/draw")->assertOk();
+    $lotId = AnimRewardsList::first()->id;
+    $url = "/api/v1/rewards-grids/{$grid->id}/lots/{$lotId}/assign";
+    $this->patchJson($url, ['player' => 'Brunehaut'])->assertOk();
+
+    foreach (['Chlodowald', null] as $player) {
+        $this->patchJson($url, ['player' => $player])->assertStatus(422)
+            ->assertJsonPath('codes.activity', 'lot_already_assigned')
+            ->assertJsonPath('messages.activity.fr', 'Cette case est déjà attribuée : elle ne peut plus être modifiée ni vidée.')
+            ->assertJsonPath('messages.activity.en', 'This cell is already assigned: it can no longer be changed or emptied.');
+    }
+    expect(AnimRewardsList::find($lotId)->player)->toBe('Brunehaut');
+});
+
+// ─── Les cinq messages propres à la grille ────────────────────────────────────
+
+test('message « grille non trouvée » : émis par la grille, FR et EN', function () {
+    Passport::actingAs($this->orga->user);
+
+    $this->getJson('/api/v1/anim/rewards-grids/inconnue')->assertNotFound()
+        ->assertJsonPath('code', 'grid_not_found')
+        ->assertJsonPath('messages.fr', "Cette grille n'existe pas.")
+        ->assertJsonPath('messages.en', 'This grid does not exist.');
+    $this->postJson('/api/v1/rewards-grids/999999/close')->assertNotFound()->assertJsonPath('code', 'grid_not_found');
+    $this->deleteJson('/api/v1/rewards-grids/999999')->assertNotFound()->assertJsonPath('code', 'grid_not_found');
+});
+
+test('message « pas le créateur de cette grille » : émis par la grille, FR et EN', function () {
+    Passport::actingAs($this->orga->user);
+    createGrid($this)->assertCreated();
+    $grid = AnimRewardsGrid::first();
+
+    Passport::actingAs($this->other->user);
+    $this->postJson("/api/v1/rewards-grids/{$grid->id}/close")->assertForbidden()
+        ->assertJsonPath('codes.activity', 'grid_not_owner')
+        ->assertJsonPath('messages.activity.fr', "Vous n'êtes pas le créateur de cette grille.")
+        ->assertJsonPath('messages.activity.en', 'You are not the creator of this grid.');
+});
+
+test('message « tous les lots sont déjà placés » : émis par la grille, FR et EN', function () {
+    Passport::actingAs($this->orga->user);
+    createGrid($this)->assertCreated();
+    $grid = AnimRewardsGrid::first();
+    $this->postJson("/api/v1/rewards-grids/{$grid->id}/lots", ['names' => ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']])->assertCreated();
+
+    $this->postJson("/api/v1/rewards-grids/{$grid->id}/lots", ['name' => 'J'])->assertStatus(422)
+        ->assertJsonPath('codes.name', 'grid_full')
+        ->assertJsonPath('messages.name.fr', "Tous les lots sont déjà placés : la grille est pleine. Retirez un lot avant d'en ajouter un.")
+        ->assertJsonPath('messages.name.en', 'Every lot is already placed: the grid is full. Remove a lot before adding one.');
+});
+
+test('message « la grille n\'est pas prête pour le tirage » : émis par la grille, FR et EN', function () {
+    Passport::actingAs($this->orga->user);
+    createGrid($this)->assertCreated();
+    $grid = AnimRewardsGrid::first();
+    $this->postJson("/api/v1/rewards-grids/{$grid->id}/lots", ['name' => 'A'])->assertCreated();
+
+    $this->postJson("/api/v1/rewards-grids/{$grid->id}/draw")->assertStatus(422)
+        ->assertJsonPath('codes.activity', 'grid_not_filled')
+        ->assertJsonPath('messages.activity.fr', "La grille n'est pas prête pour le tirage : tous les lots doivent d'abord être ajoutés.")
+        ->assertJsonPath('messages.activity.en', 'The grid is not ready for the draw: all its lots must be added first.');
+});
+
+test('message « une grille est déjà ouverte » : émis par la grille, FR et EN', function () {
+    createGrid($this)->assertCreated();
+
+    $this->postJson($this->base, ['slug' => 'grille-deux', 'name' => 'Grille deux', 'width' => 3, 'height' => 3, 'province_id' => $this->map['provinceA']->id])
+        ->assertStatus(422)
+        ->assertJsonPath('codes.name', 'grid_already_open')
+        ->assertJsonPath('messages.name.fr', "Vous avez déjà une grille ouverte : clôturez-la avant d'en créer une autre.")
+        ->assertJsonPath('messages.name.en', 'You already have an open grid: close it before creating another one.');
+});
+
 test('suppression d\'une grille close', function () {
     Passport::actingAs($this->orga->user);
     createGrid($this)->assertCreated();
@@ -270,7 +407,7 @@ test('403 not_owner : un autre personnage ne peut rien faire', function () {
     Passport::actingAs($this->other->user);
 
     $this->postJson("/api/v1/rewards-grids/{$grid->id}/lots", ['name' => 'X'])->assertStatus(403)
-        ->assertJsonPath('codes.activity', 'not_owner');
+        ->assertJsonPath('codes.activity', 'grid_not_owner');
     $this->postJson("/api/v1/rewards-grids/{$grid->id}/draw")->assertStatus(403);
     $this->postJson("/api/v1/rewards-grids/{$grid->id}/close")->assertStatus(403);
     $this->deleteJson("/api/v1/rewards-grids/{$grid->id}")->assertStatus(403);

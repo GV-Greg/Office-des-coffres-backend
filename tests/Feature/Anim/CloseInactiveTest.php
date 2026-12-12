@@ -168,6 +168,90 @@ test('un lot ajouté plus tard relance l\'horloge des 30 jours d\'une grille', f
     expect($grid->refresh()->status)->not->toBe(AnimRewardsGrid::CLOSED);
 });
 
+/** Une grille complète et TIRÉE (donc confirmée) il y a $days jours, privée ou sans compte ; retourne aussi l'acteur. */
+function confirmedGridDaysAgo($test, int $days, string $slug, bool $anonymous): array
+{
+    $workflow = app(RewardsGridWorkflow::class);
+    $type = AnimActivityType::where('key', 'rewards')->firstOrFail();
+    $now = Carbon::now();
+    Carbon::setTestNow($now->copy()->subDays($days));
+    $data = ['slug' => $slug, 'name' => ucfirst($slug), 'width' => 3, 'height' => 3, 'province_id' => $test->map['provinceA']->id];
+    if ($anonymous) {
+        $grid = $workflow->createAnonymous($type, $data + ['organizer_name' => 'Artifice', 'password' => 'un-bon-mot-de-passe'], hash('sha256', $slug));
+        $actor = AnimActor::forAnonymous($grid);
+    } else {
+        $owner = mandatePlayer($test->map['cityA']);
+        $grid = $workflow->create($owner, $type, $data);
+        $actor = $owner;
+    }
+    for ($i = 1; $i <= 9; $i++) {
+        $workflow->addLot($actor, $grid->refresh(), "Lot $i");
+    }
+    $workflow->draw($actor, $grid->refresh());
+    Carbon::setTestNow($now);
+
+    return [$grid->refresh(), $actor];
+}
+
+test('attribuer une case compte comme une action : elle relance l\'horloge des 30 jours (avec et sans compte)', function (bool $anonymous) {
+    atGameTime('2026-11-11 09:00');
+    [$grid, $actor] = confirmedGridDaysAgo($this, 40, $anonymous ? 'attrib-anon' : 'attrib-privee', $anonymous);
+    atGameTime('2026-11-06 09:00'); // il y a 5 jours
+    app(RewardsGridWorkflow::class)->assign($actor, $grid, $grid->lots()->orderBy('id')->first(), 'Brunehaut');
+    atGameTime('2026-11-11 09:00');
+
+    $this->artisan('anim:close-inactive')->assertSuccessful();
+
+    expect($grid->refresh()->status)->toBe(AnimRewardsGrid::CONFIRMED);
+})->with(['avec compte' => [false], 'sans compte' => [true]]);
+
+test('marquer « remis » compte comme une action : il relance l\'horloge des 30 jours (avec et sans compte)', function (bool $anonymous) {
+    atGameTime('2026-11-11 09:00');
+    [$grid, $actor] = confirmedGridDaysAgo($this, 40, $anonymous ? 'remis-anon' : 'remis-privee', $anonymous);
+    $lot = $grid->lots()->orderBy('id')->first();
+    atGameTime('2026-11-02 09:00'); // l'attribution
+    app(RewardsGridWorkflow::class)->assign($actor, $grid, $lot, 'Brunehaut');
+    atGameTime('2026-11-08 09:00'); // « remis », 6 jours plus tard
+    app(RewardsGridWorkflow::class)->markTaken($actor, $grid->refresh(), $lot->refresh(), true);
+
+    // 29 jours après « remis » (mais 35 après l'attribution) : sans ce geste dans l'horloge, la grille serait close.
+    atGameTime('2026-12-07 09:00');
+    $this->artisan('anim:close-inactive')->assertSuccessful();
+    expect($grid->refresh()->status)->toBe(AnimRewardsGrid::CONFIRMED);
+
+    // 31 jours après « remis » : plus rien depuis, elle se clôt.
+    atGameTime('2026-12-09 09:00');
+    $this->artisan('anim:close-inactive')->assertSuccessful();
+    expect($grid->refresh()->status)->toBe(AnimRewardsGrid::CLOSED);
+})->with(['avec compte' => [false], 'sans compte' => [true]]);
+
+test('un « remis » qui ne change rien n\'écrit rien : il ne relance pas l\'horloge des 30 jours', function () {
+    atGameTime('2026-11-11 09:00');
+    [$grid, $actor] = confirmedGridDaysAgo($this, 40, 'remis-repete', false);
+    $lot = $grid->lots()->orderBy('id')->first();
+    atGameTime('2026-11-02 09:00');
+    app(RewardsGridWorkflow::class)->assign($actor, $grid, $lot, 'Brunehaut');
+    atGameTime('2026-11-08 09:00'); // le vrai « remis »
+    app(RewardsGridWorkflow::class)->markTaken($actor, $grid->refresh(), $lot->refresh(), true);
+    atGameTime('2026-11-30 09:00'); // le même geste renvoyé (un double envoi) : rien ne change, rien n'est écrit
+    app(RewardsGridWorkflow::class)->markTaken($actor, $grid->refresh(), $lot->refresh(), true);
+
+    // 31 jours après le vrai « remis » : le double envoi n'a pas relancé l'horloge, la grille se clôt.
+    atGameTime('2026-12-09 09:00');
+    $this->artisan('anim:close-inactive')->assertSuccessful();
+
+    expect($grid->refresh()->status)->toBe(AnimRewardsGrid::CLOSED);
+});
+
+test('une grille confirmée sans aucune action depuis 31 jours est close (contrôle des deux tests ci-dessus)', function () {
+    atGameTime('2026-11-11 09:00');
+    [$grid] = confirmedGridDaysAgo($this, 31, 'controle-confirmee', false);
+
+    $this->artisan('anim:close-inactive')->assertSuccessful();
+
+    expect($grid->refresh()->status)->toBe(AnimRewardsGrid::CLOSED);
+});
+
 test('la même passe traite Décode le code ET la Grille des lots, et le dit', function () {
     atGameTime('2026-11-11 09:00');
     $decode = launchedDaysAgo($this, 31, 'Vieille décode');

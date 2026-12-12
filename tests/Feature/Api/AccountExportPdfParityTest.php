@@ -293,9 +293,10 @@ test('les trois explications de fin figurent dans les deux langues du PDF, et le
         }
     }
 
-    // Les textes d'avant la source unique, mot pour mot : le JSON n'a pas changé d'un octet.
+    // Les textes d'avant la source unique, mot pour mot, sauf « modules accessibles sans compte » (vocabulaire du 12/12/2026, qui remplace
+    // « modules publics ») : le JSON n'a pas changé d'un octet par la source unique.
     expect($data['not_included'])->toBe([
-        'browser_storage' => 'Vos préférences (thème, langue, consentement) et vos saisies dans les modules publics (Bilan des mines, Guet) sont conservées dans votre navigateur uniquement — elles ne sont pas transmises à nos serveurs et n\'apparaissent donc pas ici. / Your preferences (theme, language, consent) and your entries in the public modules (Mine Balance, Watch) are stored in your browser only — they are not sent to our servers and therefore do not appear here.',
+        'browser_storage' => 'Vos préférences (thème, langue, consentement) et vos saisies dans les modules accessibles sans compte (Bilan des mines, Guet) sont conservées dans votre navigateur uniquement — elles ne sont pas transmises à nos serveurs et n\'apparaissent donc pas ici. / Your preferences (theme, language, consent) and your entries in the modules available without an account (Mine Balance, Watch) are stored in your browser only — they are not sent to our servers and therefore do not appear here.',
         'shared_data' => 'Les réglages et l\'inventaire de la ville ou de la province que vous gérez (maire, commissaire au commerce), ainsi que les naissances et les prix de la nourriture du Livre des naissances, appartiennent à la collectivité, pas à vous : ils n\'apparaissent pas ici. / The settings and inventory of the city or province you manage (mayor, Trade Minister), and the births and food prices of the Birth Register, belong to the community, not to you: they do not appear here.',
         'credentials' => 'Votre mot de passe (stocké sous forme hachée, non réversible) et vos jetons de connexion sont exclus de cet export pour votre sécurité. / Your password (stored as a hash, non-reversible) and your login tokens are excluded from this export for your security.',
     ]);
