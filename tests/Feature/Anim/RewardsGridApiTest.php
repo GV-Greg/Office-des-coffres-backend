@@ -285,13 +285,19 @@ test('grille close SANS tirage : page publique en 404, rien de dévoilé, l\'org
     expect($grid->refresh()->status)->toBe('closed');
 });
 
-test('grille close APRÈS le tirage : publique et tout est révélé ; rouvrable jusqu\'à une grille plus récente', function () {
+test('grille privée close APRÈS le tirage : publique, mais les lots non attribués ne sont PAS envoyés ; l\'organisateur voit tout ; rouvrable jusqu\'à une grille plus récente', function () {
     Passport::actingAs($this->orga->user);
     createGrid($this)->assertCreated();
     $grid = drawAndCloseGrid($this);
 
-    $names = collect($this->getJson("/api/v1/anim/rewards-grids/{$grid->slug}")->assertOk()->json('grid.lots'))->pluck('name');
-    expect($names->filter()->count())->toBe(9);
+    // Règle de Greg (12/12/2026) : une grille avec compte se rouvre, ses lots non attribués ne sortent jamais vers le public.
+    $public = $this->getJson("/api/v1/anim/rewards-grids/{$grid->slug}")->assertOk();
+    expect(collect($public->json('grid.lots'))->pluck('name')->filter()->all())->toBe([]);
+    foreach (['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'] as $name) {
+        expect($public->getContent())->not->toContain('"name":"'.$name.'"');
+    }
+    $mine = collect($this->getJson($this->base)->assertOk()->json('grids.0.lots'))->pluck('name')->sort()->values()->all();
+    expect($mine)->toBe(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']);
     $this->getJson($this->base)->assertJsonPath('grids.0.can_reopen', true);
 
     // Une grille plus récente (la clôture libère la place) : l'ancienne n'est plus rouvrable, bouton compris.

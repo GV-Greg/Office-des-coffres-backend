@@ -193,8 +193,12 @@ class RewardsGridWorkflow
         }
 
         DB::transaction(function () use ($grid, $lot) {
-            // Même verrou que l'ajout : le statut se déduit d'un compte que personne ne change entre-temps.
+            // Même verrou que l'ajout : le statut se déduit d'un compte que personne ne change entre-temps. Il est relu APRÈS le verrou :
+            // un tirage passé entre la vérification d'en haut et ici ne doit pas être défait par un retrait (la grille repasserait à `incomplete`).
             $locked = AnimRewardsGrid::query()->lockForUpdate()->findOrFail($grid->id);
+            if (! $locked->isEditable()) {
+                throw MandateRefusal::make('activity', 'anim.api.grid_not_editable');
+            }
             $lot->delete();
             $this->updateStatusAfterLotChange($locked);
         });
@@ -214,8 +218,15 @@ class RewardsGridWorkflow
         }
 
         return DB::transaction(function () use ($grid) {
-            $lots = $grid->lots()->orderBy('id')->get();
-            $places = range(1, $grid->capacity());
+            // Même verrou que l'ajout et le retrait d'un lot : le statut est relu APRÈS le verrou, donc un retrait simultané ne peut pas
+            // laisser un tirage sur une grille à qui il manque un lot, ni un second tirage défaire le premier.
+            $locked = AnimRewardsGrid::query()->lockForUpdate()->findOrFail($grid->id);
+            if ($locked->status !== AnimRewardsGrid::FILLED) {
+                throw MandateRefusal::make('activity', 'anim.api.grid_not_filled');
+            }
+
+            $lots = $locked->lots()->orderBy('id')->get();
+            $places = range(1, $locked->capacity());
             shuffle($places);
 
             foreach ($lots as $i => $lot) {
@@ -223,7 +234,7 @@ class RewardsGridWorkflow
             }
 
             $now = Carbon::now();
-            $grid->forceFill([
+            $locked->forceFill([
                 'status' => AnimRewardsGrid::CONFIRMED,
                 'drawn_at' => $now,
                 'confirmed_at' => $now,
@@ -352,13 +363,15 @@ class RewardsGridWorkflow
     }
 
     /**
-     * Dernière action connue : la plus récente parmi la création d'un lot, le tirage et la dernière modification de
-     * la grille. Une réouverture relance donc l'horloge des 30 jours.
+     * Dernière action connue : la plus récente parmi la dernière écriture d'un lot, le tirage et la dernière modification
+     * de la grille. Un lot écrit, c'est un ajout, le tirage (sa case), une ATTRIBUTION ou un « remis / non remis » : tous
+     * comptent comme une action pour les 30 jours, dans les deux modes (décision de Greg, 12/12/2026 — avant, seuls
+     * l'ajout et le tirage la relançaient). Une réouverture relance aussi l'horloge.
      */
     public function lastActionAt(AnimRewardsGrid $grid): Carbon
     {
-        // `max('created_at')` rend une chaîne : en Carbon, sinon la plus récente pourrait sortir en texte (et `lessThan()` n'existerait pas).
-        $lastLot = $grid->lots()->max('created_at');
+        // `max('updated_at')` rend une chaîne : en Carbon, sinon la plus récente pourrait sortir en texte (et `lessThan()` n'existerait pas).
+        $lastLot = $grid->lots()->max('updated_at');
 
         return collect([$lastLot ? Carbon::parse($lastLot) : null, $grid->drawn_at, $grid->updated_at, $grid->created_at])
             ->filter()

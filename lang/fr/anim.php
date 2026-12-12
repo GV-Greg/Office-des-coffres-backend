@@ -43,7 +43,7 @@ return [
         'secret_not_open' => "Ce coffre n'est plus à percer, ou n'appartient pas à cette activité.",
         'combination_invalid' => 'Une combinaison compte exactement cinq chiffres.',
         'reset_invalid' => "Ce lien n'est plus valable : demandez-en un nouveau.",
-        'reset_unavailable' => 'Aucun lien ne peut être émis pour cette activité (privée ou close).',
+        'reset_unavailable' => 'Aucun lien ne peut être émis pour cette activité (créée avec un compte, ou close).',
         'email_confirm_invalid' => "Cette adresse ne peut pas être confirmée : le lien est périmé ou l'activité n'existe plus.",
     ],
 

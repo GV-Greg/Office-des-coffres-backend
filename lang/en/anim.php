@@ -43,7 +43,7 @@ return [
         'secret_not_open' => 'This chest can no longer be cracked, or does not belong to this activity.',
         'combination_invalid' => 'A combination is exactly five digits.',
         'reset_invalid' => 'This link is no longer valid: ask for a new one.',
-        'reset_unavailable' => 'No link can be issued for this activity (private or closed).',
+        'reset_unavailable' => 'No link can be issued for this activity (created with an account, or closed).',
         'email_confirm_invalid' => 'This address cannot be confirmed: the link has expired or the activity no longer exists.',
     ],
 

@@ -185,6 +185,31 @@ test('draw refusé si la grille n\'est pas remplie', function () {
     expect($e->codes)->toBe(['activity' => 'grid_not_filled']);
 });
 
+// Deux onglets : le second a lu la grille « filled » AVANT que le premier ne tire. Le statut est relu sous le verrou (le gardien, 12/12).
+test('un retrait lancé sur une grille lue avant un tirage est refusé : la grille tirée reste tirée', function () {
+    $grid = fillGrid($this->workflow, $this->orga, rewardsGrid($this));
+    $stale = AnimRewardsGrid::findOrFail($grid->id); // lue « filled »
+    $this->workflow->draw($this->orga, $grid->refresh());
+
+    $e = wfRefusal(fn () => $this->workflow->removeLot($this->orga, $stale, $stale->lots()->first()));
+
+    expect($e->codes)->toBe(['activity' => 'grid_not_editable'])
+        ->and($grid->refresh()->status)->toBe('confirmed')
+        ->and($grid->lots()->count())->toBe(9);
+});
+
+test('un second tirage lancé sur une grille lue avant le premier est refusé : les places ne sont pas retirées au sort', function () {
+    $grid = fillGrid($this->workflow, $this->orga, rewardsGrid($this));
+    $stale = AnimRewardsGrid::findOrFail($grid->id); // lue « filled »
+    $this->workflow->draw($this->orga, $grid->refresh());
+    $places = $grid->lots()->orderBy('id')->pluck('place')->all();
+
+    $e = wfRefusal(fn () => $this->workflow->draw($this->orga, $stale));
+
+    expect($e->codes)->toBe(['activity' => 'grid_not_filled'])
+        ->and($grid->lots()->orderBy('id')->pluck('place')->all())->toBe($places);
+});
+
 // ─── Assignation ─────────────────────────────────────────────────────────────
 
 test('assign : une case libre reçoit un joueur, seulement en confirmed', function () {
@@ -388,7 +413,7 @@ test('la clôture libère la place « une grille ouverte par personnage »', fun
     expect(otherGrid($this, 'grille-deux')->status)->toBe('new');
 });
 
-test('une grille close SANS tirage n\'est jamais publique et ne révèle aucun lot ; après un tirage, la clôture révèle tout', function () {
+test('une grille close SANS tirage n\'est jamais publique et ne révèle aucun lot ; AVEC compte et tirée, le public ne voit que les lots attribués', function () {
     $reader = app(RewardsGridReader::class);
 
     // Close sans tirage : des lots, mais rien de public.
@@ -404,13 +429,70 @@ test('une grille close SANS tirage n\'est jamais publique et ne révèle aucun l
         ->and(collect($reader->read($undrawn, forOwner: true)['lots'])->pluck('name')->all())->toBe(['A', 'B', 'C', 'D'])
         ->and($reader->read($undrawn, forOwner: true)['can_reopen'])->toBeFalse();
 
-    // Close après le tirage : publique, tous les lots révélés, rouvrable (la plus récente est celle-ci).
+    // Close après le tirage, AVEC compte : publique et rouvrable, mais ses lots non attribués ne sont PAS envoyés (décision de
+    // Greg, 12/12/2026) : la réouverture ne pourrait pas les « recacher ». L'organisateur, lui, voit tout.
     $drawn = closedDrawnGrid($this, 'grille-tiree');
     $names = collect($reader->read($drawn)['lots'])->pluck('name');
 
     expect($drawn->isPublic())->toBeTrue()
-        ->and($names->filter()->count())->toBe(9)
+        ->and($names->filter()->count())->toBe(0)
+        ->and(collect($reader->read($drawn, forOwner: true)['lots'])->pluck('name')->filter()->count())->toBe(9)
         ->and($reader->read($drawn, forOwner: true)['can_reopen'])->toBeTrue();
+});
+
+test('close avec compte et tirée : la réponse publique ne contient AUCUN nom de lot non attribué, seulement ceux qu\'un joueur a choisis', function () {
+    $reader = app(RewardsGridReader::class);
+    $grid = otherGrid($this, 'grille-un-lot-choisi');
+    fillGrid($this->workflow, $this->orga, $grid);
+    $this->workflow->draw($this->orga, $grid->refresh());
+    $claimed = $grid->lots()->orderBy('id')->first();
+    $this->workflow->assign($this->orga, $grid->refresh(), $claimed, 'Brunehaut');
+    $this->workflow->close($this->orga, $grid->refresh());
+
+    $public = $reader->read($grid->refresh());
+    $others = $grid->lots()->where('id', '!=', $claimed->id)->pluck('name')->all();
+    $json = json_encode($public, JSON_UNESCAPED_UNICODE);
+
+    expect(collect($public['lots'])->pluck('name')->filter()->all())->toBe([$claimed->name]);
+    foreach ($others as $name) {
+        expect($json)->not->toContain('"'.$name.'"');
+    }
+});
+
+test('close SANS compte et tirée : clôture définitive, la page publique révèle TOUS les lots, attribués ou non', function () {
+    $reader = app(RewardsGridReader::class);
+    $grid = $this->workflow->createAnonymous($this->type, [
+        'slug' => 'grille-anon-tiree', 'name' => 'Grille anonyme tirée', 'width' => 3, 'height' => 3,
+        'organizer_name' => 'Artifice', 'password' => 'un-bon-mot-de-passe',
+        'province_id' => $this->map['provinceA']->id,
+    ], null);
+    $actor = AnimActor::forAnonymous($grid);
+    fillGrid($this->workflow, $actor, $grid);
+    $this->workflow->draw($actor, $grid->refresh());
+    $this->workflow->assign($actor, $grid->refresh(), $grid->lots()->orderBy('id')->first(), 'Brunehaut');
+
+    // Avant la clôture : les lots non attribués restent cachés.
+    expect(collect($reader->read($grid->refresh())['lots'])->pluck('name')->filter()->count())->toBe(1);
+
+    $this->workflow->close($actor, $grid->refresh());
+
+    $names = collect($reader->read($grid->refresh())['lots'])->pluck('name');
+    expect($names->filter()->count())->toBe(9)
+        ->and($grid->refresh()->isPublic())->toBeTrue();
+});
+
+test('close SANS compte et SANS tirage : aucun nom de lot n\'est envoyé', function () {
+    $reader = app(RewardsGridReader::class);
+    $grid = $this->workflow->createAnonymous($this->type, [
+        'slug' => 'anon-sans-tirage', 'name' => 'Grille anonyme', 'width' => 3, 'height' => 3,
+        'organizer_name' => 'Artifice', 'password' => 'un-bon-mot-de-passe',
+        'province_id' => $this->map['provinceA']->id,
+    ], null);
+    $actor = AnimActor::forAnonymous($grid);
+    $this->workflow->addLot($actor, $grid, 'Lot A');
+    $this->workflow->close($actor, $grid->refresh());
+
+    expect(collect($reader->read($grid->refresh())['lots'])->pluck('name')->filter()->all())->toBe([]);
 });
 
 test('à la réouverture, les lots non réclamés sont de nouveau cachés ; ceux qu\'un joueur a choisis restent visibles', function () {
@@ -421,7 +503,8 @@ test('à la réouverture, les lots non réclamés sont de nouveau cachés ; ceux
     $claimed = $grid->lots()->first();
     $this->workflow->assign($this->orga, $grid->refresh(), $claimed, 'Brunehaut');
     $this->workflow->close($this->orga, $grid->refresh());
-    expect(collect($reader->read($grid->refresh())['lots'])->pluck('name')->filter()->count())->toBe(9);
+    // Close, avec compte : le public ne voit que le lot attribué (les 8 autres ne sont pas envoyés).
+    expect(collect($reader->read($grid->refresh())['lots'])->pluck('name')->filter()->count())->toBe(1);
 
     $this->workflow->reopen($this->orga, $grid->refresh());
 
