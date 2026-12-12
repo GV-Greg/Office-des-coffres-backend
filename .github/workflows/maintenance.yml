@@ -69,3 +69,53 @@ jobs:
           MAINTENANCE_SECRET: ${{ secrets.MAINTENANCE_SECRET }}
           ACTION: ${{ inputs.action }}
         run: ./scripts/maintenance.sh "$ACTION"
+
+      # Les sondes du déploiement (origine canonique, CORS, routes) : un déploiement qui laisse l'Office fermé les saute (un site
+      # fermé répond 503 partout) ; c'est donc la réouverture à la main qui les lance (corrections du contrôleur, lot 4, Q16).
+      # Mêmes scripts que deploy.yml. Origine et CORS font échouer le travail (le fichier est déjà retiré : l'Office est
+      # ouvert, l'échec dit qu'il l'est mal) ; les routes n'avertissent que, comme au déploiement.
+      - name: Sonder l'origine canonique (réouverture)
+        if: inputs.action == 'up'
+        run: bash scripts/probe-origin.sh
+
+      - name: Sonder la restriction CORS de l'API (réouverture)
+        if: inputs.action == 'up'
+        run: bash scripts/probe-cors.sh
+
+      - name: Sonder les routes de l'API (réouverture)
+        id: routes
+        if: inputs.action == 'up'
+        # Le script écrit lui-même l'avertissement et la phrase juste (`advice`) ; il ne fait pas échouer le travail.
+        run: |
+          bash scripts/probe-routes.sh || true
+
+      # Même alerte que le déploiement (même secret GitHub, déclaré ici aussi : décision de Greg, 12/12/2026). Une seule ligne : les routes en écart et la
+      # phrase juste, sans nom de machine ni corps de réponse.
+      - name: Alerter le salon admin/mod (routes qui ne répondent pas, réouverture)
+        if: inputs.action == 'up' && steps.routes.outputs.failed != ''
+        continue-on-error: true
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          DISCORD_ADMIN_WEBHOOK_URL: ${{ secrets.DISCORD_ADMIN_WEBHOOK_URL }}
+          ROUTES_FAILED: ${{ steps.routes.outputs.failed }}
+          ROUTES_ADVICE: ${{ steps.routes.outputs.advice }}
+        with:
+          script: |
+            const webhook = process.env.DISCORD_ADMIN_WEBHOOK_URL
+            if (!webhook) { core.info('DISCORD_ADMIN_WEBHOOK_URL non configuré — alerte ignorée.'); return }
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
+            const body = {
+              content: `⚠️ **Office des coffres — backend** : après la réouverture de l'Office, des routes de l'API ne répondent pas comme prévu.`,
+              embeds: [{
+                color: 0xF59E0B,
+                description: `${process.env.ROUTES_FAILED}`.slice(0, 1500),
+                url: runUrl,
+                fields: [{ name: 'À faire', value: `${process.env.ROUTES_ADVICE || 'Voir le journal du run.'}`.slice(0, 1000) }, { name: 'Run', value: runUrl }]
+              }]
+            }
+            try {
+              const res = await fetch(webhook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+              if (!res.ok) core.warning(`Discord a répondu ${res.status}`)
+            } catch (err) {
+              core.warning(`Alerte Discord admin échouée: ${err.message}`)
+            }

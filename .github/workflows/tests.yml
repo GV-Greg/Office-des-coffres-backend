@@ -62,7 +62,12 @@ jobs:
       - name: Build Vite assets (admin Blade views)
         run: npm ci && npm run build
 
+      # `.env.example` déclare APP_ENV=production (le fichier de référence est celui de la prod) : `key:generate` y est REFUSÉE
+      # (AppServiceProvider, corrections du contrôleur, lot 4). Ce poste jetable n'a pas de clé à protéger : l'environnement
+      # n'est changé que pour cette étape, jamais dans le fichier.
       - name: Generate app key
+        env:
+          APP_ENV: local
         run: php artisan key:generate
 
       - name: Run tests
@@ -129,7 +134,12 @@ jobs:
       - name: Install PHP dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
+      # `.env.example` déclare APP_ENV=production (le fichier de référence est celui de la prod) : `key:generate` y est REFUSÉE
+      # (AppServiceProvider, corrections du contrôleur, lot 4). Ce poste jetable n'a pas de clé à protéger : l'environnement
+      # n'est changé que pour cette étape, jamais dans le fichier.
       - name: Generate app key
+        env:
+          APP_ENV: local
         run: php artisan key:generate
 
       # Même jeu de caractères que la base de prod (utf8mb4_unicode_ci) : le service ne prend pas

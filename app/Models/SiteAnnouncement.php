@@ -58,12 +58,31 @@ class SiteAnnouncement extends Model
         'maintenance_ends_at' => ['end_held_at', 'end_attempted_at', 'end_notified_at'],
     ];
 
-    /** Une annonce reprogrammée (début ou fin déplacés vers une heure future) réarme le message concerné. */
+    /**
+     * Une annonce reprogrammée (début ou fin déplacés vers une heure future) réarme le message concerné.
+     *
+     * Une annonce RÉUTILISÉE réarme les deux messages (corrections du contrôleur, lot 4, constat G01) : son cycle précédent
+     * est achevé (réouverture envoyée) et l'administrateur déplace le début ET la fin, même avec un début qui n'est pas
+     * strictement futur (« maintenant »). Sans cela, l'ancienne marque de début restait, la fermeture ne partait jamais et la
+     * réouverture partait seule. Une simple prolongation (fin déplacée, début intact, ou cycle pas encore achevé) ne
+     * renvoie pas la fermeture.
+     */
     protected static function booted(): void
     {
         static::saving(function (self $announcement) {
+            $rearm = [];
+            foreach (array_keys(self::NOTIFICATION_MARKS) as $column) {
+                $rearm[$column] = $announcement->isDirty($column) && $announcement->{$column}?->isFuture();
+            }
+
+            // Lu avant d'effacer les marques de fin : sans la colonne (avant `migrate`), le cycle n'est jamais « achevé ».
+            $cycleWasOver = ($announcement->getAttributes()['end_notified_at'] ?? null) !== null;
+            if ($rearm['maintenance_ends_at'] && $cycleWasOver && $announcement->isDirty('maintenance_starts_at')) {
+                $rearm['maintenance_starts_at'] = true;
+            }
+
             foreach (self::NOTIFICATION_MARKS as $column => $marks) {
-                if (! $announcement->isDirty($column) || ! $announcement->{$column}?->isFuture()) {
+                if (! $rearm[$column]) {
                     continue;
                 }
                 foreach ($marks as $mark) {

@@ -115,6 +115,7 @@ return [
             'decode' => 'Fermeture des activités d\'Animation (Décode le code, Grille des lots) sans action depuis 30 jours',
             'decode_purge' => 'Suppression des résumés des activités d\'Animation (Décode le code, Grille des lots) sans compte, closes depuis 5 ans',
             'customs' => 'Inactivité des douaniers (avis à 7 jours puis fin d\'accès sans trio connu ; signalement au trio sinon)',
+            'policy_recipients' => 'Effacement de la trace des e-mails de politique, 30 jours après la clôture de l\'entrée',
         ],
     ],
 

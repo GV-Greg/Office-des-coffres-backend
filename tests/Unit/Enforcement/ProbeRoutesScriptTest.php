@@ -94,6 +94,90 @@ test('un 503 qui persiste : le type, Retry-After et le titre de la page — jama
         ->not->toContain('SERVEURSECRET')->not->toContain('X-Compte')->not->toContain('compte123')->not->toContain('/home/');
 });
 
+test('une page HTML inattendue : les NOMS des en-têtes sont journalisés, jamais leurs valeurs ni Server', function () {
+    $result = runRoutesProbe(['POST auth/register 422'], ['auth/register' => ['503|text/html||<title>Page de contrôle</title>']]);
+
+    expect($result['out'])->toContain('en-têtes=content-type,x-compte')
+        ->not->toContain('compte123')->not->toContain('SERVEURSECRET')->not->toMatch('/en-têtes=[^\n]*server/');
+});
+
+test('une réponse JSON de l\'application ne journalise pas de noms d\'en-têtes', function () {
+    $result = runRoutesProbe(['POST auth/register 422'], ['auth/register' => ['500|application/json||{"message":"Server Error"}']]);
+
+    expect($result['out'])->not->toContain('en-têtes=');
+});
+
+test('une page HTML en 503 qui se lève à la seconde passe : aucune alerte, la sonde réussit', function () {
+    // Trois essais de la première passe en 503 HTML, puis le 422 normal à la passe suivante (le cas du 12/12/2026).
+    $html = '503|text/html||<title>Page de contrôle</title>';
+    $result = runRoutesProbe(['POST auth/register 422', 'GET map 200'], [
+        'auth/register' => [$html, $html, $html, '422|application/json||{}'],
+        'map' => ['200|application/json||{}'],
+    ]);
+
+    expect($result['code'])->toBe(0)
+        ->and($result['out'])->toContain('KO  POST auth/register → 503 (attendu 422)')
+        ->toContain('passe 2 dans 90 s')
+        ->toContain('OK  POST auth/register → 422 (passe 2)')
+        ->toContain('le blocage était passager')
+        ->toContain('2 routes répondent le code attendu')
+        ->and($result['github'])->toBe('');
+});
+
+test('une page HTML en 503 qui reste : trois passes, puis l\'alerte dit « page HTML », sans le conseil route:cache', function () {
+    $result = runRoutesProbe(['POST auth/register 422'], ['auth/register' => ['503|text/html||<title>Page de contrôle</title>']]);
+
+    expect($result['code'])->toBe(1)
+        ->and($result['out'])->toContain('passe 2 dans 90 s')->toContain('passe 3 dans 90 s')->not->toContain('passe 4')
+        ->and($result['github'])->toContain('failed=POST auth/register (503, page HTML au lieu de 422)')
+        ->toContain('advice=Des routes ne sont pas vérifiées')
+        ->toContain('une page HTML a répondu à la place de l\'application')->toContain('Relancez « bash scripts/probe-routes.sh » plus tard')
+        ->not->toContain('route:cache');
+});
+
+test('un 503 JSON, un 429, un 502 ou aucune réponse qui restent : routes « non vérifiées », sans page HTML ni route:cache', function () {
+    foreach (['503|application/json|30|{"message":"x"}', '429|application/json||{}', '502|text/plain||bad', '000|||'] as $line) {
+        $result = runRoutesProbe(['POST auth/register 422'], ['auth/register' => [$line]]);
+
+        expect($result['code'])->toBe(1, $line)
+            ->and($result['out'])->toContain('passe 3 dans 90 s')
+            ->and($result['github'])->toContain('advice=Des routes ne sont pas vérifiées')
+            ->not->toContain('page HTML')->not->toContain('route:cache');
+    }
+});
+
+test('un code inattendu qui n\'est pas un blocage passager (500) n\'est pas rejoué et renvoie au journal', function () {
+    $result = runRoutesProbe(['POST auth/register 422'], ['auth/register' => ['500|application/json||{"message":"Server Error"}']]);
+
+    expect($result['out'])->not->toContain('passe 2')
+        ->and($result['github'])->toContain('failed=POST auth/register (500 au lieu de 422)')
+        ->toContain('advice=Une route répond autre chose que prévu : voir le journal du travail.')
+        ->not->toContain('route:cache')->not->toContain('ne sont pas vérifiées');
+});
+
+test('un 404 garde le conseil route:cache et n\'est jamais rejoué', function () {
+    $result = runRoutesProbe(['GET nouvelle-route 401', 'GET map 200'], [
+        'nouvelle-route' => ['404|application/json||{"message":"Not Found"}'],
+        'map' => ['200|application/json||{}'],
+    ]);
+
+    expect($result['code'])->toBe(1)
+        ->and($result['out'])->not->toContain('passe 2')->not->toContain('essai 1')
+        ->and($result['github'])->toContain('failed=GET nouvelle-route (404 au lieu de 401)')
+        ->toContain('advice=Une route répond 404 : si ce déploiement ajoute des routes, lancez « php artisan route:cache » en SSH')
+        ->not->toContain('page HTML');
+});
+
+test('un 404 et une page HTML ensemble : les deux phrases, chacune pour sa route', function () {
+    $result = runRoutesProbe(['GET nouvelle-route 401', 'POST auth/register 422'], [
+        'nouvelle-route' => ['404|application/json||{}'],
+        'auth/register' => ['503|text/html||<title>Page de contrôle</title>'],
+    ]);
+
+    expect($result['github'])->toContain('failed=GET nouvelle-route (404 au lieu de 401), POST auth/register (503, page HTML au lieu de 422)')
+        ->toContain('route:cache')->toContain('page HTML');
+});
+
 test('un 503 JSON de l\'application : le début du corps est donné, les chemins du compte masqués', function () {
     $json = '{"message":"Server Error","file":"/home/compte123/sites/odc/back/app/X.php"}';
     $result = runRoutesProbe(['POST auth/register 422'], ['auth/register' => ["503|application/json|30|{$json}"]]);
@@ -111,13 +195,14 @@ test('une route neuve en 404 (route:cache pas encore lancé) : écart signalé a
         ->not->toContain('essai 1'); // un 404 n'est pas rejoué
 });
 
-test('ce qui part sur Discord (failed) ne porte que le code : aucun détail de la réponse', function () {
+test('ce qui part sur Discord (failed, advice) ne porte que des codes et des phrases : aucun détail de la réponse', function () {
     $result = runRoutesProbe(['POST auth/register 422', 'GET map 200'], [
         'auth/register' => ['503|text/html||<title>503 Service Unavailable</title>'],
         'map' => ['200|application/json||{}'],
     ]);
 
-    expect($result['github'])->toBe("failed=POST auth/register (503 au lieu de 422)\n");
+    expect($result['github'])->toStartWith("failed=POST auth/register (503, page HTML au lieu de 422)\nadvice=")
+        ->not->toContain('Service Unavailable')->not->toContain('SERVEURSECRET')->not->toContain('compte123')->not->toContain('x-compte');
 });
 
 test('un corps vide ou un type absent n\'arrête pas la sonde', function () {

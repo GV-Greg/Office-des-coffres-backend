@@ -24,6 +24,16 @@ use Throwable;
  * Refuse : une entrée inconnue, mal formée, non substantielle (désignée par son id), ou déjà envoyée.
  * Destinataires : les comptes à l'email VÉRIFIÉ seulement (§4.2). Un envoi groupé est irréversible :
  * la commande affiche le nombre de destinataires et demande confirmation (--force pour s'en passer).
+ *
+ * UNE TRACE PAR DESTINATAIRE (corrections du contrôleur, lot 4) : `policy_notification_recipients`, réservée avant l'envoi,
+ * confirmée après, rendue si l'envoi échoue. Aucun compte ne reçoit deux fois ; après une interruption ou un échec, la même
+ * commande relancée ne sert que les comptes non servis. `policy_notifications` (une ligne par entrée) n'est écrite qu'une fois
+ * TOUS les comptes servis : un échec, même total, ne ferme donc jamais l'entrée. Limite assumée : un processus tué net entre
+ * la réservation et l'envoi laisse un compte réservé sans confirmation (`sent_at` nul) ; la reprise le signale, ne le
+ * renvoie pas (mieux vaut un oubli signalé qu'un doublon) et la trace de l'entrée le compte dans `failures`. Un groupe dont les
+ * entrées n'ont pas été servies aux mêmes comptes (une entrée relancée seule) est refusé : on termine chaque entrée en la nommant.
+ * La trace par destinataire est effacée 30 jours après la clôture de l'entrée (`policy:prune-recipients`) ; `policy_notifications`,
+ * elle, reste et suffit à refuser un second envoi.
  */
 class NotifyPolicyUpdate extends Command
 {
@@ -106,7 +116,28 @@ class NotifyPolicyUpdate extends Command
         }
         $this->line(__('policy.command.recipients', ['count' => $recipients->count()]));
 
-        if (! $this->option('force') && ! $this->confirm(__('policy.command.confirm'))) {
+        // Une trace par destinataire (lot 4) : une relance ne sert que les comptes non servis. Les lignes d'un groupe sont écrites
+        // ensemble, donc la première entrée dit où en est un compte… SAUF si une entrée a été relancée seule puis regroupée avec une
+        // autre (constat du gardien-données, lot 4) : un compte servi pour A seule serait alors sauté pour B, ou servi deux fois.
+        // Les entrées d'un groupe doivent donc avoir les mêmes comptes tracés ; sinon on refuse et on dit quoi lancer.
+        $ids = array_keys($entries);
+        $tracedByEntry = DB::table('policy_notification_recipients')->whereIn('entry_id', $ids)->get()->groupBy('entry_id');
+        $tracedSets = collect($ids)->mapWithKeys(fn ($id) => [$id => $tracedByEntry->get($id, collect())->pluck('user_id')->sort()->values()->all()]);
+        if ($tracedSets->unique(fn ($set) => json_encode($set))->count() > 1) {
+            return $this->refuse(__('policy.command.inconsistent_group', ['ids' => implode(', ', $ids)]));
+        }
+        $traces = DB::table('policy_notification_recipients')->where('entry_id', $ids[0])->pluck('sent_at', 'user_id');
+        $reservedBefore = $traces->filter(fn ($sentAt) => $sentAt === null)->count();
+        $pending = $recipients->reject(fn (User $user) => $traces->has($user->id));
+        if ($traces->isNotEmpty()) {
+            $this->line(__('policy.command.resume', [
+                'served' => $traces->filter()->count(),
+                'reserved' => $traces->filter(fn ($sentAt) => $sentAt === null)->count(),
+                'pending' => $pending->count(),
+            ]));
+        }
+
+        if ($pending->isNotEmpty() && ! $this->option('force') && ! $this->confirm(__('policy.command.confirm'))) {
             $this->warn(__('policy.command.cancelled'));
 
             return self::FAILURE;
@@ -114,34 +145,48 @@ class NotifyPolicyUpdate extends Command
 
         $list = array_values($entries);
         $failures = 0;
-        foreach ($recipients as $user) {
+        $sent = 0;
+        foreach ($pending as $user) {
+            // Réservé AVANT l'envoi : deux lancements simultanés ou une relance après interruption ne servent jamais deux fois.
+            if (DB::table('policy_notification_recipients')->insertOrIgnore(['entry_id' => $ids[0], 'user_id' => $user->id, 'sent_at' => null]) === 0) {
+                continue;
+            }
+            foreach (array_slice($ids, 1) as $id) {
+                DB::table('policy_notification_recipients')->insertOrIgnore(['entry_id' => $id, 'user_id' => $user->id, 'sent_at' => null]);
+            }
+
             try {
                 $user->notify(new PolicyUpdated($list[0], array_slice($list, 1)));
+                DB::table('policy_notification_recipients')->where('user_id', $user->id)->whereIn('entry_id', $ids)->update(['sent_at' => Carbon::now()]);
+                $sent++;
             } catch (Throwable $e) {
                 $failures++;
+                // La réservation est rendue : ce compte sera servi à la relance.
+                DB::table('policy_notification_recipients')->where('user_id', $user->id)->whereIn('entry_id', $ids)->delete();
                 // Id seulement, jamais l'adresse : une trace d'exploitation n'a pas à en porter.
-                Log::error('policy:notify '.implode(', ', array_keys($entries))." : échec d'envoi (user id={$user->id}) — {$e->getMessage()}");
+                Log::error('policy:notify '.implode(', ', $ids)." : échec d'envoi (user id={$user->id}) — {$e->getMessage()}");
             }
         }
 
-        // Écrites même en cas d'échec partiel : un second lancement renverrait à ceux qui l'ont reçu.
-        $now = Carbon::now();
-        foreach (array_keys($entries) as $id) {
-            DB::table('policy_notifications')->insert([
-                'entry_id' => $id,
-                'recipients' => $recipients->count(),
-                'failures' => $failures,
-                'sent_at' => $now,
-            ]);
-        }
-
         if ($failures > 0) {
-            $this->error(__('policy.command.partial', ['sent' => $recipients->count() - $failures, 'failures' => $failures]));
+            // Rien n'est marqué envoyé : une entrée n'est fermée que lorsque tous les comptes sont servis.
+            $this->error(__('policy.command.partial', ['sent' => $sent, 'failures' => $failures]));
 
             return self::FAILURE;
         }
 
-        $this->info(__('policy.command.done', ['count' => $recipients->count()]));
+        $now = Carbon::now();
+        foreach ($ids as $id) {
+            DB::table('policy_notifications')->insert([
+                'entry_id' => $id,
+                'recipients' => $recipients->count(),
+                // Comptes « réservés sans confirmation » d'un lancement interrompu : ni renvoyés ni oubliés en silence (la trace les compte).
+                'failures' => $reservedBefore,
+                'sent_at' => $now,
+            ]);
+        }
+
+        $this->info($pending->isEmpty() ? __('policy.command.all_served') : __('policy.command.done', ['count' => $sent]));
 
         return self::SUCCESS;
     }

@@ -17,7 +17,9 @@ fi
 
 if [ -z "$(grep '^APP_KEY=base64:' .env 2>/dev/null)" ]; then
     echo "Generating APP_KEY..."
-    php artisan key:generate --force
+    # Première installation seulement (aucune clé dans le .env, d'où la condition ci-dessus). `.env.example` déclare APP_ENV=production,
+    # où key:generate est refusée : l'environnement n'est changé que pour cette commande, jamais dans le fichier.
+    APP_ENV=local php artisan key:generate --force
 fi
 
 echo "Running migrations..."
