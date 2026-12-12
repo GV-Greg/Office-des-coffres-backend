@@ -334,6 +334,46 @@ test('reprogrammer vers le futur réarme les messages ; réenregistrer sans chan
     expect(discordMessages())->toHaveCount(5)->and(discordMessages()[3])->toStartWith('🔒');
 });
 
+test('une annonce déjà passée, réutilisée pour une maintenance qui commence maintenant, envoie de nouveau ses DEUX messages', function () {
+    // Corrections du contrôleur, lot 4 (constat G01) : la fermeture ne partait pas, la réouverture partait seule.
+    Http::fake(['discord.test/*' => Http::response('', 204)]);
+    $announcement = plannedMaintenance();
+    $admin = discordAdmin();
+    notifyAt('10:10:00');
+    notifyAt('10:40:00');
+    expect(discordMessages())->toHaveCount(2);
+
+    // Une semaine plus tard, à 14:00:30 (Paris), l'administrateur saisit début 14:00 et fin 15:00 : le début n'est pas futur.
+    Carbon::setTestNow(Carbon::parse('2026-12-12 13:00:30', 'UTC'));
+    $this->actingAs($admin)->put(route('announcements.update', $announcement), announcementForm('2026-12-12T14:00', '2026-12-12T15:00'))
+        ->assertSessionHasNoErrors();
+
+    Carbon::setTestNow(Carbon::parse('2026-12-12 13:01:00', 'UTC'));
+    expect(Artisan::call('announcements:notify'))->toBe(0);
+    Carbon::setTestNow(Carbon::parse('2026-12-12 14:00:00', 'UTC'));
+    expect(Artisan::call('announcements:notify'))->toBe(0);
+
+    expect(discordMessages())->toHaveCount(4)
+        ->and(discordMessages()[2])->toStartWith('🔒')
+        ->and(discordMessages()[3])->toStartWith('🔓');
+});
+
+test('une prolongation en cours de maintenance ne renvoie pas la fermeture, même si le début est corrigé', function () {
+    Http::fake(['discord.test/*' => Http::response('', 204)]);
+    $announcement = plannedMaintenance();
+    $admin = discordAdmin();
+    notifyAt('10:10:00');
+
+    // Maintenance en cours (fin pas encore signalée) : début corrigé dans le passé, fin repoussée.
+    Carbon::setTestNow(Carbon::parse('2026-12-05 10:20:00', 'UTC'));
+    $this->actingAs($admin)->put(route('announcements.update', $announcement), announcementForm('2026-12-05T11:05', '2026-12-05T11:50'))
+        ->assertSessionHasNoErrors();
+    notifyAt('10:21:00');
+    notifyAt('10:50:00');
+
+    expect(discordMessages())->toHaveCount(2)->and(discordMessages()[1])->toStartWith('🔓');
+});
+
 test('avant la migration, la tâche se tait', function () {
     Http::fake();
     plannedMaintenance();

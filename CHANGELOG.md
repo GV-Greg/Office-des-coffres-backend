@@ -29,6 +29,23 @@ n'en retient que le résumé daté.
 ### Production
 - Aucune route, migration, `config/*.php`, clé de `.env.example` ni paquet de production (`phpunit` est en `require-dev`, absent de `composer install --no-dev`) : rien à lancer en SSH après le déploiement.
 
+## [2026-12-12] — Corrections du contrôleur, lot 4 : collage trop long, `policy:notify`, annonces réutilisées, `key:generate`, sondes à la réouverture
+
+### Fixed
+- **Collage trop long : plus d'erreur 500.** Une valeur chiffrée pèse ≈ 1,78 × son clair + 175 octets : un `TEXT` MariaDB (65 535 octets) ne tient que ≈ 36 000 octets de clair, alors que la validation laisse passer 200 000 caractères. **Six colonnes chiffrées passent en `MEDIUMTEXT`** (relevés de mines, bilans de défense, inventaires du personnage, de la ville et de la province, registre des stocks de la ville) ; les cinq autres (code de coffre, e-mails d'organisateur, liste de surveillance, naissances) sont bornées par leur validation et restent en `TEXT`. Les valeurs chiffrées ne sont pas touchées. Limite de validation inchangée. **Garde-fou** `EncryptedColumnCapacityTest` : toute nouvelle colonne chiffrée déclare sa taille maximale, et le test échoue si elle peut dépasser un `TEXT` sans être élargie (SQLite, celui des tests, ne borne rien : le calcul se fait sur la taille chiffrée réelle).
+- **`policy:notify` : plus de doublon, relance possible.** La trace d'envoi est écrite **par destinataire** (`policy_notification_recipients`, catégorie A, FK `cascadeOnDelete`, déclarée aux deux garde-fous `UserDataLifecycleTest` et `AccountExportCoverageTest`), **réservée avant l'envoi**, confirmée après, rendue si l'envoi échoue. Aucun compte ne reçoit deux fois, même après une interruption ; un échec partiel ou **total** n'écrit plus la trace par entrée (`policy_notifications`, qui n'est posée qu'une fois **tous** les comptes servis) : la même commande relancée ne sert que les comptes non servis. Un processus tué net entre la réservation et l'envoi laisse un compte « réservé sans confirmation » : la reprise le signale, ne le renvoie pas et la trace de l'entrée le compte dans `failures`. Un groupe d'entrées qui n'ont pas été servies aux mêmes comptes (une entrée relancée seule, puis regroupée) est **refusé** avec le moyen d'en sortir (nommer chaque entrée) : ni oubli, ni doublon (constat du gardien-données).
+- **Annonce de maintenance réutilisée : les deux messages repartent.** Une annonce dont le cycle est achevé, réutilisée avec un début « maintenant » (pas strictement futur), n'envoyait pas la fermeture et envoyait seule la réouverture (constat G01). Le hook `saving` réarme les deux messages quand le début ET la fin sont déplacés sur un cycle achevé ; une prolongation en cours de maintenance ne renvoie pas la fermeture.
+- **`php artisan key:generate` est de nouveau refusée en production, `--force` compris.** Laravel 13 résout la commande par sa classe, plus par l'alias `command.key.generate` : l'ancien blocage ne s'exécutait plus. Il passe par un `extend` de la classe (et non un `bind`, que le fournisseur différé d'Artisan écraserait). Test `KeyGenerateProtectionTest` (faux fichier d'environnement jetable : le vrai n'est jamais écrit).
+
+### Changed
+- **Sondes à la réouverture.** Un déploiement qui laisse l'Office fermé saute les sondes de l'origine canonique, du CORS et des routes ; l'action `up` du workflow « Maintenance » les lance maintenant. Les deux contrôles en ligne de `deploy.yml` deviennent `scripts/probe-origin.sh` et `scripts/probe-cors.sh` (même logique, une seule définition pour les deux workflows) ; `probe-routes.sh` est repris tel quel.
+- README : le bypass de maintenance du site des joueurs se **tape** dans le champ de la page de maintenance (plus d'adresse `/maintenance/{secret}` depuis le 06/12/2026).
+
+### Production
+- 🔴 **`php artisan migrate`** en SSH après le déploiement (deux migrations : six colonnes en `MEDIUMTEXT` — MariaDB recopie les tables, petites, quelques secondes — et la table `policy_notification_recipients`). Tant qu'elle n'est pas lancée, un très long collage donne encore l'erreur ; `policy:notify` ne doit pas être lancé avant. Puis `php artisan module-data:check` : « Tout est en ordre. ».
+- Aucune route, `config/*.php`, clé de `.env.example` ni paquet Composer : pas de `route:cache`, `config:cache` ni `composer install`.
+- Premier vrai passage des scripts de sonde au prochain déploiement ou à la prochaine réouverture à la main.
+
 ## [2026-12-11] — Grille des lots : clôture, réouverture, case attribuée, course sur les lots
 
 ### Changed

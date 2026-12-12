@@ -133,20 +133,140 @@ test('sans --force, la commande affiche le nombre de destinataires et attend la 
     Notification::assertCount(3);
 });
 
-test('un échec d\'envoi n\'interrompt pas les autres, et l\'entrée est notée envoyée', function () {
+/** Un compte dont l'envoi échoue tant que `$state->down` est vrai. */
+function failingFor(User $bad): object
+{
+    $state = (object) ['down' => true];
+    Event::listen(NotificationSending::class, function (NotificationSending $event) use ($bad, $state) {
+        if ($state->down && $event->notifiable->is($bad)) {
+            throw new RuntimeException('SMTP refusé');
+        }
+    });
+
+    return $state;
+}
+
+test('un échec d\'envoi n\'interrompt pas les autres, et l\'entrée n\'est PAS fermée', function () {
     config(['mail.default' => 'array']);
     withChangelog(['e' => policyEntry()]);
     [$ok, $bad] = User::factory()->count(2)->create();
-    Event::listen(NotificationSending::class, function (NotificationSending $event) use ($bad) {
-        if ($event->notifiable->is($bad)) {
+    failingFor($bad);
+
+    $this->artisan('policy:notify', ['entries' => ['e'], '--force' => true])->assertFailed();
+
+    expect(DB::table('policy_notifications')->count())->toBe(0)
+        ->and(DB::table('policy_notification_recipients')->pluck('sent_at', 'user_id')->keys()->all())->toBe([$ok->id])
+        ->and(DB::table('policy_notification_recipients')->whereNull('sent_at')->count())->toBe(0);
+});
+
+test('une relance après un échec partiel ne sert que les comptes non servis, puis ferme l\'entrée', function () {
+    Notification::fake();
+    withChangelog(['e' => policyEntry()]);
+    [$ok, $late] = User::factory()->count(2)->create();
+    // Premier passage : seul $ok a été servi.
+    DB::table('policy_notification_recipients')->insert(['entry_id' => 'e', 'user_id' => $ok->id, 'sent_at' => '2026-10-04 10:00:00']);
+
+    $this->artisan('policy:notify', ['entries' => ['e'], '--force' => true])->assertSuccessful();
+
+    Notification::assertSentToTimes($late, PolicyUpdated::class, 1);
+    Notification::assertNotSentTo($ok, PolicyUpdated::class);
+    expect(DB::table('policy_notifications')->where('entry_id', 'e')->first())->recipients->toBe(2)->failures->toBe(0)
+        ->and(DB::table('policy_notification_recipients')->whereNotNull('sent_at')->count())->toBe(2);
+});
+
+test('un échec TOTAL ne bloque pas la relance : personne n\'est marqué, tous sont servis ensuite, une seule fois chacun', function () {
+    config(['mail.default' => 'array']);
+    withChangelog(['e' => policyEntry()]);
+    [$a, $b] = User::factory()->count(2)->create();
+    $down = (object) ['down' => true];
+    Event::listen(NotificationSending::class, function () use ($down) {
+        if ($down->down) {
             throw new RuntimeException('SMTP refusé');
         }
     });
 
     $this->artisan('policy:notify', ['entries' => ['e'], '--force' => true])->assertFailed();
+    expect(DB::table('policy_notifications')->count())->toBe(0)->and(DB::table('policy_notification_recipients')->count())->toBe(0);
 
-    expect(DB::table('policy_notifications')->where('entry_id', 'e')->first())
-        ->recipients->toBe(2)->failures->toBe(1);
+    $down->down = false;
+    Notification::fake();
+    $this->artisan('policy:notify', ['entries' => ['e'], '--force' => true])->assertSuccessful();
+    Notification::assertSentToTimes($a, PolicyUpdated::class, 1);
+    Notification::assertSentToTimes($b, PolicyUpdated::class, 1);
+    expect(DB::table('policy_notifications')->count())->toBe(1);
+});
+
+test('une interruption après la réservation ne renvoie pas au compte réservé, et le dit', function () {
+    Notification::fake();
+    withChangelog(['e' => policyEntry()]);
+    [$reserved, $other] = User::factory()->count(2)->create();
+    // Processus tué net entre la réservation et l'envoi : la ligne existe, sans confirmation.
+    DB::table('policy_notification_recipients')->insert(['entry_id' => 'e', 'user_id' => $reserved->id, 'sent_at' => null]);
+
+    $this->artisan('policy:notify', ['entries' => ['e'], '--force' => true])
+        ->expectsOutputToContain(__('policy.command.resume', ['served' => 0, 'reserved' => 1, 'pending' => 1]))
+        ->assertSuccessful();
+
+    Notification::assertNotSentTo($reserved, PolicyUpdated::class);
+    Notification::assertSentToTimes($other, PolicyUpdated::class, 1);
+    // Le compte réservé n'est pas oublié en silence : la trace de l'entrée le compte (constat du gardien-données, lot 4).
+    expect(DB::table('policy_notifications')->where('entry_id', 'e')->first())->recipients->toBe(2)->failures->toBe(1);
+});
+
+test('un groupe dont les entrées n\'ont pas été servies aux mêmes comptes est refusé : ni oubli, ni doublon', function (string $servedAlone) {
+    Notification::fake();
+    withChangelog(['a' => policyEntry(['date' => '2026-10-16']), 'b' => policyEntry(['date' => '2026-10-16'])]);
+    [$served, $other] = User::factory()->count(2)->create();
+    // Une entrée a été relancée SEULE (envoi partiel) : $served l'a reçue, pas l'autre entrée du jour.
+    DB::table('policy_notification_recipients')->insert(['entry_id' => $servedAlone, 'user_id' => $served->id, 'sent_at' => '2026-10-16 10:00:00']);
+
+    $this->artisan('policy:notify', ['--day' => '2026-10-16', '--force' => true])
+        ->expectsOutputToContain('n\'ont pas été servies aux mêmes comptes')
+        ->assertFailed();
+
+    Notification::assertNothingSent();
+    expect(DB::table('policy_notifications')->count())->toBe(0)
+        ->and(DB::table('policy_notification_recipients')->count())->toBe(1);
+})->with(['la première du groupe' => 'a', 'la seconde du groupe' => 'b']);
+
+test('l\'entrée relancée seule se termine, puis l\'autre part ensuite sans doublon', function () {
+    Notification::fake();
+    withChangelog(['a' => policyEntry(['date' => '2026-10-16']), 'b' => policyEntry(['date' => '2026-10-16'])]);
+    [$served, $other] = User::factory()->count(2)->create();
+    DB::table('policy_notification_recipients')->insert(['entry_id' => 'a', 'user_id' => $served->id, 'sent_at' => '2026-10-16 10:00:00']);
+
+    $this->artisan('policy:notify', ['entries' => ['a'], '--force' => true, '--again' => true])->assertSuccessful();
+    Notification::assertSentToTimes($other, PolicyUpdated::class, 1);
+    Notification::assertNotSentTo($served, PolicyUpdated::class);
+
+    $this->artisan('policy:notify', ['entries' => ['b'], '--force' => true, '--again' => true])->assertSuccessful();
+    Notification::assertSentToTimes($served, PolicyUpdated::class, 1);
+    Notification::assertSentToTimes($other, PolicyUpdated::class, 2);
+});
+
+test('tous les comptes déjà servis : la relance ne renvoie rien et ferme l\'entrée', function () {
+    Notification::fake();
+    withChangelog(['e' => policyEntry()]);
+    $user = User::factory()->create();
+    DB::table('policy_notification_recipients')->insert(['entry_id' => 'e', 'user_id' => $user->id, 'sent_at' => '2026-10-04 10:00:00']);
+
+    $this->artisan('policy:notify', ['entries' => ['e']])->expectsOutputToContain(__('policy.command.all_served'))->assertSuccessful();
+
+    Notification::assertNothingSent();
+    expect(DB::table('policy_notifications')->where('entry_id', 'e')->exists())->toBeTrue();
+});
+
+test('un envoi groupé trace chaque entrée du groupe pour chaque compte ; la trace disparaît avec le compte (catégorie A)', function () {
+    Notification::fake();
+    withChangelog(['a' => policyEntry(['date' => '2026-10-16']), 'b' => policyEntry(['date' => '2026-10-16'])]);
+    [$u1, $u2] = User::factory()->count(2)->create();
+
+    $this->artisan('policy:notify', ['--day' => '2026-10-16', '--force' => true])->assertSuccessful();
+    expect(DB::table('policy_notification_recipients')->count())->toBe(4);
+
+    $u1->delete();
+    expect(DB::table('policy_notification_recipients')->where('user_id', $u1->id)->count())->toBe(0)
+        ->and(DB::table('policy_notification_recipients')->where('user_id', $u2->id)->count())->toBe(2);
 });
 
 // --- Un seul email par jour (Greg, 16/10/2026) ---

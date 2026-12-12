@@ -77,7 +77,9 @@ Un échec de lecture de l'état n'est jamais lu comme « open » (état inconnu,
 minimum, `[A-Za-z0-9_-]`) : absent, le déploiement part sans maintenance, avec un avertissement. Un Office **déjà
 fermé** à l'arrivée le **reste** (pour essayer une mise à jour avant d'ouvrir) : workflow **Maintenance**
 (`workflow_dispatch`, `down` puis `up`). Un envoi en échec laisse l'Office fermé. Bypass : `/{secret}` sur l'API
-(panneau Blade) et `/maintenance/{secret}` sur le site des joueurs. Détail : `docs/ARCHITECTURE.md`.
+(panneau Blade ; mécanisme de Laravel, le secret y est dans l'adresse) ; sur le site des joueurs, le secret **se tape**
+dans le champ « Accès administrateur » de la page de maintenance (plus d'adresse `/maintenance/{secret}` depuis le
+06/12/2026 : elle ne lit rien). Détail : `docs/ARCHITECTURE.md`.
 
 Après chaque déploiement, lancer manuellement en SSH (PHP 8.4 en prod) :
 ```bash

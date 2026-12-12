@@ -268,7 +268,7 @@ jobs:
       - name: Office laissé fermé (sondes ignorées)
         if: steps.maintenance.outputs.mode == 'held'
         run: |
-          echo "::notice::Fichiers déployés, Office toujours en maintenance. Les sondes (origine canonique, CORS) n'ont pas été lancées : un site fermé y répond 503. Essayer par le bypass, puis rouvrir avec le workflow « Maintenance » (action up)."
+          echo "::notice::Fichiers déployés, Office toujours en maintenance. Les sondes (origine canonique, CORS) n'ont pas été lancées : un site fermé y répond 503. Essayer par le bypass, puis rouvrir avec le workflow « Maintenance » (action up) : c'est lui qui lancera alors ces sondes."
 
       # Origine canonique (voir public/.htaccess) : les trois autres variantes doivent rediriger
       # vers https://odc-admin.creacube.be en gardant chemin et paramètres — sans quoi la page de
@@ -277,51 +277,8 @@ jobs:
       # redirection — une boucle échouerait ici.
       - name: Vérifier la redirection vers l'origine canonique
         if: steps.maintenance.outputs.mode != 'held'
-        run: |
-          CANONICAL="https://odc-admin.creacube.be"
-          PROBE="/login?verif=1"
-          FAILED=0
-
-          # Nouvel essai pour les seules erreurs RÉSEAU (nom introuvable, délai dépassé, connexion refusée ou
-          # coupée : curl sort en erreur). Une réponse du serveur, bonne ou mauvaise (code, destination), n'est
-          # jamais rejouée. Cinq essais, 5 s entre eux ; sans réponse, le jeton « erreur-réseau » fait échouer
-          # la comparaison.
-          probe() {
-            local out
-            for attempt in 1 2 3 4 5; do
-              if out=$(curl -sS -o /dev/null --max-time 15 -w "$1" "$2"); then
-                printf '%s' "$out"
-                return 0
-              fi
-              echo "Tentative $attempt/5 ($2) : erreur réseau, nouvel essai dans 5s..." >&2
-              sleep 5
-            done
-            echo "erreur-réseau"
-            return 0
-          }
-
-          STATUS=$(probe '%{http_code}' "${CANONICAL}${PROBE}")
-          echo "${CANONICAL}${PROBE} → ${STATUS}"
-          if [ "$STATUS" != "200" ]; then
-            echo "::error::L'origine canonique répond ${STATUS} au lieu de 200 (boucle de redirection ?)."
-            FAILED=1
-          fi
-
-          for VARIANT in https://www.odc-admin.creacube.be http://odc-admin.creacube.be http://www.odc-admin.creacube.be; do
-            sleep 2
-            RESULT=$(probe '%{http_code} %{redirect_url}' "${VARIANT}${PROBE}")
-            echo "${VARIANT}${PROBE} → ${RESULT}"
-            case "$RESULT" in
-              "301 ${CANONICAL}${PROBE}"|"302 ${CANONICAL}${PROBE}") ;;
-              *)
-                echo "::error::${VARIANT} ne redirige pas vers ${CANONICAL}${PROBE}."
-                FAILED=1
-                ;;
-            esac
-          done
-
-          if [ "$FAILED" != "0" ]; then exit 1; fi
-          echo "✅ Les trois variantes redirigent vers l'origine canonique."
+        # Le contrôle vit dans scripts/probe-origin.sh : l'action « up » du workflow Maintenance le lance aussi (lot 4 des corrections du contrôleur).
+        run: bash scripts/probe-origin.sh
 
       # CORS : la restriction d'origine vit dans le .env du serveur (CORS_ALLOWED_ORIGINS), que le
       # déploiement ne touche jamais. La prod a répondu « * » des semaines sans que rien ne le
@@ -332,42 +289,8 @@ jobs:
       # sont des échecs. Espacé et réessayé : O2Switch répond parfois 429 aux rafales.
       - name: Vérifier la restriction CORS de l'API
         if: steps.maintenance.outputs.mode != 'held'
-        run: |
-          API="https://odc-admin.creacube.be/api/v1/map"
-          OFFICE="https://officedescoffres.creacube.be"
-          THIRD="https://example.org"
-
-          allow_origin() {
-            for attempt in 1 2 3 4 5; do
-              HEADERS=$(curl -sS -o /dev/null -D - --max-time 15 -H "Origin: $1" "$API" || true)
-              if echo "$HEADERS" | head -1 | grep -q ' 200'; then
-                echo "$HEADERS" | tr -d '\r' | grep -i '^access-control-allow-origin:' | sed 's/^[^:]*: *//'
-                return 0
-              fi
-              echo "Tentative $attempt/5 ($1) : réponse inattendue, nouvel essai dans 5s..." >&2
-              echo "$HEADERS" | head -1 >&2
-              sleep 5
-            done
-            echo "::error::$API ne répond pas 200 (origine $1)." >&2
-            return 1
-          }
-
-          FOR_OFFICE=$(allow_origin "$OFFICE") || exit 1
-          echo "Origin: $OFFICE → '${FOR_OFFICE}'"
-          if [ "$FOR_OFFICE" != "$OFFICE" ]; then
-            echo "::error::Pour l'origine de l'Office, Access-Control-Allow-Origin vaut '${FOR_OFFICE}' au lieu de '${OFFICE}' (CORS_ALLOWED_ORIGINS absente ou fausse dans le .env du serveur, ou config en cache périmée : php artisan config:cache)."
-            exit 1
-          fi
-
-          sleep 2
-          FOR_THIRD=$(allow_origin "$THIRD") || exit 1
-          echo "Origin: $THIRD → '${FOR_THIRD}'"
-          if [ "$FOR_THIRD" = "*" ] || [ "$FOR_THIRD" = "$THIRD" ]; then
-            echo "::error::Une origine tierce reçoit Access-Control-Allow-Origin '${FOR_THIRD}' : l'API est ouverte à n'importe quel site."
-            exit 1
-          fi
-
-          echo "✅ CORS restreint : l'Office est autorisé, une origine tierce ne l'est pas."
+        # Le contrôle vit dans scripts/probe-cors.sh : l'action « up » du workflow Maintenance le lance aussi (lot 4 des corrections du contrôleur).
+        run: bash scripts/probe-cors.sh
 
       # Routes de l'API (scripts/probe-routes.txt, 25/11/2026). Une route AJOUTÉE reste en 404 en production tant que
       # `php artisan route:cache` n'est pas lancé en SSH APRÈS le déploiement (back #57, #110, #113) ; le workflow ne peut pas le lancer. Cette étape NE BLOQUE PAS

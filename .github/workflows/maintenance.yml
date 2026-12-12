@@ -69,3 +69,20 @@ jobs:
           MAINTENANCE_SECRET: ${{ secrets.MAINTENANCE_SECRET }}
           ACTION: ${{ inputs.action }}
         run: ./scripts/maintenance.sh "$ACTION"
+
+      # Les sondes du déploiement (origine canonique, CORS, routes) : un déploiement qui laisse l'Office fermé les saute (un site
+      # fermé répond 503 partout) ; c'est donc la réouverture à la main qui les lance (corrections du contrôleur, lot 4, Q16).
+      # Mêmes scripts que deploy.yml. Origine et CORS font échouer le travail (le fichier est déjà retiré : l'Office est
+      # ouvert, l'échec dit qu'il l'est mal) ; les routes n'avertissent que, comme au déploiement.
+      - name: Sonder l'origine canonique (réouverture)
+        if: inputs.action == 'up'
+        run: bash scripts/probe-origin.sh
+
+      - name: Sonder la restriction CORS de l'API (réouverture)
+        if: inputs.action == 'up'
+        run: bash scripts/probe-cors.sh
+
+      - name: Sonder les routes de l'API (réouverture)
+        if: inputs.action == 'up'
+        run: |
+          bash scripts/probe-routes.sh || echo "::warning::Des routes ne répondent pas le code attendu (voir ci-dessus). Si le dernier déploiement ajoute des routes : lancez « php artisan route:cache » en SSH, puis « bash scripts/probe-routes.sh »."
