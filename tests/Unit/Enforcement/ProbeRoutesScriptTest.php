@@ -9,9 +9,10 @@
 /**
  * @param  array<int, string>  $routes  lignes de scripts/probe-routes.txt
  * @param  array<string, array<int, string>>  $scenarios  chemin => une ligne « code|type|retry-after|corps » par essai (la dernière se répète)
- * @return array{out: string, code: int, github: string}
+ * @param  array<int, string>  $args  arguments du script ; « --tout » joue la liste entière, POST compris
+ * @return array{out: string, code: int, github: string, calls: array<int, string>}
  */
-function runRoutesProbe(array $routes, array $scenarios): array
+function runRoutesProbe(array $routes, array $scenarios, array $args = ['--tout']): array
 {
     $dir = sys_get_temp_dir().'/odc-probe-routes-'.bin2hex(random_bytes(4));
     mkdir($dir);
@@ -44,7 +45,7 @@ SH);
     chmod($dir.'/sleep', 0755);
     touch($dir.'/github-output');
 
-    $process = proc_open(['bash', dirname(__DIR__, 3).'/scripts/probe-routes.sh'], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, [
+    $process = proc_open(['bash', dirname(__DIR__, 3).'/scripts/probe-routes.sh', ...$args], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, [
         'PATH' => $dir.':'.getenv('PATH'),
         'FAKE_DIR' => $dir,
         'PROBE_BASE' => 'https://hote.exemple.test/api/v1',
@@ -54,10 +55,11 @@ SH);
     $out = stream_get_contents($pipes[1]).stream_get_contents($pipes[2]);
     $code = proc_close($process);
     $github = file_get_contents($dir.'/github-output');
+    $calls = array_map(fn (string $file) => substr(basename($file), 2), glob($dir.'/n_*'));
     array_map('unlink', glob($dir.'/*'));
     rmdir($dir);
 
-    return ['out' => $out, 'code' => $code, 'github' => $github];
+    return ['out' => $out, 'code' => $code, 'github' => $github, 'calls' => $calls];
 }
 
 test('toutes les routes répondent le code attendu : sortie 0, aucun détail de réponse', function () {
@@ -94,45 +96,45 @@ test('un 503 qui persiste : le type, Retry-After et le titre de la page — jama
         ->not->toContain('SERVEURSECRET')->not->toContain('X-Compte')->not->toContain('compte123')->not->toContain('/home/');
 });
 
-test('une page HTML inattendue : les NOMS des en-têtes sont journalisés, jamais leurs valeurs ni Server', function () {
+test('une page HTML inattendue : ni les noms ni les valeurs des en-têtes ne sont journalisés (dépôt et journaux publics)', function () {
     $result = runRoutesProbe(['POST auth/register 422'], ['auth/register' => ['503|text/html||<title>Page de contrôle</title>']]);
 
-    expect($result['out'])->toContain('en-têtes=content-type,x-compte')
-        ->not->toContain('compte123')->not->toContain('SERVEURSECRET')->not->toMatch('/en-têtes=[^\n]*server/');
+    expect($result['out'])->not->toContain('en-têtes=')->not->toContain('x-compte')->not->toContain('compte123')->not->toContain('SERVEURSECRET');
 });
 
-test('une réponse JSON de l\'application ne journalise pas de noms d\'en-têtes', function () {
-    $result = runRoutesProbe(['POST auth/register 422'], ['auth/register' => ['500|application/json||{"message":"Server Error"}']]);
-
-    expect($result['out'])->not->toContain('en-têtes=');
-});
-
-test('une page HTML en 503 qui se lève à la seconde passe : aucune alerte, la sonde réussit', function () {
-    // Trois essais de la première passe en 503 HTML, puis le 422 normal à la passe suivante (le cas du 12/12/2026).
-    $html = '503|text/html||<title>Page de contrôle</title>';
+test('sans « --tout » (les workflows), les POST ne sont pas joués : aucune requête, aucune alerte, et le journal le dit', function () {
     $result = runRoutesProbe(['POST auth/register 422', 'GET map 200'], [
-        'auth/register' => [$html, $html, $html, '422|application/json||{}'],
+        'auth/register' => ['503|text/html||<title>Page de contrôle</title>'],
         'map' => ['200|application/json||{}'],
-    ]);
+    ], []);
 
     expect($result['code'])->toBe(0)
-        ->and($result['out'])->toContain('KO  POST auth/register → 503 (attendu 422)')
-        ->toContain('passe 2 dans 90 s')
-        ->toContain('OK  POST auth/register → 422 (passe 2)')
-        ->toContain('le blocage était passager')
-        ->toContain('2 routes répondent le code attendu')
+        ->and($result['calls'])->toBe(['map'])
+        ->and($result['out'])->toContain('1 route(s) POST non jouée(s)')->toContain('1 routes répondent le code attendu')
         ->and($result['github'])->toBe('');
 });
 
-test('une page HTML en 503 qui reste : trois passes, puis l\'alerte dit « page HTML », sans le conseil route:cache', function () {
-    $result = runRoutesProbe(['POST auth/register 422'], ['auth/register' => ['503|text/html||<title>Page de contrôle</title>']]);
+test('un argument inconnu arrête la sonde sans rien appeler', function () {
+    $result = runRoutesProbe(['GET map 200'], ['map' => ['200|application/json||{}']], ['--tou']);
+
+    expect($result['code'])->toBe(2)->and($result['calls'])->toBe([]);
+});
+
+test('un GET qui reçoit la page du pare-feu : « routes non vérifiées », pas « route cassée », et l\'alerte part quand même', function () {
+    $result = runRoutesProbe(['GET map 200'], ['map' => ['503|text/html||<title>Page de contrôle</title>']], []);
 
     expect($result['code'])->toBe(1)
-        ->and($result['out'])->toContain('passe 2 dans 90 s')->toContain('passe 3 dans 90 s')->not->toContain('passe 4')
-        ->and($result['github'])->toContain('failed=POST auth/register (503, page HTML au lieu de 422)')
-        ->toContain('advice=Des routes ne sont pas vérifiées')
-        ->toContain('une page HTML a répondu à la place de l\'application')->toContain('Relancez « bash scripts/probe-routes.sh » plus tard')
-        ->not->toContain('route:cache');
+        ->and($result['github'])->toContain('failed=GET map (503, pare-feu de l\'hébergeur au lieu de 200)')
+        ->toContain('headline=pare-feu de l\'hébergeur, routes non vérifiées')
+        ->toContain('advice=Pare-feu de l\'hébergeur')
+        ->toContain('bash scripts/probe-routes.sh --tout')
+        ->not->toContain('route:cache')->not->toContain('ne répondent pas');
+});
+
+test('un blocage n\'est plus resondé en passes différées : trois essais, puis le résultat', function () {
+    $result = runRoutesProbe(['GET map 200'], ['map' => ['503|text/html||<title>Page de contrôle</title>']], []);
+
+    expect($result['out'])->toContain('essai 3')->not->toContain('essai 4')->not->toContain('passe');
 });
 
 test('un 503 JSON, un 429, un 502 ou aucune réponse qui restent : routes « non vérifiées », sans page HTML ni route:cache', function () {
@@ -140,17 +142,18 @@ test('un 503 JSON, un 429, un 502 ou aucune réponse qui restent : routes « non
         $result = runRoutesProbe(['POST auth/register 422'], ['auth/register' => [$line]]);
 
         expect($result['code'])->toBe(1, $line)
-            ->and($result['out'])->toContain('passe 3 dans 90 s')
-            ->and($result['github'])->toContain('advice=Des routes ne sont pas vérifiées')
-            ->not->toContain('page HTML')->not->toContain('route:cache');
+            ->and($result['github'])->toContain('headline=des routes de l\'API ne sont pas vérifiées')
+            ->toContain('advice=Des routes ne sont pas vérifiées')
+            ->not->toContain('pare-feu')->not->toContain('route:cache');
     }
 });
 
 test('un code inattendu qui n\'est pas un blocage passager (500) n\'est pas rejoué et renvoie au journal', function () {
     $result = runRoutesProbe(['POST auth/register 422'], ['auth/register' => ['500|application/json||{"message":"Server Error"}']]);
 
-    expect($result['out'])->not->toContain('passe 2')
+    expect($result['out'])->not->toContain('essai 1')
         ->and($result['github'])->toContain('failed=POST auth/register (500 au lieu de 422)')
+        ->toContain('headline=des routes de l\'API ne répondent pas comme prévu')
         ->toContain('advice=Une route répond autre chose que prévu : voir le journal du travail.')
         ->not->toContain('route:cache')->not->toContain('ne sont pas vérifiées');
 });
@@ -162,10 +165,11 @@ test('un 404 garde le conseil route:cache et n\'est jamais rejoué', function ()
     ]);
 
     expect($result['code'])->toBe(1)
-        ->and($result['out'])->not->toContain('passe 2')->not->toContain('essai 1')
+        ->and($result['out'])->not->toContain('essai 1')
         ->and($result['github'])->toContain('failed=GET nouvelle-route (404 au lieu de 401)')
+        ->toContain('headline=des routes de l\'API ne répondent pas comme prévu')
         ->toContain('advice=Une route répond 404 : si ce déploiement ajoute des routes, lancez « php artisan route:cache » en SSH')
-        ->not->toContain('page HTML');
+        ->not->toContain('pare-feu');
 });
 
 test('un 404 et une page HTML ensemble : les deux phrases, chacune pour sa route', function () {
@@ -174,8 +178,9 @@ test('un 404 et une page HTML ensemble : les deux phrases, chacune pour sa route
         'auth/register' => ['503|text/html||<title>Page de contrôle</title>'],
     ]);
 
-    expect($result['github'])->toContain('failed=GET nouvelle-route (404 au lieu de 401), POST auth/register (503, page HTML au lieu de 422)')
-        ->toContain('route:cache')->toContain('page HTML');
+    expect($result['github'])->toContain('failed=GET nouvelle-route (404 au lieu de 401), POST auth/register (503, pare-feu de l\'hébergeur au lieu de 422)')
+        ->toContain('headline=des routes de l\'API ne répondent pas comme prévu')
+        ->toContain('route:cache')->toContain('Pare-feu de l\'hébergeur');
 });
 
 test('un 503 JSON de l\'application : le début du corps est donné, les chemins du compte masqués', function () {
@@ -201,7 +206,7 @@ test('ce qui part sur Discord (failed, advice) ne porte que des codes et des phr
         'map' => ['200|application/json||{}'],
     ]);
 
-    expect($result['github'])->toStartWith("failed=POST auth/register (503, page HTML au lieu de 422)\nadvice=")
+    expect($result['github'])->toStartWith("failed=POST auth/register (503, pare-feu de l'hébergeur au lieu de 422)\nheadline=")
         ->not->toContain('Service Unavailable')->not->toContain('SERVEURSECRET')->not->toContain('compte123')->not->toContain('x-compte');
 });
 

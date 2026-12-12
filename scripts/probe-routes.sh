@@ -1,25 +1,29 @@
 #!/usr/bin/env bash
 # Sonde les routes de l'API listées dans scripts/probe-routes.txt (arbitrée le 25/11/2026).
 #
-# Usage : bash scripts/probe-routes.sh            (production)
-#         PROBE_BASE=http://localhost:8000/api/v1 bash scripts/probe-routes.sh
-# Sortie : 0 si toutes les routes répondent le code attendu, 1 sinon. Si $GITHUB_OUTPUT est défini : `failed` (la liste des écarts) et
-# `advice` (la phrase juste à en tirer), toutes deux sans nom de machine ni corps de réponse (elles partent sur Discord).
+# Usage : bash scripts/probe-routes.sh            (production, les GET seulement : ce que lancent les workflows)
+#         bash scripts/probe-routes.sh --tout     (la liste entière, POST compris : depuis un poste de développement)
+#         PROBE_BASE=http://localhost:8000/api/v1 bash scripts/probe-routes.sh --tout
+# Sortie : 0 si toutes les routes jouées répondent le code attendu, 1 sinon, 2 si l'appel ou la liste est faux. Si $GITHUB_OUTPUT est défini :
+# `failed` (la liste des écarts), `headline` (le titre de l'alerte) et `advice` (la phrase juste à en tirer), sans nom de machine ni corps de
+# réponse (elles partent sur Discord).
 #
 # Le déploiement GitHub l'appelle APRÈS l'envoi des fichiers ; il ne peut pas lancer `route:cache` (pas de SSH). Une route ajoutée répond donc 404 jusqu'à
 # ce que Greg le lance : l'alerte le dit. Après son `route:cache`, relancer ce script à la main (jamais pendant un déploiement en cours).
 #
-# Passes (12/12/2026, décision de Greg) : une page HTML de contrôle placée devant l'application peut répondre 503 aux POST de la sonde pendant un
-# moment, puis tout redevient conforme (le détail des observations reste dans le suivi, pas dans ce dépôt public). Une route restée en 429, 502, 503 ou sans réponse est donc
-# resondée PROBE_PASSES fois au plus (3), à PROBE_PAUSE secondes d'écart (90), avant qu'on alerte. Un 404 ou un autre code n'est jamais rejoué : ce n'est
-# pas un blocage passager.
+# POST (12/12/2026, décision de Greg) : depuis GitHub, la protection de l'hébergeur répond une page HTML en 503 aux POST de la sonde, sans que
+# l'application soit en cause, et le blocage n'est pas passager. On ne touche pas à cette protection : les POST ne sont joués qu'avec « --tout ».
 set -uo pipefail
 
 BASE="${PROBE_BASE:-https://odc-admin.creacube.be/api/v1}"
 ORIGIN="${PROBE_ORIGIN:-https://officedescoffres.creacube.be}"
 FILE="${PROBE_FILE:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/probe-routes.txt}"
-PASSES="${PROBE_PASSES:-3}"
-PAUSE="${PROBE_PAUSE:-90}"
+TOUT=0
+case "${1:-}" in
+  '') ;;
+  --tout) TOUT=1 ;;
+  *) echo "::error::argument inconnu : $1 (seul --tout est reconnu)"; exit 2 ;;
+esac
 [ -f "$FILE" ] || { echo "::error::$FILE introuvable"; exit 2; }
 
 WORK="$(mktemp -d)"
@@ -32,21 +36,14 @@ is_page() {
   grep -qi '^content-type:.*html' < <(tr -d '\r' < "$HEADERS")
 }
 
-# Les NOMS d'en-têtes de la dernière réponse, jamais leurs valeurs (ni `Server`, ni un cookie) : de quoi reconnaître d'où vient une page de contrôle sans
-# rien écrire qu'un journal public ne doive pas porter. Seuls les caractères d'un nom d'en-tête passent ; 20 noms au plus ; `server` est écarté
-# (décision de Greg : jamais `Server`) comme `set-cookie` et `cookie`, qui n'ont rien à faire dans un journal.
-noms_entetes() {
-  tr -d '\r' < "$HEADERS" | sed -n 's/^\([A-Za-z0-9-]\{1,40\}\):.*/\1/p' | tr 'A-Z' 'a-z' | grep -vxE 'server|set-cookie|cookie' | sort -u | head -n 20 | tr '\n' ',' | sed 's/,$//'
-}
-
 # Ce que la dernière réponse dit d'elle-même, pour le SEUL journal du travail (jamais dans `failed`, qui part sur Discord) : de quoi savoir
-# si un 503 vient de l'application (réponse JSON) ou de l'hébergeur (page HTML, avec alors les noms de ses en-têtes).
+# si un 503 vient de l'application (réponse JSON) ou de l'hébergeur (page HTML). Aucun nom d'en-tête : certains nomment les outils de l'hébergeur,
+# et ce journal est public.
 resume_reponse() {
-  local type retry noms=""
+  local type retry
   type=$(tr -d '\r' < "$HEADERS" | grep -i '^content-type:' | tail -n 1 | cut -d: -f2- | sed 's/^ *//' | cut -c1-80)
   retry=$(tr -d '\r' < "$HEADERS" | grep -i '^retry-after:' | tail -n 1 | cut -d: -f2- | sed 's/^ *//' | cut -c1-20)
-  is_page && noms=" en-têtes=$(noms_entetes)"
-  echo "type=${type:-aucun} retry-after=${retry:-aucun} corps=$(wc -c < "$BODY" | tr -d ' ') octets${noms}"
+  echo "type=${type:-aucun} retry-after=${retry:-aucun} corps=$(wc -c < "$BODY" | tr -d ' ') octets"
 }
 
 # Début du corps : seulement s'il est en JSON (l'application elle-même) ; d'une page HTML, seulement son <title>. Les chemins `/home/…` sont masqués.
@@ -76,85 +73,76 @@ request() {
     fi
     code=${code:-000}
     case "$code" in
-      429|000|502|503) echo "..  $method $path → essai $attempt$SUFFIX : $code ($(resume_reponse))"; sleep 5 ;;
+      429|000|502|503) echo "..  $method $path → essai $attempt : $code ($(resume_reponse))"; sleep 5 ;;
       *) break ;;
     esac
   done
 }
 
 TODO=()
+SKIPPED=0
 while read -r method path expected _; do
   case "${method:-}" in ''|'#'*) continue ;; esac
+  if [ "$method" = "POST" ] && [ "$TOUT" -eq 0 ]; then SKIPPED=$((SKIPPED+1)); continue; fi
   TODO+=("$method $path $expected")
 done < "$FILE"
 N=${#TODO[@]}
-if [ "$N" -eq 0 ]; then echo "::error::aucune route dans $FILE"; exit 2; fi
+if [ "$N" -eq 0 ]; then echo "::error::aucune route à sonder dans $FILE"; exit 2; fi
+[ "$SKIPPED" -gt 0 ] && echo "..  $SKIPPED route(s) POST non jouée(s) ici : « --tout » les joue, depuis un poste de développement."
 
-declare -A FINAL_CODE FINAL_PAGE
-pending=("${TODO[@]}")
-pass=1
-SUFFIX=""
-while :; do
-  retry=()
-  for entry in "${pending[@]}"; do
-    read -r method path expected <<< "$entry"
-    request "$method" "$path"
-    if [ "$code" = "$expected" ]; then
-      echo "OK  $method $path → $code$SUFFIX"
-      unset "FINAL_CODE[$entry]" "FINAL_PAGE[$entry]"
-      [ "$pass" -gt 1 ] && echo "::notice::$method $path a répondu normalement à la passe $pass : le blocage était passager."
-    else
-      echo "KO  $method $path → $code (attendu $expected)$SUFFIX"
-      echo "      réponse : $(resume_reponse)"
-      extrait="$(extrait_reponse)"
-      [ -n "$extrait" ] && echo "      extrait : $extrait"
-      FINAL_CODE[$entry]="$code"
-      if is_page; then FINAL_PAGE[$entry]=1; else FINAL_PAGE[$entry]=0; fi
-      case "$code" in 429|000|502|503) retry+=("$entry") ;; esac
-    fi
-    sleep 1
-  done
-  { [ "${#retry[@]}" -gt 0 ] && [ "$pass" -lt "$PASSES" ]; } || break
-  pass=$((pass+1))
-  SUFFIX=" (passe $pass)"
-  echo "..  ${#retry[@]} route(s) restée(s) sans réponse conforme : passe $pass dans $PAUSE s."
-  sleep "$PAUSE"
-  pending=("${retry[@]}")
-done
-
-# Bilan, dans l'ordre du fichier. Chaque écart est rangé : 404 (route absente du cache : le seul cas où `route:cache` est le bon conseil), route non
-# vérifiée (429, 502, 503 ou aucune réponse restés à la dernière passe, avec ou sans page HTML), autre (l'application répond autre chose que prévu).
+# Chaque écart est rangé : 404 (route absente du cache : le seul cas où `route:cache` est le bon conseil), pare-feu (503 en page HTML : la
+# protection de l'hébergeur a répondu à la place de l'application), non vérifiée (429, 502, autre 503 ou aucune réponse), autre (l'application
+# répond autre chose que prévu). Un pare-feu ou une route non vérifiée n'est pas une route cassée.
 FAILED=""
-any404=0; anyUnverified=0; anyPage=0; anyOther=0
+any404=0; anyFirewall=0; anyUnverified=0; anyOther=0
 for entry in "${TODO[@]}"; do
-  [ -n "${FINAL_CODE[$entry]+x}" ] || continue
   read -r method path expected <<< "$entry"
-  c="${FINAL_CODE[$entry]}"
-  if [ "$c" = "404" ]; then
-    label="$c"; any404=1
+  request "$method" "$path"
+  if [ "$code" = "$expected" ]; then
+    echo "OK  $method $path → $code"
   else
-    case "$c" in
-      429|000|502|503) anyUnverified=1 ;;
-      *) anyOther=1 ;;
-    esac
-    label="$c"
-    if [ "${FINAL_PAGE[$entry]}" = "1" ]; then label="$c, page HTML"; anyPage=1; fi
+    echo "KO  $method $path → $code (attendu $expected)"
+    echo "      réponse : $(resume_reponse)"
+    extrait="$(extrait_reponse)"
+    [ -n "$extrait" ] && echo "      extrait : $extrait"
+    label="$code"
+    if [ "$code" = "404" ]; then
+      any404=1
+    elif [ "$code" = "503" ] && is_page; then
+      label="$code, pare-feu de l'hébergeur"; anyFirewall=1
+    else
+      case "$code" in
+        429|000|502|503) anyUnverified=1 ;;
+        *) anyOther=1 ;;
+      esac
+      is_page && label="$code, page HTML"
+    fi
+    FAILED="${FAILED:+$FAILED, }$method $path ($label au lieu de $expected)"
   fi
-  FAILED="${FAILED:+$FAILED, }$method $path ($label au lieu de $expected)"
+  sleep 1
 done
 
 if [ -n "$FAILED" ]; then
+  RELANCE="« bash scripts/probe-routes.sh --tout » depuis un poste de développement"
   ADVICE=""
-  [ "$any404" -eq 1 ] && ADVICE="Une route répond 404 : si ce déploiement ajoute des routes, lancez « php artisan route:cache » en SSH une fois le déploiement terminé, puis « bash scripts/probe-routes.sh »."
-  if [ "$anyUnverified" -eq 1 ]; then
-    PAGE=""; [ "$anyPage" -eq 1 ] && PAGE=" (une page HTML a répondu à la place de l'application)"
-    ADVICE="${ADVICE:+$ADVICE }Des routes ne sont pas vérifiées : elles sont restées sans réponse conforme à la dernière passe (429, 502, 503 ou aucune réponse)${PAGE}. Relancez « bash scripts/probe-routes.sh » plus tard ; voyez le journal du travail si cela dure."
-  fi
+  [ "$any404" -eq 1 ] && ADVICE="Une route répond 404 : si ce déploiement ajoute des routes, lancez « php artisan route:cache » en SSH une fois le déploiement terminé, puis $RELANCE."
+  [ "$anyFirewall" -eq 1 ] && ADVICE="${ADVICE:+$ADVICE }Pare-feu de l'hébergeur : une page HTML a répondu à la place de l'application, ces routes ne sont pas vérifiées. Lancez $RELANCE."
+  [ "$anyUnverified" -eq 1 ] && ADVICE="${ADVICE:+$ADVICE }Des routes ne sont pas vérifiées : elles sont restées sans réponse conforme (429, 502, 503 ou aucune réponse). Lancez plus tard $RELANCE ; voyez le journal du travail si cela dure."
   [ "$anyOther" -eq 1 ] && ADVICE="${ADVICE:+$ADVICE }Une route répond autre chose que prévu : voir le journal du travail."
+
+  if [ "$any404" -eq 1 ] || [ "$anyOther" -eq 1 ]; then
+    HEADLINE="des routes de l'API ne répondent pas comme prévu"
+  elif [ "$anyUnverified" -eq 1 ]; then
+    HEADLINE="des routes de l'API ne sont pas vérifiées"
+  else
+    HEADLINE="pare-feu de l'hébergeur, routes non vérifiées"
+  fi
+
   echo "❌ $FAILED"
   echo "::warning::$ADVICE"
   if [ -n "${GITHUB_OUTPUT:-}" ]; then
     echo "failed=$FAILED" >> "$GITHUB_OUTPUT"
+    echo "headline=$HEADLINE" >> "$GITHUB_OUTPUT"
     echo "advice=$ADVICE" >> "$GITHUB_OUTPUT"
   fi
   exit 1

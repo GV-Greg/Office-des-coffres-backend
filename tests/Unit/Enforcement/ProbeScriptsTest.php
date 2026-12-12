@@ -146,6 +146,10 @@ test('les deux workflows alertent le salon d\'administration avec la phrase du s
             ->and($alert)->not->toBeNull($file)
             ->and($alert['env']['DISCORD_ADMIN_WEBHOOK_URL'])->toBe('${{ secrets.DISCORD_ADMIN_WEBHOOK_URL }}')
             ->and($alert['env']['ROUTES_ADVICE'])->toBe('${{ steps.routes.outputs.advice }}')
+            ->and($alert['env']['ROUTES_HEADLINE'])->toBe('${{ steps.routes.outputs.headline }}')
+            ->and($alert['with']['script'])->toContain('process.env.ROUTES_HEADLINE')
+            // Depuis GitHub, les POST ne sont pas joués (la protection de l'hébergeur les bloque).
+            ->and($probe['run'])->not->toContain('--tout', $file)
             ->and($alert['with']['script'])->not->toContain('route:cache');
     }
 });

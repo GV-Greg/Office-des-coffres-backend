@@ -9,6 +9,16 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-12] — La sonde des routes ne joue plus les POST depuis GitHub
+
+### Changed
+- **Sonde des routes** : `probe-routes.sh` joue les `GET` seuls (déploiement et réouverture) ; la protection de l'hébergeur bloque les `POST` depuis GitHub, et elle n'est pas modifiée. `--tout` joue la liste entière depuis un poste de développement.
+- **Alerte** : une page HTML en 503 dit « pare-feu de l'hébergeur, routes non vérifiées » ; le titre du message suit le cas.
+- **Passes à 90 s** retirées : elles ne levaient pas le blocage.
+
+### Removed
+- Les noms d'en-têtes au journal du travail (certains nomment les outils de l'hébergeur, et le journal est public).
+
 ## [2026-12-12] — Les tâches planifiées relisent avant d'agir
 
 ### Fixed
