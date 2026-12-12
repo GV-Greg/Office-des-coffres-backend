@@ -532,3 +532,16 @@ taire, et les trois autres voies (panneau, profil web, purge) ne laissaient rien
 - Les messages d'erreur de la grille sont **propres à la grille** (`grid_not_found`, `grid_not_owner`, `grid_full`, `grid_not_filled`, `grid_already_open`) ; ceux de Décode gardent leurs clés « activité ».
 
 **Écart signalé** — Le texte légal dit « en mode privé, vous pouvez la rouvrir et tout est conservé » (`legal.*` · Animation, durées de conservation). Pour la grille, la réouverture est désormais limitée ; la formule est à ajuster dans une PR frontend **avant** la fusion de ce lot (proposition dans l'échange `corrections-controleur`).
+
+---
+
+## Prix des mines : un mandat passé reste figé (11/12/2026)
+
+**Contexte** — Le contrôleur a relevé que le registre ne sert pas les prix de la table par date (`MineRegistryReader` rend, pour chaque relevé, `payload.prices` et `payload.rate`, figés à l'inscription ; brief `corrections-controleur` § 2 décision 2, lot 3 point 1). Trois pistes étaient posées (échange `corrections-controleur/03` Q11) : (A) joindre au registre les jeux de prix de la fenêtre du mandat, mandat passé compris, et les lire côté site ; (B) laisser un mandat passé figé ; (C) récrire `reports[].prices` côté serveur.
+
+**Décision** (Greg, 11/12/2026, `04` Q11 : **B**) —
+- **Un mandat passé reste figé** sur les prix du jour de chaque relevé. Une correction faite dans la table après coup ne change pas le bilan d'un mandat terminé : il est en lecture seule (`read_only`), et c'est ce que son titulaire a vu à l'époque.
+- **Le registre du mandat en cours applique la table par date** : le calcul est **côté frontend** (`priceResolver` dans `src/modules/minePrices.js`, repli sur les prix du dernier relevé quand aucun jeu ne couvre la date) ; le serveur ne fait que servir les relevés et la table. C'est le comportement déjà en place, il ne change pas.
+- Le point 1 du lot 3 du brief est **retiré** et la décision 2 du brief (§ 2) est remplacée par celle-ci. Aucun code, aucune migration. Les règles de correction (`canEditPrice`, grâce de 7 jours après la fin du mandat, `config/mandates.php`) ne changent pas.
+
+**Écart avec le brief** — Le brief demandait que le registre « fournisse les prix par date, pris dans la table » pour tout mandat. Pour un mandat passé, il ne le fait pas : c'est voulu. Pour savoir ce que valait un prix un jour donné, on lit la table (`GET provinces/{id}/mine-prices`), pas le bilan d'un mandat passé.

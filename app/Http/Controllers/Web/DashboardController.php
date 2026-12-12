@@ -181,12 +181,13 @@ class DashboardController extends Controller
                     $alerts->push([
                         'name'      => $a->name,
                         'organizer' => $this->organizerName($a),
-                        'days_left' => $model::INACTIVITY_DAYS - $daysGone,
+                        // `days` : le nom que le texte `dashboard.alert_inactive_line` attend (`:days`).
+                        'days'      => $model::INACTIVITY_DAYS - $daysGone,
                     ]);
                 });
         }
 
-        return $alerts->sortBy('days_left')->values();
+        return $alerts->sortBy('days')->values();
     }
 
     /** Organisateur d'une activité d'Animation : nom libre (sans compte) ou pseudo du personnage. */
@@ -266,11 +267,12 @@ class DashboardController extends Controller
                 ]));
         }
 
-        // Mandats expirés (approved + holds_until dans le passé, datés de holds_until)
+        // Mandats expirés (approved + holds_until dans le passé, datés de holds_until). Un mandat expiré ne figure pas sur la
+        // page des refus et révocations (`decisions`) : il mène à la page « Historique » de sa province (le maire, par sa ville).
         foreach ([
-            [MayorMandate::class,   'city',     'city_name',     __('dashboard.mandate_mayor')],
-            [CouncilMandate::class, 'province', 'province_name', __('dashboard.mandate_council')],
-        ] as [$model, $place, $field, $type]) {
+            [MayorMandate::class,   'city',     'city_name',     __('dashboard.mandate_mayor'),   fn ($m) => $m->city?->province_id],
+            [CouncilMandate::class, 'province', 'province_name', __('dashboard.mandate_council'), fn ($m) => $m->province_id],
+        ] as [$model, $place, $field, $type, $provinceOf]) {
             $model::where('status', Mandate::APPROVED)
                 ->where('holds_until', '<', Carbon::now())
                 ->with(['character', $place])
@@ -284,7 +286,7 @@ class DashboardController extends Controller
                         'type'   => $type,
                         'lieu'   => $m->{$place}?->{$field} ?? '?',
                     ]),
-                    'url' => route('mandates.decisions'),
+                    'url' => route('mandates.history', array_filter(['province' => $provinceOf($m)])),
                 ]));
         }
 

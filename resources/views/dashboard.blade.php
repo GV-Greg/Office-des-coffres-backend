@@ -17,7 +17,7 @@
                     <p class="font-semibold mb-1">
                         <i class="fa-solid fa-triangle-exclamation mr-1"></i>
                         {{ __('dashboard.alert_expiring_title') }}
-                        <a href="{{ route('mandates.running') }}" class="ml-2 underline text-amber-700 dark:text-amber-300 hover:no-underline">{{ __('mandates.admin.nav_running') }}</a>
+                        <a href="{{ route('mandates.running') }}" class="ml-2 underline text-amber-700 dark:text-amber-300 hover:no-underline">{{ __('mandates.admin.tab_running') }}</a>
                     </p>
                     <ul class="list-disc list-inside space-y-0.5">
                         @foreach($expiringMandates as $m)

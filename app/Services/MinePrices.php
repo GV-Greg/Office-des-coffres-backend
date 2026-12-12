@@ -110,6 +110,7 @@ class MinePrices
         return [
             'id' => $price->id,
             'province_id' => $price->province_id,
+            'province' => ['id' => $price->province_id, 'name' => $price->province?->province_name],
             'effective_from' => $price->effective_from->toDateString(),
             'prices' => $price->prices(),
             'hourly_rate' => $price->hourly_rate,
