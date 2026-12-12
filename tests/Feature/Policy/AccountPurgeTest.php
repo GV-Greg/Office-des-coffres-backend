@@ -17,6 +17,7 @@ use Illuminate\Notifications\ChannelManager;
 use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -283,7 +284,7 @@ test('pendant le passage, le compte qui change est gardé et les suivants sont t
 
     $this->artisan('accounts:purge')
         ->expectsOutputToContain(__('accounts.command.actions.kept'))
-        ->expectsOutputToContain(__('accounts.command.summary', ['remind' => 0, 'notify' => 0, 'delete' => 2, 'blocked' => 0, 'failed' => 0]))
+        ->expectsOutputToContain(__('accounts.command.summary', ['remind' => 0, 'notify' => 0, 'delete' => 2, 'blocked' => 0, 'failed' => 0, 'kept' => 1]))
         ->assertSuccessful();
 
     expect(User::find($first->id))->toBeNull()
@@ -510,3 +511,66 @@ test('un préavis ou un rappel d\'un jour de moins que la durée est accepté', 
 
     expect(app(AccountPurge::class)->assertConfigured())->toBeNull(); // une exception levée ferait échouer le test
 });
+
+// ─── Avis : le compte est relu avant l'envoi, puis avant l'enregistrement ──────────────────────
+// SQLite ignore le verrou : ces tests prouvent la relecture, pas le verrou (essayé à la main sur MariaDB).
+
+/** Un compte à aviser au passage : préavis d'inactivité ou rappel de confirmation. */
+function noticeableAccount(string $state): User
+{
+    return $state === 'confirmé' ? verifiedAccount(340) : unverifiedAccount(25);
+}
+
+/** Vrai envoi (le faux de beforeEach ne lève aucun événement) : $while s'exécute pendant l'envoi de chaque avis. */
+function whenNoticeIsSending(Closure $while): void
+{
+    config(['mail.default' => 'array']);
+    Notification::swap(new ChannelManager(app()));
+    Event::listen(NotificationSending::class, function (NotificationSending $event) use ($while) {
+        $while($event->notifiable); // rien à rendre : un retour annulerait l'envoi
+    });
+}
+
+test('pendant le passage, un compte qui change avant son tour ne reçoit ni email ni avis enregistré', function (string $state, string $change) {
+    $first = noticeableAccount($state);
+    $second = noticeableAccount($state);
+    $third = noticeableAccount($state);
+    $sent = [];
+    whenNoticeIsSending(function (User $to) use (&$sent, $first, $second, $change) {
+        $sent[] = $to->id;
+        if ($to->id === $first->id) {
+            changeAccount($second->id, $change);
+        }
+    });
+
+    expect(Artisan::call('accounts:purge'))->toBe(0);
+
+    expect($sent)->toBe([$first->id, $third->id])
+        ->and(User::find($second->id)?->deletion_notice_sent_at)->toBeNull()
+        ->and($third->fresh()->deletion_notice_sent_at)->not->toBeNull()
+        ->and(Artisan::output())->toContain(__('accounts.command.actions.kept'));
+})->with([
+    'retour du joueur' => ['confirmé', 'retour'],
+    'retour d\'un joueur non confirmé' => ['jamais confirmé', 'retour'],
+    'confirmation du compte' => ['jamais confirmé', 'confirmation'],
+    'suppression par le joueur' => ['confirmé', 'suppression par le joueur'],
+]);
+
+test('un compte qui change pendant l\'envoi de son avis n\'a aucun avis enregistré', function (string $state, string $change) {
+    $user = noticeableAccount($state);
+    $sent = 0;
+    whenNoticeIsSending(function () use (&$sent, $user, $change) {
+        $sent++;
+        changeAccount($user->id, $change);
+    });
+
+    expect(Artisan::call('accounts:purge'))->toBe(0);
+
+    expect($sent)->toBe(1) // l'email est parti : il ne se rattrape pas
+        ->and($user->fresh()->deletion_notice_sent_at)->toBeNull()
+        ->and(Artisan::output())->toContain(__('accounts.command.detail_sent_not_recorded'));
+})->with([
+    'retour du joueur' => ['confirmé', 'retour'],
+    'retour d\'un joueur non confirmé' => ['jamais confirmé', 'retour'],
+    'confirmation du compte' => ['jamais confirmé', 'confirmation'],
+]);

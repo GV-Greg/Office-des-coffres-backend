@@ -32,8 +32,9 @@ return [
             'kept' => 'conservé : a changé',
         ],
         'detail_deletion' => 'suppression à partir du :date',
+        'detail_sent_not_recorded' => 'email parti, avis non enregistré',
         'misconfigured' => ':key absente ou invalide — config en cache périmée ? Lancer php artisan config:cache en SSH. Rien n\'a été fait.',
-        'summary' => ':remind rappel(s), :notify préavis, :delete suppression(s), :blocked bloqué(s), :failed échec(s).',
+        'summary' => ':remind rappel(s), :notify préavis, :delete suppression(s), :blocked bloqué(s), :failed échec(s), :kept conservé(s) après changement.',
     ],
 
     'dashboard' => [

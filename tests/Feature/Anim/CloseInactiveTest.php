@@ -5,6 +5,7 @@ use App\Models\AnimDecodeActivity;
 use App\Models\AnimDecodeSecret;
 use App\Models\AnimRewardsGrid;
 use App\Models\AnimRewardsList;
+use App\Notifications\DecodeFinalReport;
 use App\Services\AnimActor;
 use App\Services\DecodeProposals;
 use App\Services\DecodeWorkflow;
@@ -12,6 +13,8 @@ use App\Services\RewardsGridWorkflow;
 use App\Support\AnimSlug;
 use App\Support\MandateHeartbeat;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Notification;
 
 /*
 | anim:close-inactive — 30 jours sans action (brief). Dernière action = dernière proposition, lancement,
@@ -272,4 +275,92 @@ test('lastActionAt d\'une grille rend toujours un Carbon (le dernier lot sort de
     $grid = rewardsGridDaysAgo($this, 3, 'carbon-grille');
 
     expect(app(RewardsGridWorkflow::class)->lastActionAt($grid))->toBeInstanceOf(Carbon::class);
+});
+
+// ─── Activité qui change pendant le passage : relue avant d'être close ─────────────────────────────
+
+/** Exécute $while juste après la clôture de l'activité $first : le passage n'a pas encore traité les suivantes. */
+function whileTheRunIsAt(AnimDecodeActivity|AnimRewardsGrid $first, Closure $while): void
+{
+    $done = false;
+    $first::updated(function ($updated) use ($first, $while, &$done) {
+        if (! $done && $updated->id === $first->id && $updated->isClosed()) {
+            $done = true;
+            $while();
+        }
+    });
+}
+
+test('une activité que l\'organisateur clôt pendant le passage n\'est pas close une seconde fois (Décode)', function (bool $anonymous) {
+    Notification::fake();
+    atGameTime('2026-09-20 09:00');
+    $make = function (string $slug) use ($anonymous) {
+        if ($anonymous) {
+            $activity = $this->workflow->createAnonymous($this->type, [
+                'slug' => $slug, 'name' => ucfirst($slug), 'organizer_name' => 'Artifice',
+                'password' => 'un-bon-mot-de-passe', 'email' => "{$slug}@example.test",
+            ], hash('sha256', $slug));
+            $this->workflow->confirmEmail($slug, sha1("{$slug}@example.test"));
+            $actor = AnimActor::forAnonymous($activity);
+        } else {
+            $actor = mandatePlayer($this->map['cityA']);
+            $activity = $this->workflow->create($actor, $this->type, ['slug' => $slug, 'name' => ucfirst($slug)]);
+        }
+        $secret = $this->workflow->generateSecret($actor, $activity);
+        $this->proposals->submit($actor, $activity, $secret, '00000', 'Aldric');
+
+        return [$activity->refresh(), $actor];
+    };
+    [$first] = $make('premiere');
+    [$second, $actor] = $make('seconde');
+    atGameTime('2026-10-27 09:00');
+    $byOrganizer = [];
+    whileTheRunIsAt($first, function () use ($second, $actor, &$byOrganizer) {
+        $closed = $this->workflow->close($actor, $second->fresh());
+        $byOrganizer = [$closed->closed_at->toDateTimeString(), $closed->closing_snapshot];
+        Carbon::setTestNow(Carbon::now()->addMinute());
+    });
+
+    expect(Artisan::call('anim:close-inactive'))->toBe(0);
+
+    $second->refresh();
+    expect([$second->closed_at->toDateTimeString(), $second->closing_snapshot])->toBe($byOrganizer);
+    Notification::assertSentOnDemandTimes(DecodeFinalReport::class, $anonymous ? 2 : 0);
+    expect(Artisan::output())->toContain('Décode le code : 1 fermée(s)');
+})->with(['avec compte' => [false], 'sans compte' => [true]]);
+
+test('une grille que l\'organisateur clôt pendant le passage n\'est pas close une seconde fois', function (bool $anonymous) {
+    atGameTime('2026-11-11 09:00');
+    $first = rewardsGridDaysAgo($this, 31, 'premiere-grille', $anonymous);
+    $second = rewardsGridDaysAgo($this, 31, 'seconde-grille', $anonymous);
+    $byOrganizer = [];
+    whileTheRunIsAt($first, function () use ($second, $anonymous, &$byOrganizer) {
+        $actor = $anonymous ? AnimActor::forAnonymous($second->fresh()) : $second->character;
+        $closed = app(RewardsGridWorkflow::class)->close($actor, $second->fresh());
+        $byOrganizer = [$closed->closed_at->toDateTimeString(), $closed->closing_snapshot];
+        Carbon::setTestNow(Carbon::now()->addMinute());
+    });
+
+    expect(Artisan::call('anim:close-inactive'))->toBe(0);
+
+    $second->refresh();
+    expect([$second->closed_at->toDateTimeString(), $second->closing_snapshot])->toBe($byOrganizer)
+        ->and(Artisan::output())->toContain('Grille des lots : 1 fermée(s)');
+})->with(['avec compte' => [false], 'sans compte' => [true]]);
+
+test('une activité relancée par son organisateur pendant le passage reste ouverte', function () {
+    atGameTime('2026-09-20 09:00');
+    $make = function (string $slug) {
+        $owner = mandatePlayer($this->map['cityA']);
+
+        return [$this->workflow->create($owner, $this->type, ['slug' => $slug, 'name' => ucfirst($slug)]), $owner];
+    };
+    [$first] = $make('premiere');
+    [$second, $owner] = $make('seconde');
+    atGameTime('2026-10-27 09:00');
+    whileTheRunIsAt($first, fn () => $this->workflow->generateSecret($owner, $second->fresh()));
+
+    $this->artisan('anim:close-inactive')->assertSuccessful();
+
+    expect($second->refresh()->status)->toBe('launched');
 });

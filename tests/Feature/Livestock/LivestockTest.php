@@ -122,6 +122,16 @@ test('elle se retire le jour du jeu même, sans être effacée, et n\'est plus c
     $this->postJson(livestock($this, $this->bailli, "/births/{$id}/withdraw"))->assertStatus(422)->assertJsonPath('codes.birth', 'withdraw_closed');
 });
 
+test('seul celui qui l\'a inscrite peut la retirer, pas même le bailli qui lui succède le jour même', function () {
+    $id = $this->postJson(livestock($this, $this->bailli, '/births'), birthBody())->assertCreated()->json('birth.id');
+    $successor = mandatePlayer($this->map['cityB']);
+    approvedCouncil($successor, $this->province, '2026-05-01', '2026-05-03', 'bailli');
+
+    $this->getJson(livestock($this, $successor))->assertOk()->assertJsonPath('can_record', true)->assertJsonPath('births.0.can_withdraw', false);
+    $this->postJson(livestock($this, $successor, "/births/{$id}/withdraw"))->assertStatus(422)->assertJsonPath('codes.birth', 'withdraw_closed');
+    expect(LivestockBirth::sole()->withdrawn_at)->toBeNull();
+});
+
 test('pendant l\'attente du successeur : les naissances s\'inscrivent encore, les prix non', function () {
     Carbon::setTestNow($this->mandate->valid_until->copy()->addDays(10)->addHours(12));
     $day = MandateCalendar::today();
