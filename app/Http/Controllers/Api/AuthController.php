@@ -57,16 +57,26 @@ class AuthController extends BaseController
 
     public function resendVerification(Request $request): JsonResponse
     {
-        $request->validate([
+        $data = $request->validate([
             'email' => ['required', 'email'],
         ]);
 
-        $user = User::where('email', $request->email)->first();
+        // Ne pas révéler si l'email existe ou non : même réponse dans tous les cas, et tout se fait APRÈS elle
+        // (faite avant, sa durée et son échec disaient si un compte attend sa confirmation).
+        $email = $data['email'];
 
-        // Ne pas révéler si l'email existe ou non : même réponse dans tous les cas.
-        if ($user && ! $user->hasVerifiedEmail()) {
-            $user->notify(new VerifyApiEmail());
-        }
+        defer(function () use ($email): void {
+            try {
+                $user = User::where('email', $email)->first();
+
+                if ($user && ! $user->hasVerifiedEmail()) {
+                    $user->notify(new VerifyApiEmail());
+                }
+            } catch (\Throwable $exception) {
+                // On garde la classe de l'erreur, jamais l'adresse.
+                Log::warning('Lien de vérification d\'adresse : envoi impossible.', ['exception' => $exception::class]);
+            }
+        });
 
         return response()->json([
             'success' => true,
@@ -385,7 +395,7 @@ class AuthController extends BaseController
     /**
      * Changement de mot de passe self-service :
      * - vérifie le mot de passe actuel,
-     * - met à jour le hash et régénère le remember_token,
+     * - met à jour le hash,
      * - révoque tous les tokens OAuth sauf le courant (le joueur reste connecté).
      */
     public function updatePassword(Request $request): JsonResponse
@@ -404,10 +414,7 @@ class AuthController extends BaseController
 
         $currentTokenId = $user->token()?->id;
 
-        $user->update([
-            'password'       => Hash::make($validated['password']),
-            'remember_token' => Str::random(60),
-        ]);
+        $user->update(['password' => Hash::make($validated['password'])]);
 
         // Révoquer tous les tokens SAUF le courant (le joueur reste connecté dans ce navigateur) et annuler les demandes en attente.
         app(AccountSessions::class)->passwordChanged($user, $currentTokenId);

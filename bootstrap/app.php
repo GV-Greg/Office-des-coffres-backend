@@ -32,6 +32,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // que présente le site des joueurs (voir la classe).
         $middleware->replace(PreventRequestsDuringMaintenance::class, AppPreventRequestsDuringMaintenance::class);
 
+        // Panneau : une session ne vaut que pour le mot de passe avec lequel elle a été ouverte (empreinte posée à la
+        // connexion par Laravel). La session qui change le mot de passe reçoit la nouvelle et reste ouverte.
+        $middleware->authenticateSessions();
+
         // Limiteur 'api' (AppServiceProvider) : défini sans ce branchement, il ne gardait rien.
         $middleware->throttleApi();
 

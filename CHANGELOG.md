@@ -9,6 +9,20 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-12] — Renvoi de l'e-mail de confirmation après la réponse, middlewares inutilisés retirés
+
+### Security
+- **Renvoi de l'e-mail de confirmation** (`auth/resend-verification`) : la recherche du compte et l'envoi passent **après la réponse**, comme pour « mot de passe oublié ». L'envoi ne précède plus la réponse, pour que sa durée ne dise pas si un compte attend sa confirmation, et un envoi qui échoue ne rend plus d'erreur 500 (le journal garde la classe de l'erreur, jamais l'adresse). Le test prouve l'ordre (réponse avant envoi), pas la durée vue par le visiteur.
+
+- **Panneau** : une session ne vaut que pour le mot de passe avec lequel elle a été ouverte. Après un changement ou une réinitialisation, la session qui fait le changement reste ouverte, les autres sont fermées.
+
+### Removed
+- `app/Http/Middleware/TrustProxies.php` et `TrustHosts.php` : branchés nulle part, leur présence laissait croire que les en-têtes transmis étaient configurés. Aucun changement de comportement.
+- Une ligne sans effet du changement de mot de passe depuis le profil, et son commentaire. Aucun changement de comportement.
+
+### Added
+- **Tests** : après un changement de mot de passe, par les quatre voies, l'ancien cookie « se souvenir de moi » et les autres sessions du panneau sont refusés.
+
 ## [2026-12-12] — Tableau de bord du panneau, réponse des prix des mines, `phpunit` déclaré
 
 ### Fixed
