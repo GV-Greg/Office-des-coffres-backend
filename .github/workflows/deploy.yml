@@ -298,8 +298,10 @@ jobs:
       - name: Sonder les routes de l'API
         id: routes
         if: steps.maintenance.outputs.mode != 'held'
+        # Le script écrit lui-même l'avertissement (`::warning::`) et la phrase juste (`advice`) : le conseil « route:cache » n'y figure que pour un 404,
+        # jamais pour une page HTML ou un 503 (corrections du contrôleur, lot 4 : alerte du 12/12/2026).
         run: |
-          bash scripts/probe-routes.sh || echo "::warning::Des routes ne répondent pas le code attendu (voir ci-dessus). Si ce déploiement ajoute des routes : lancez « php artisan route:cache » en SSH une fois le déploiement terminé, puis « bash scripts/probe-routes.sh »."
+          bash scripts/probe-routes.sh || true
 
       - name: Alerter le salon admin/mod (routes qui ne répondent pas)
         if: steps.routes.outputs.failed != ''
@@ -308,6 +310,7 @@ jobs:
         env:
           DISCORD_ADMIN_WEBHOOK_URL: ${{ secrets.DISCORD_ADMIN_WEBHOOK_URL }}
           ROUTES_FAILED: ${{ steps.routes.outputs.failed }}
+          ROUTES_ADVICE: ${{ steps.routes.outputs.advice }}
         with:
           script: |
             const webhook = process.env.DISCORD_ADMIN_WEBHOOK_URL
@@ -319,7 +322,7 @@ jobs:
                 color: 0xF59E0B,
                 description: `${process.env.ROUTES_FAILED}`.slice(0, 1500),
                 url: runUrl,
-                fields: [{ name: 'À faire', value: 'Si ce déploiement ajoute des routes : `php artisan route:cache` en SSH **une fois le déploiement terminé**, puis `bash scripts/probe-routes.sh`.' }, { name: 'Run', value: runUrl }]
+                fields: [{ name: 'À faire', value: `${process.env.ROUTES_ADVICE || 'Voir le journal du run.'}`.slice(0, 1000) }, { name: 'Run', value: runUrl }]
               }]
             }
             try {

@@ -135,6 +135,27 @@ test('deploy.yml lance les deux sondes par leurs scripts, sauf quand l\'Office e
     }
 });
 
+test('les deux workflows alertent le salon d\'administration avec la phrase du script, pas une phrase écrite en dur', function () {
+    foreach (['deploy.yml', 'maintenance.yml'] as $file) {
+        $steps = collect(workflowSteps($file));
+        $probe = $steps->first(fn ($s) => str_contains($s['run'] ?? '', 'probe-routes.sh'));
+        $alert = $steps->first(fn ($s) => str_contains($s['with']['script'] ?? '', 'ROUTES_ADVICE'));
+
+        // Le script écrit lui-même l'avertissement : le workflow ne le double plus d'un `::warning::` qui conseillerait route:cache à tort.
+        expect($probe['run'])->not->toContain('::warning::', $file)
+            ->and($alert)->not->toBeNull($file)
+            ->and($alert['env']['DISCORD_ADMIN_WEBHOOK_URL'])->toBe('${{ secrets.DISCORD_ADMIN_WEBHOOK_URL }}')
+            ->and($alert['env']['ROUTES_ADVICE'])->toBe('${{ steps.routes.outputs.advice }}')
+            ->and($alert['with']['script'])->not->toContain('route:cache');
+    }
+});
+
+test('l\'alerte de la réouverture ne part que pour l\'action « up », quand des routes sont en écart', function () {
+    $alert = collect(workflowSteps('maintenance.yml'))->first(fn ($s) => str_contains($s['with']['script'] ?? '', 'ROUTES_ADVICE'));
+
+    expect($alert['if'])->toBe("inputs.action == 'up' && steps.routes.outputs.failed != ''");
+});
+
 test('l\'action « up » du workflow Maintenance lance les trois sondes, et elle seule', function () {
     $steps = collect(workflowSteps('maintenance.yml'));
 
