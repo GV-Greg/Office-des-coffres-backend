@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 /**
  * Association noms d'un item ↔ référence de son icône chez Celsius.
@@ -45,6 +47,39 @@ class ItemIcon extends Model
     public static function normalizeName(string $name): string
     {
         return mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', $name)));
+    }
+
+    /**
+     * Forme sous laquelle la base CONFOND deux noms : `normalizeName`, accents repliés en plus. L'index unique de
+     * MariaDB (`utf8mb4_unicode_ci`) refuse « Mais » après « Maïs » : la règle « nom déjà pris » et l'import comparent
+     * donc sous cette forme, pour refuser avec un message ce que la base refuserait en erreur, et rendre le même
+     * verdict sur SQLite (tests). La recherche à l'export, elle, reste sur `normalizeName` : les accents y comptent.
+     */
+    public static function foldName(string $name): string
+    {
+        return Str::ascii(self::normalizeName($name));
+    }
+
+    /**
+     * Recherche de la page d'administration et de l'API admin : le texte est cherché dans les quatre noms ET dans la
+     * référence de l'icône. `%` et `_` sont pris à la lettre (échappés par `!`, lu de la même façon par MariaDB et SQLite).
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeSearch(Builder $query, string $search): Builder
+    {
+        $search = trim($search);
+        if ($search === '') {
+            return $query;
+        }
+        $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search).'%';
+
+        return $query->where(function (Builder $where) use ($like): void {
+            foreach ([...self::NAME_COLUMNS, 'icon_ref'] as $column) {
+                $where->orWhereRaw($where->getGrammar()->wrap($column)." like ? escape '!'", [$like]);
+            }
+        });
     }
 
     /** Vrai si la chaîne est une référence admise (forme et longueur). */
@@ -106,19 +141,28 @@ class ItemIcon extends Model
             return is_string($value) && $value !== '' ? $value : null;
         };
 
-        $taken = function (string $attribute, mixed $value, \Closure $fail) use ($icon): void {
+        // « Déjà pris » se juge en PHP, sous la forme que la base confond (`foldName` : casse, espaces doubles, accents),
+        // et non par un `where colonne = valeur` : le verdict ne dépend plus de la collation du moteur.
+        $others = null;
+        $taken = function (string $attribute, mixed $value, \Closure $fail) use ($icon, &$others): void {
             if (! is_string($value) || $value === '') {
                 return;
             }
-            $exists = static::query()
-                ->when($icon, fn ($q) => $q->where('id', '!=', $icon->id))
-                ->where(function ($q) use ($value) {
+            if ($others === null) {
+                $others = [];
+                $rows = static::query()
+                    ->when($icon, fn ($q) => $q->where('id', '!=', $icon->id))
+                    ->get(self::NAME_COLUMNS);
+                foreach ($rows as $row) {
                     foreach (self::NAME_COLUMNS as $column) {
-                        $q->orWhere($column, $value);
+                        $name = $row->getAttribute($column);
+                        if (is_string($name) && $name !== '') {
+                            $others[self::foldName($name)] = true;
+                        }
                     }
-                })
-                ->exists();
-            if ($exists) {
+                }
+            }
+            if (isset($others[self::foldName($value)])) {
                 $fail(__('item_icons.name_taken'));
             }
         };

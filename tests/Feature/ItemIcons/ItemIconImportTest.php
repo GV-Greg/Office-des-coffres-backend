@@ -121,7 +121,10 @@ test('un second passage ne crée ni ne change rien : tout est identique', functi
 
     $second = app(ItemIconImport::class)->run($items, true);
 
-    expect($second)->toBe(['created' => [], 'identical' => 3, 'enriched' => [], 'conflicts' => [], 'rejected' => []])
+    expect($second)->toBe([
+        'created' => [], 'identical' => 3, 'enriched' => [], 'conflicts' => [], 'rejected' => [],
+        'added' => ['item_name_plural' => 0, 'name_en' => 0, 'name_en_plural' => 0], 'english_skipped' => [],
+    ])
         ->and(iconsSnapshot())->toBe($after);
 });
 

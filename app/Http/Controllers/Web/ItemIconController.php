@@ -16,16 +16,14 @@ use Illuminate\View\View;
 class ItemIconController extends Controller
 {
     /** Les champs que les formulaires de la page envoient. */
-    private const FIELDS = ['item_name', 'item_name_plural', 'icon_ref'];
+    private const FIELDS = ['item_name', 'item_name_plural', 'name_en', 'name_en_plural', 'icon_ref'];
 
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('search', ''));
 
         $icons = ItemIcon::query()
-            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
-                ->where('item_name', 'like', "%{$search}%")
-                ->orWhere('item_name_plural', 'like', "%{$search}%")))
+            ->search($search)
             ->orderBy('item_name')
             ->paginate(50)
             ->withQueryString();
