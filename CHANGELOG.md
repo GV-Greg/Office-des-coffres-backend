@@ -9,6 +9,14 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-14] — Référentiel d'icônes : noms anglais dans le fichier de référence
+
+### Changed
+- **`database/data/item_icons_reference.json`** : 734 entrées reçoivent `name_en` et 264 `name_en_plural`, relevés sur le serveur anglais du jeu et validés un à un quand ils étaient déduits. Aucun pluriel anglais n'est déduit : la place reste vide tant que le jeu n'en montre pas. Aucune entrée ajoutée ni retirée, aucun nom français ni adresse changés.
+
+### Déploiement
+- Ni migration, ni route, ni configuration, ni paquet. Pour enregistrer ces noms : `php artisan item-icons:import` (simulation, lire les comptes), puis `--force`. Un nom anglais n'entre que dans une place vide : rien de saisi à la main n'est remplacé.
+
 ## [2026-12-14] — Référentiel d'icônes : recherche, noms anglais sur la page, unicité des noms, import des noms anglais
 
 ### Added
