@@ -10,11 +10,14 @@ use Illuminate\View\View;
 
 /**
  * Référentiel admin des icônes d'items.
- * Les icônes ne sont jamais stockées sur ODC — seul l'ID Celsius est conservé, l'URL
+ * Les icônes ne sont jamais stockées sur ODC — seule la référence Celsius est conservée, l'URL
  * CDN est construite à la volée. Mention de propriété Celsius visible dans la vue.
  */
 class ItemIconController extends Controller
 {
+    /** Les champs que les formulaires de la page envoient. */
+    private const FIELDS = ['item_name', 'item_name_plural', 'icon_ref'];
+
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('search', ''));
@@ -32,32 +35,26 @@ class ItemIconController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $input = $request->only(self::FIELDS);
         $request->validate([
-            ...ItemIcon::nameRules(singular: (string) $request->input('item_name')),
-            'game_item_id' => ['required', 'integer', 'min:1', 'unique:item_icons,game_item_id'],
+            ...ItemIcon::nameRules($input),
+            'icon_ref' => ItemIcon::iconRefRules(),
         ]);
 
-        ItemIcon::create($request->only('item_name', 'item_name_plural', 'game_item_id'));
+        ItemIcon::create([...$input, 'icon_ref' => ItemIcon::parseIconRef((string) $input['icon_ref'])]);
 
         return back()->with('status', __('item_icons.created'));
     }
 
     public function update(Request $request, ItemIcon $icon): RedirectResponse
     {
+        $input = $request->only(self::FIELDS);
         $request->validate([
-            ...ItemIcon::nameRules(
-                $icon->id,
-                (string) $request->input('item_name', $icon->item_name),
-                $request->has('item_name_plural') ? null : $icon->item_name_plural,
-                partial: true,
-            ),
-            'game_item_id' => [
-                'required', 'integer', 'min:1',
-                'unique:item_icons,game_item_id,'.$icon->id,
-            ],
+            ...ItemIcon::nameRules($input, $icon),
+            'icon_ref' => ItemIcon::iconRefRules(),
         ]);
 
-        $icon->update($request->only('item_name', 'item_name_plural', 'game_item_id'));
+        $icon->update([...$input, 'icon_ref' => ItemIcon::parseIconRef((string) $input['icon_ref'])]);
 
         return back()->with('status', __('item_icons.updated'));
     }

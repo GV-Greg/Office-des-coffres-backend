@@ -37,39 +37,34 @@ class ItemIconController extends Controller
         ]);
     }
 
-    /** Crée une association item_name (+ pluriel facultatif) → game_item_id. (admin) */
+    /**
+     * Crée une association : noms (français, anglais ; pluriels facultatifs) → `icon_ref`, donnée comme
+     * référence seule ou comme adresse complète de l'image. (admin)
+     */
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            ...ItemIcon::nameRules(singular: (string) $request->input('item_name')),
-            'game_item_id' => ['required', 'integer', 'min:1', 'unique:item_icons,game_item_id'],
+            ...ItemIcon::nameRules($request->all()),
+            'icon_ref' => ItemIcon::iconRefRules(),
         ]);
 
-        $icon = ItemIcon::create($validated);
+        $icon = ItemIcon::create([...$validated, 'icon_ref' => ItemIcon::parseIconRef((string) $validated['icon_ref'])]);
 
         return response()->json(['success' => true, 'icon' => $this->present($icon)], 201);
     }
 
     /**
-     * Corrige une association existante : `item_name` (singulier), `item_name_plural` (absent = inchangé,
-     * vide = retiré) et `game_item_id`. (admin)
+     * Corrige une association existante : les quatre noms (absent = inchangé, vide = retiré, sauf `item_name`
+     * qui ne se vide pas) et `icon_ref` (référence ou adresse). (admin)
      */
     public function update(Request $request, ItemIcon $icon): JsonResponse
     {
         $validated = $request->validate([
-            ...ItemIcon::nameRules(
-                $icon->id,
-                (string) $request->input('item_name', $icon->item_name),
-                $request->has('item_name_plural') ? null : $icon->item_name_plural,
-                partial: true,
-            ),
-            'game_item_id' => [
-                'required', 'integer', 'min:1',
-                'unique:item_icons,game_item_id,'.$icon->id,
-            ],
+            ...ItemIcon::nameRules($request->all(), $icon),
+            'icon_ref' => ItemIcon::iconRefRules(),
         ]);
 
-        $icon->update($validated);
+        $icon->update([...$validated, 'icon_ref' => ItemIcon::parseIconRef((string) $validated['icon_ref'])]);
 
         return response()->json(['success' => true, 'icon' => $this->present($icon->fresh())]);
     }
@@ -85,8 +80,12 @@ class ItemIconController extends Controller
     /**
      * Résout les icônes d'une liste de noms d'items. (public, sans authentification)
      *
-     * GET /api/v1/item-icons?names[]=Miches+de+pain&names[]=Sacs+de+maïs
-     * → { "success": true, "icons": { "Miches de pain": 50, "Sacs de maïs": 52 } }
+     * GET /api/v1/item-icons?names[]=Miches+de+pain&names[]=Capes
+     * → { "success": true, "icons": { "Miches de pain": 50 }, "icon_refs": { "Capes": "1089_2" } }
+     *
+     * `icons` ne porte que des ENTIERS : les références faites de chiffres seuls (le site en production ne lit
+     * que cette clé et ne garde que des entiers). Toute autre référence (variante `1089_2`, code `PainDEpice`)
+     * arrive dans `icon_refs`, en texte. Un nom n'est jamais dans les deux.
      *
      * Seuls les items ayant une association sont inclus. 🔴 Chaque clé est le nom **tel que demandé**
      * (jamais celui enregistré) : le site retrouve ainsi ses propres noms dans la réponse, quelle que
@@ -101,35 +100,54 @@ class ItemIconController extends Controller
             'names.*' => ['required', 'string', 'max:150'],
         ]);
 
-        // Chaque ligne se retrouve sous son singulier ET sous son pluriel : le jeu écrit « 1 Kilo… » mais « 2 Kilos… ».
-        $index = ItemIcon::query()
-            ->get(['item_name', 'item_name_plural', 'game_item_id'])
-            ->flatMap(fn (ItemIcon $icon) => collect($icon->names())
-                ->mapWithKeys(fn (string $name) => [ItemIcon::normalizeName($name) => $icon->game_item_id]));
+        // Colonne par colonne, dans l'ordre de `NAME_COLUMNS` : un nom qui serait le singulier français d'une ligne
+        // et le nom anglais d'une autre désigne la première. Dans une colonne, la ligne la plus ancienne gagne.
+        $rows = ItemIcon::query()->orderBy('id')->get([...ItemIcon::NAME_COLUMNS, 'icon_ref']);
+        $index = [];
+        foreach (ItemIcon::NAME_COLUMNS as $column) {
+            foreach ($rows as $row) {
+                $name = $row->getAttribute($column);
+                if (is_string($name) && $name !== '') {
+                    $index[ItemIcon::normalizeName($name)] ??= $row;
+                }
+            }
+        }
 
-        $map = [];
+        $icons = [];
+        $refs = [];
         foreach (array_unique($request->input('names', [])) as $name) {
-            $key = ItemIcon::normalizeName($name);
-            if ($index->has($key)) {
-                $map[$name] = $index[$key];
+            $row = $index[ItemIcon::normalizeName($name)] ?? null;
+            if ($row === null) {
+                continue;
+            }
+            if ($row->hasNumericRef()) {
+                $icons[$name] = (int) $row->icon_ref;
+            } else {
+                $refs[$name] = $row->icon_ref;
             }
         }
 
         // (object) : `{}` et non `[]` quand rien ne correspond.
         // Cache 24 h imposé par le brief (13/11/2026) : donnée de référence publique qui ne bouge presque jamais.
         return response()
-            ->json(['success' => true, 'icons' => (object) $map])
+            ->json(['success' => true, 'icons' => (object) $icons, 'icon_refs' => (object) $refs])
             ->header('Cache-Control', 'public, max-age=86400, stale-while-revalidate=3600');
     }
 
-    /** Représentation JSON d'une icône (id, item_name, item_name_plural, game_item_id, icon_url). */
+    /**
+     * Représentation JSON d'une icône.
+     *
+     * @return array<string, mixed>
+     */
     private function present(ItemIcon $icon): array
     {
         return [
             'id' => $icon->id,
             'item_name' => $icon->item_name,
             'item_name_plural' => $icon->item_name_plural,
-            'game_item_id' => $icon->game_item_id,
+            'name_en' => $icon->name_en,
+            'name_en_plural' => $icon->name_en_plural,
+            'icon_ref' => $icon->icon_ref,
             'icon_url' => $icon->iconUrl(),
         ];
     }

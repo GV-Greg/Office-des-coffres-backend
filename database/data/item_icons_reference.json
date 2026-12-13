@@ -1,0 +1,4514 @@
+{
+  "_meta": {
+    "description": "Référentiel des items du jeu Renaissance Kingdoms (Les Royaumes Renaissants), extrait depuis le HTML d'inventaire du coffre. Chaque entrée contient le nom tel qu'affiché en jeu (souvent au pluriel), sa forme singulière déduite par heuristique, et l'URL de l'icône sur le CDN du jeu.",
+    "source": "HTML de la page inventaire (coffre) du jeu — popup rar_popupType_texte",
+    "cdn_base": "https://lesroyaumes.cdn.oxv.fr/images/items/",
+    "total_items": 750,
+    "icon_naming": "Les icônes suivent le pattern item{id}.png ou item{id}_{variante}.png. L'id numérique est l'identifiant interne RK de l'item. La variante (_1, _2, _3...) correspond à des déclinaisons (couleurs, versions).",
+    "singularisation": "Le champ name_singular est déduit automatiquement par heuristique linguistique française. Règles appliquées : retrait du -s final, -eaux→-eau, -aux→-al, -oux→-ou, adjectifs accordés, mots composés (tirets) traités. Les compléments de nom (après de/du/des/au/aux) ne sont pas modifiés. Quelques cas limites peuvent subsister — vérification manuelle recommandée pour les noms douteux.",
+    "extracted_at": "2026-12-06",
+    "notes": "L'entrée \"écus\" (monnaie) a été exclue. Les items dont le nom est identique au singulier ont is_plural: false."
+  },
+  "items": [
+    {
+      "name": "Accessoire de Rituel (Divin)",
+      "name_singular": "Accessoire de Rituel (Divin)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item230_2.png"
+    },
+    {
+      "name": "Accessoire de Rituel (Écarlate)",
+      "name_singular": "Accessoire de Rituel (Écarlate)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item230_3.png"
+    },
+    {
+      "name": "Ailes de papillon",
+      "name_singular": "Aile de papillon",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1388.png"
+    },
+    {
+      "name": "Amphore de l'Ancien Temps",
+      "name_singular": "Amphore de l'Ancien Temps",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1259.png"
+    },
+    {
+      "name": "Amulettes de Vegvisir",
+      "name_singular": "Amulette de Vegvisir",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1175.png"
+    },
+    {
+      "name": "Andouillettes gratinées au chèvre",
+      "name_singular": "Andouillette gratinée au chèvre",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1608.png"
+    },
+    {
+      "name": "Anneau Claddagh",
+      "name_singular": "Anneau Claddagh",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1729.png"
+    },
+    {
+      "name": "Anti-coffre verrouillé",
+      "name_singular": "Anti-coffre verrouillé",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1499.png"
+    },
+    {
+      "name": "Anti-crèche oraculaire",
+      "name_singular": "Anti-crèche oraculaire",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1551.png"
+    },
+    {
+      "name": "Antigrimoire maleboulassien IX",
+      "name_singular": "Antigrimoire maleboulassien IX",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1467_9.png"
+    },
+    {
+      "name": "Antigrimoire maleboulassien VI",
+      "name_singular": "Antigrimoire maleboulassien VI",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1467_6.png"
+    },
+    {
+      "name": "Antigrimoire maleboulassien VII",
+      "name_singular": "Antigrimoire maleboulassien VII",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1467_7.png"
+    },
+    {
+      "name": "Antigrimoire maleboulassien VIII",
+      "name_singular": "Antigrimoire maleboulassien VIII",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1467_8.png"
+    },
+    {
+      "name": "Apatites brutes",
+      "name_singular": "Apatite brute",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1036.png"
+    },
+    {
+      "name": "Apatites taillées",
+      "name_singular": "Apatite taillée",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1042.png"
+    },
+    {
+      "name": "Arc courts",
+      "name_singular": "Arc court",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1428.png"
+    },
+    {
+      "name": "Arcs de Gök Börü",
+      "name_singular": "Arc de Gök Börü",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1309.png"
+    },
+    {
+      "name": "Arcs longs",
+      "name_singular": "Arc long",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1429.png"
+    },
+    {
+      "name": "Armoire Rustica Fashionista",
+      "name_singular": "Armoire Rustica Fashionista",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item486.png"
+    },
+    {
+      "name": "Arnould le Poulpe",
+      "name_singular": "Arnould le Poulpe",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1287.png"
+    },
+    {
+      "name": "Attrape-papillons",
+      "name_singular": "Attrape-papillon",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1386.png"
+    },
+    {
+      "name": "Aumonière de l'Orfèvre",
+      "name_singular": "Aumonière de l'Orfèvre",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1015.png"
+    },
+    {
+      "name": "Aunes de lin des Flandres",
+      "name_singular": "Aune de lin des Flandres",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1633.png"
+    },
+    {
+      "name": "Aunes de soie",
+      "name_singular": "Aune de soie",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1030.png"
+    },
+    {
+      "name": "Baie de Sureau Noir",
+      "name_singular": "Baie de Sureau Noir",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item365.png"
+    },
+    {
+      "name": "Baignoire de luxe",
+      "name_singular": "Baignoire de luxe",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item931.png"
+    },
+    {
+      "name": "Baluchon bienfaiteur",
+      "name_singular": "Baluchon bienfaiteur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item630.png"
+    },
+    {
+      "name": "Bancs rustiques",
+      "name_singular": "Banc rustique",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item346.png"
+    },
+    {
+      "name": "Bandelettes-aux-chevilles",
+      "name_singular": "Bandelette-aux-chevilles",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1209.png"
+    },
+    {
+      "name": "Bandelettes-aux-poignets",
+      "name_singular": "Bandelette-aux-poignets",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1208.png"
+    },
+    {
+      "name": "Banquette ouvragée",
+      "name_singular": "Banquette ouvragée",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item888.png"
+    },
+    {
+      "name": "Baobab au rhum",
+      "name_singular": "Baobab au rhum",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1525.png"
+    },
+    {
+      "name": "Barbe du Belschnickel",
+      "name_singular": "Barbe du Belschnickel",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1952.png"
+    },
+    {
+      "name": "Barbe parée",
+      "name_singular": "Barbe parée",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1620.png"
+    },
+    {
+      "name": "Barque",
+      "name_singular": "Barque",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item71.png"
+    },
+    {
+      "name": "Bas Académiques",
+      "name_singular": "Bas Académiques",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1495.png"
+    },
+    {
+      "name": "Bas des Cinq Rivières",
+      "name_singular": "Bas des Cinq Rivières",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1889.png"
+    },
+    {
+      "name": "Bas des montagnes anciennes",
+      "name_singular": "Bas des montagnes anciennes",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1600.png"
+    },
+    {
+      "name": "Bas du Bateleur",
+      "name_singular": "Bas du Bateleur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1805.png"
+    },
+    {
+      "name": "Bas du Mineur",
+      "name_singular": "Bas du Mineur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1245.png"
+    },
+    {
+      "name": "Basse vêture du Bouffon",
+      "name_singular": "Basse vêture du Bouffon",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1448.png"
+    },
+    {
+      "name": "Basse vêture du parfait gourmet",
+      "name_singular": "Basse vêture du parfait gourmet",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1350.png"
+    },
+    {
+      "name": "Bataillon cuivré",
+      "name_singular": "Bataillon cuivré",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1761.png"
+    },
+    {
+      "name": "Beignets croquants aux amandes",
+      "name_singular": "Beignets croquants aux amandes",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1364_1.png"
+    },
+    {
+      "name": "Bernard",
+      "name_singular": "Bernard",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1007.png"
+    },
+    {
+      "name": "Besace de l'Alchimiste (botanicus)",
+      "name_singular": "Besace de l'Alchimiste (botanicus)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1194_3.png"
+    },
+    {
+      "name": "Besace des neiges",
+      "name_singular": "Besace des neiges",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1290.png"
+    },
+    {
+      "name": "Bibliothèque savante",
+      "name_singular": "Bibliothèque savante",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item489.png"
+    },
+    {
+      "name": "Bières au cumin",
+      "name_singular": "Bière au cumin",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1089.png"
+    },
+    {
+      "name": "Bières au safran",
+      "name_singular": "Bière au safran",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1091.png"
+    },
+    {
+      "name": "Bières cuvée spéciale Saint-Patrick 1468",
+      "name_singular": "Bière cuvée spéciale Saint-Patrick 1468",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item847.png"
+    },
+    {
+      "name": "Bières cuvée spéciale Saint-Patrick 1470",
+      "name_singular": "Bière cuvée spéciale Saint-Patrick 1470",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item628.png"
+    },
+    {
+      "name": "Bières cuvée spéciale Saint-Patrick 1472",
+      "name_singular": "Bière cuvée spéciale Saint-Patrick 1472",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1343.png"
+    },
+    {
+      "name": "Bières à la cannelle",
+      "name_singular": "Bière à la cannelle",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1090.png"
+    },
+    {
+      "name": "Blaireau",
+      "name_singular": "Blaireau",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1252.png"
+    },
+    {
+      "name": "Blanchons",
+      "name_singular": "Blanchon",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1296.png"
+    },
+    {
+      "name": "Boisseaux de sel",
+      "name_singular": "Boisseau de sel",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item149.png"
+    },
+    {
+      "name": "Boite de foie gras",
+      "name_singular": "Boite de foie gras",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item367.png"
+    },
+    {
+      "name": "Boites de Délices d'Azazel",
+      "name_singular": "Boite de Délices d'Azazel",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item693.png"
+    },
+    {
+      "name": "Bonhomme de neige",
+      "name_singular": "Bonhomme de neige",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item287.png"
+    },
+    {
+      "name": "Bonnet cornu du Bouffon",
+      "name_singular": "Bonnet cornu du Bouffon",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1446.png"
+    },
+    {
+      "name": "Bottes Académiques",
+      "name_singular": "Bottes Académiques",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1496.png"
+    },
+    {
+      "name": "Bottes abyssales",
+      "name_singular": "Bottes abyssales",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1462.png"
+    },
+    {
+      "name": "Bottes de l'Alchimiste (botanicus)",
+      "name_singular": "Bottes de l'Alchimiste (botanicus)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1190_3.png"
+    },
+    {
+      "name": "Bottes de l'Alchimiste (halluciné)",
+      "name_singular": "Bottes de l'Alchimiste (halluciné)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1190_2.png"
+    },
+    {
+      "name": "Bottes de l'Explorateur d'Orient",
+      "name_singular": "Bottes de l'Explorateur d'Orient",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1112.png"
+    },
+    {
+      "name": "Bottes de l'Écumeur de mer",
+      "name_singular": "Bottes de l'Écumeur de mer",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1283.png"
+    },
+    {
+      "name": "Bottes de la Grande steppe",
+      "name_singular": "Bottes de la Grande steppe",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1307.png"
+    },
+    {
+      "name": "Bottes de minuit",
+      "name_singular": "Bottes de minuit",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1156_1.png"
+    },
+    {
+      "name": "Bottes des Auspices",
+      "name_singular": "Bottes des Auspices",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1734.png"
+    },
+    {
+      "name": "Bottes des Nobles Skanke",
+      "name_singular": "Bottes des Nobles Skanke",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item949.png"
+    },
+    {
+      "name": "Bottes des montagnes anciennes",
+      "name_singular": "Bottes des montagnes anciennes",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1597.png"
+    },
+    {
+      "name": "Bottes des montagnes anciennes (lilas fané)",
+      "name_singular": "Bottes des montagnes anciennes (lilas fané)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1597_2.png"
+    },
+    {
+      "name": "Bottes du Bateleur",
+      "name_singular": "Bottes du Bateleur",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1807.png"
+    },
+    {
+      "name": "Bottes du Colporteur",
+      "name_singular": "Bottes du Colporteur",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1399.png"
+    },
+    {
+      "name": "Bottes du Markland",
+      "name_singular": "Bottes du Markland",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1666.png"
+    },
+    {
+      "name": "Bottes du Mineur",
+      "name_singular": "Bottes du Mineur",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1244.png"
+    },
+    {
+      "name": "Bottes rehaussées du parfait gourmet",
+      "name_singular": "Bottes rehaussées du parfait gourmet",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1347.png"
+    },
+    {
+      "name": "Bottes scandinaves",
+      "name_singular": "Bottes scandinaves",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1181.png"
+    },
+    {
+      "name": "Bottes scandinaves (violet)",
+      "name_singular": "Bottes scandinaves (violet)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1181_2.png"
+    },
+    {
+      "name": "Bottes verdoyantes",
+      "name_singular": "Bottes verdoyantes",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1156_2.png"
+    },
+    {
+      "name": "Bottines du Gantier-Parfumeur",
+      "name_singular": "Bottines du Gantier-Parfumeur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1772.png"
+    },
+    {
+      "name": "Bottines du Gantier-Parfumeur (crocus givré)",
+      "name_singular": "Bottines du Gantier-Parfumeur (crocus givré)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1772_3.png"
+    },
+    {
+      "name": "Bottines du Gantier-Parfumeur (jasmin poudré)",
+      "name_singular": "Bottines du Gantier-Parfumeur (jasmin poudré)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1772_2.png"
+    },
+    {
+      "name": "Bottines du Gantier-Parfumeur (peau de pêche)",
+      "name_singular": "Bottines du Gantier-Parfumeur (peau de pêche)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1772_1.png"
+    },
+    {
+      "name": "Bouc",
+      "name_singular": "Bouc",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item627.png"
+    },
+    {
+      "name": "Bouchée de poisson au safran",
+      "name_singular": "Bouchée de poisson au safran",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1075.png"
+    },
+    {
+      "name": "Boucles de Phébus",
+      "name_singular": "Boucle de Phébus",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1268.png"
+    },
+    {
+      "name": "Bouclier de joute",
+      "name_singular": "Bouclier de joute",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1138.png"
+    },
+    {
+      "name": "Bouclier séleucide",
+      "name_singular": "Bouclier séleucide",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item422.png"
+    },
+    {
+      "name": "Boucliers",
+      "name_singular": "Bouclier",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item106.png"
+    },
+    {
+      "name": "Boucliers des Plumes Jumelles",
+      "name_singular": "Bouclier des Plumes Jumelles",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1568.png"
+    },
+    {
+      "name": "Boucliers du Maître d'armes",
+      "name_singular": "Bouclier du Maître d'armes",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1440.png"
+    },
+    {
+      "name": "Boucliers en jade sertis d'émeraudes",
+      "name_singular": "Bouclier en jade serti d'émeraudes",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1061.png"
+    },
+    {
+      "name": "Boucliers en jade sertis de rubis",
+      "name_singular": "Bouclier en jade serti de rubis",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1063.png"
+    },
+    {
+      "name": "Boucliers en jade sertis de saphirs",
+      "name_singular": "Bouclier en jade serti de saphirs",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1062.png"
+    },
+    {
+      "name": "Boucliers épineux",
+      "name_singular": "Bouclier épineux",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1868.png"
+    },
+    {
+      "name": "Bouleaux taillés",
+      "name_singular": "Bouleau taillé",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item476.png"
+    },
+    {
+      "name": "Bouquets d'achillées",
+      "name_singular": "Bouquet d'achillées",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item404.png"
+    },
+    {
+      "name": "Bouquets de garances",
+      "name_singular": "Bouquet de garances",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item410.png"
+    },
+    {
+      "name": "Bouquets de passeroses",
+      "name_singular": "Bouquet de passeroses",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item409.png"
+    },
+    {
+      "name": "Bouteilles d'huile d'olive",
+      "name_singular": "Bouteille d'huile d'olive",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item147.png"
+    },
+    {
+      "name": "Bouteilles de lait",
+      "name_singular": "Bouteille de lait",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item53.png"
+    },
+    {
+      "name": "Bouteilles de lait de brebis",
+      "name_singular": "Bouteille de lait de brebis",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item153.png"
+    },
+    {
+      "name": "Bouteilles millésime 1471",
+      "name_singular": "Bouteille millésime 1471",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1201.png"
+    },
+    {
+      "name": "Bracelet de coquillages",
+      "name_singular": "Bracelet de coquillages",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1927.png"
+    },
+    {
+      "name": "Bracelet en jade et cornaline",
+      "name_singular": "Bracelet en jade et cornaline",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1064.png"
+    },
+    {
+      "name": "Bracelets abyssaux",
+      "name_singular": "Bracelet abyssal",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1479.png"
+    },
+    {
+      "name": "Bracelets rigides",
+      "name_singular": "Bracelets rigides",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1895.png"
+    },
+    {
+      "name": "Braies de l'Écumeur de mer",
+      "name_singular": "Braies de l'Écumeur de mer",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1284.png"
+    },
+    {
+      "name": "Braies des Auspices",
+      "name_singular": "Braies des Auspices",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1737.png"
+    },
+    {
+      "name": "Braies du Gardien du Nord",
+      "name_singular": "Braies du Gardien du Nord",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1540.png"
+    },
+    {
+      "name": "Braies du Markland",
+      "name_singular": "Braies du Markland",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1665.png"
+    },
+    {
+      "name": "Braies du Quinteux",
+      "name_singular": "Braies du Quinteux",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1614.png"
+    },
+    {
+      "name": "Branches de Céleri",
+      "name_singular": "Branche de Céleri",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item355.png"
+    },
+    {
+      "name": "Branches de Thym",
+      "name_singular": "Branche de Thym",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item359.png"
+    },
+    {
+      "name": "Brassards de l'Odyssée",
+      "name_singular": "Brassards de l'Odyssée",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1478.png"
+    },
+    {
+      "name": "Brassards du condottière",
+      "name_singular": "Brassards du condottière",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1637.png"
+    },
+    {
+      "name": "Brassards scandinaves (violet)",
+      "name_singular": "Brassards scandinaves (violet)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1178_2.png"
+    },
+    {
+      "name": "Brins d'Angélique",
+      "name_singular": "Brin d'Angélique",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item361.png"
+    },
+    {
+      "name": "Brins de Lavande",
+      "name_singular": "Brin de Lavande",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item356.png"
+    },
+    {
+      "name": "Brins de Marjolaine",
+      "name_singular": "Brin de Marjolaine",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item352.png"
+    },
+    {
+      "name": "Brins de Romarin",
+      "name_singular": "Brin de Romarin",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item358.png"
+    },
+    {
+      "name": "Broche de l'Odyssée",
+      "name_singular": "Broche de l'Odyssée",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1480.png"
+    },
+    {
+      "name": "Buissons communs",
+      "name_singular": "Buisson commun",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item478.png"
+    },
+    {
+      "name": "Buissons taillés",
+      "name_singular": "Buisson taillé",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item384.png"
+    },
+    {
+      "name": "Bure de Rituel (Écarlate)",
+      "name_singular": "Bure de Rituel (Écarlate)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item223_3.png"
+    },
+    {
+      "name": "Bureau de l'explorateur",
+      "name_singular": "Bureau de l'explorateur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item484.png"
+    },
+    {
+      "name": "Bâton du Colporteur",
+      "name_singular": "Bâton du Colporteur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1509.png"
+    },
+    {
+      "name": "Bâtons de cannelle",
+      "name_singular": "Bâton de cannelle",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1033.png"
+    },
+    {
+      "name": "Bâtons du Gardien du Nord",
+      "name_singular": "Bâton du Gardien du Nord",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1544.png"
+    },
+    {
+      "name": "Bénitier géant",
+      "name_singular": "Bénitier géant",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1468.png"
+    },
+    {
+      "name": "Bénitier siphon",
+      "name_singular": "Bénitier siphon",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1469.png"
+    },
+    {
+      "name": "Béquille de combat par Clarinha",
+      "name_singular": "Béquille de combat par Clarinha",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item548.png"
+    },
+    {
+      "name": "Bérets du Cuisinier Itinérant",
+      "name_singular": "Béret du Cuisinier Itinérant",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1764.png"
+    },
+    {
+      "name": "Cache-oeils pirates - IRL des 11 ans",
+      "name_singular": "Cache-oeil pirate - IRL des 11 ans",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item600.png"
+    },
+    {
+      "name": "Cadre Foire à la saucisse",
+      "name_singular": "Cadre Foire à la saucisse",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1768.png"
+    },
+    {
+      "name": "Cadre aux joncs",
+      "name_singular": "Cadre aux joncs",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1933.png"
+    },
+    {
+      "name": "Cadre boréal",
+      "name_singular": "Cadre boréal",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1673.png"
+    },
+    {
+      "name": "Cadre botanique",
+      "name_singular": "Cadre botanique",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1631.png"
+    },
+    {
+      "name": "Cadre de l'Odyssée",
+      "name_singular": "Cadre de l'Odyssée",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1470.png"
+    },
+    {
+      "name": "Cadre du Gardien du Nord",
+      "name_singular": "Cadre du Gardien du Nord",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1538.png"
+    },
+    {
+      "name": "Cadre à jouer",
+      "name_singular": "Cadre à jouer",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1618.png"
+    },
+    {
+      "name": "Cailloux",
+      "name_singular": "Caillou",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item72.png"
+    },
+    {
+      "name": "Cailloux blancs",
+      "name_singular": "Caillou blanc",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1820.png"
+    },
+    {
+      "name": "Cailloux bleus",
+      "name_singular": "Caillou bleu",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1183.png"
+    },
+    {
+      "name": "Cailloux colorés",
+      "name_singular": "Caillou coloré",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item532.png"
+    },
+    {
+      "name": "Cailloux jaunes",
+      "name_singular": "Caillou jaune",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1184.png"
+    },
+    {
+      "name": "Cailloux noirs",
+      "name_singular": "Caillou noir",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item832.png"
+    },
+    {
+      "name": "Cailloux rouges",
+      "name_singular": "Caillou rouge",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1185.png"
+    },
+    {
+      "name": "Cailloux verts",
+      "name_singular": "Caillou vert",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1186.png"
+    },
+    {
+      "name": "Caméléon",
+      "name_singular": "Caméléon",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1225.png"
+    },
+    {
+      "name": "Canapé avec coussins",
+      "name_singular": "Canapé avec coussins",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item482.png"
+    },
+    {
+      "name": "Canard rare",
+      "name_singular": "Canard rare",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1320.png"
+    },
+    {
+      "name": "Cannes à pêche",
+      "name_singular": "Canne à pêche",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item799.png"
+    },
+    {
+      "name": "Cape Académique",
+      "name_singular": "Cape Académique",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1493.png"
+    },
+    {
+      "name": "Cape d'astromancie",
+      "name_singular": "Cape d'astromancie",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1267.png"
+    },
+    {
+      "name": "Cape de partisan",
+      "name_singular": "Cape de partisan",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1154.png"
+    },
+    {
+      "name": "Cape du Gardien du Nord",
+      "name_singular": "Cape du Gardien du Nord",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1541.png"
+    },
+    {
+      "name": "Capeline hantée",
+      "name_singular": "Capeline hantée",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1028.png"
+    },
+    {
+      "name": "Capes d'hiver de Sibérie",
+      "name_singular": "Cape d'hiver de Sibérie",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item822.png"
+    },
+    {
+      "name": "Capes scandinaves",
+      "name_singular": "Cape scandinave",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1179.png"
+    },
+    {
+      "name": "Capes scandinaves (violet)",
+      "name_singular": "Cape scandinave (violet)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1179_2.png"
+    },
+    {
+      "name": "Capuchon du Mineur",
+      "name_singular": "Capuchon du Mineur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1243.png"
+    },
+    {
+      "name": "Carcajou",
+      "name_singular": "Carcajou",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1604.png"
+    },
+    {
+      "name": "Carnyx",
+      "name_singular": "Carnyx",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1717.png"
+    },
+    {
+      "name": "Carte d'Arimnestus",
+      "name_singular": "Carte d'Arimnestus",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1503.png"
+    },
+    {
+      "name": "Cartes astrologiques",
+      "name_singular": "Cartes astrologiques",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1275.png"
+    },
+    {
+      "name": "Casques de Mercenaire",
+      "name_singular": "Casque de Mercenaire",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item624.png"
+    },
+    {
+      "name": "Castor",
+      "name_singular": "Castor",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item801.png"
+    },
+    {
+      "name": "Ceinture abyssale",
+      "name_singular": "Ceinture abyssale",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1464.png"
+    },
+    {
+      "name": "Ceinture de l'Alchimiste (botanicus)",
+      "name_singular": "Ceinture de l'Alchimiste (botanicus)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1188_3.png"
+    },
+    {
+      "name": "Ceinture de l'Alchimiste (halluciné)",
+      "name_singular": "Ceinture de l'Alchimiste (halluciné)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1188_2.png"
+    },
+    {
+      "name": "Ceinture de l'Odyssée",
+      "name_singular": "Ceinture de l'Odyssée",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1459.png"
+    },
+    {
+      "name": "Ceinture des montagnes anciennes",
+      "name_singular": "Ceinture des montagnes anciennes",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1598.png"
+    },
+    {
+      "name": "Ceinture des montagnes anciennes (lilas fané)",
+      "name_singular": "Ceinture des montagnes anciennes (lilas fané)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1598_2.png"
+    },
+    {
+      "name": "Ceinture du Carnaval de Venise",
+      "name_singular": "Ceinture du Carnaval de Venise",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item894.png"
+    },
+    {
+      "name": "Ceinture du Colporteur",
+      "name_singular": "Ceinture du Colporteur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1398.png"
+    },
+    {
+      "name": "Ceinture du Cuisinier Itinérant",
+      "name_singular": "Ceinture du Cuisinier Itinérant",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1766.png"
+    },
+    {
+      "name": "Ceinture du Gantier-Parfumeur",
+      "name_singular": "Ceinture du Gantier-Parfumeur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1771.png"
+    },
+    {
+      "name": "Ceinture du Gantier-Parfumeur (jasmin poudré)",
+      "name_singular": "Ceinture du Gantier-Parfumeur (jasmin poudré)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1771_2.png"
+    },
+    {
+      "name": "Ceinture du Gantier-Parfumeur (peau de pêche)",
+      "name_singular": "Ceinture du Gantier-Parfumeur (peau de pêche)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1771_1.png"
+    },
+    {
+      "name": "Ceinture du Markland",
+      "name_singular": "Ceinture du Markland",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1674.png"
+    },
+    {
+      "name": "Ceinture du Mineur",
+      "name_singular": "Ceinture du Mineur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1247.png"
+    },
+    {
+      "name": "Ceinture du Ménestrel",
+      "name_singular": "Ceinture du Ménestrel",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1219.png"
+    },
+    {
+      "name": "Ceinture du Noble à la joute",
+      "name_singular": "Ceinture du Noble à la joute",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1150.png"
+    },
+    {
+      "name": "Ceinture du teinturier",
+      "name_singular": "Ceinture du teinturier",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1627.png"
+    },
+    {
+      "name": "Ceintures Académiques",
+      "name_singular": "Ceinture Académique",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1497.png"
+    },
+    {
+      "name": "Ceintures d'astromancie",
+      "name_singular": "Ceinture d'astromancie",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1263.png"
+    },
+    {
+      "name": "Ceintures de l'Ancien Temps",
+      "name_singular": "Ceinture de l'Ancien Temps",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1258.png"
+    },
+    {
+      "name": "Ceintures de l'Herboriste",
+      "name_singular": "Ceinture de l'Herboriste",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1020.png"
+    },
+    {
+      "name": "Ceintures de l'Écumeur de mer",
+      "name_singular": "Ceinture de l'Écumeur de mer",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1281.png"
+    },
+    {
+      "name": "Ceintures de la Grande steppe",
+      "name_singular": "Ceinture de la Grande steppe",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1308.png"
+    },
+    {
+      "name": "Ceintures du Gantier-Parfumeur (crocus givré)",
+      "name_singular": "Ceinture du Gantier-Parfumeur (crocus givré)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1771_3.png"
+    },
+    {
+      "name": "Ceintures du Gardien du Nord",
+      "name_singular": "Ceinture du Gardien du Nord",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1543.png"
+    },
+    {
+      "name": "Ceintures du Noble à la joute (rouge)",
+      "name_singular": "Ceinture du Noble à la joute (rouge)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1150_2.png"
+    },
+    {
+      "name": "Ceintures du Quinteux",
+      "name_singular": "Ceinture du Quinteux",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1611.png"
+    },
+    {
+      "name": "Ceintures scandinaves",
+      "name_singular": "Ceinture scandinave",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1180.png"
+    },
+    {
+      "name": "Ceintures scandinaves (violet)",
+      "name_singular": "Ceinture scandinave (violet)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1180_2.png"
+    },
+    {
+      "name": "Cerclages métalliques",
+      "name_singular": "Cerclage métallique",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item464.png"
+    },
+    {
+      "name": "Cervelière du Pillard",
+      "name_singular": "Cervelière du Pillard",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1865.png"
+    },
+    {
+      "name": "Chaises ouvragées",
+      "name_singular": "Chaise ouvragée",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item887.png"
+    },
+    {
+      "name": "Chandelles paysannes",
+      "name_singular": "Chandelle paysanne",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item377.png"
+    },
+    {
+      "name": "Chapeau de l'Orfèvre (rouge)",
+      "name_singular": "Chapeau de l'Orfèvre (rouge)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1009_1.png"
+    },
+    {
+      "name": "Chapeau des Nobles Skanke",
+      "name_singular": "Chapeau des Nobles Skanke",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item947.png"
+    },
+    {
+      "name": "Chapeau du Bateleur",
+      "name_singular": "Chapeau du Bateleur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1809.png"
+    },
+    {
+      "name": "Chapeau du Noble à la joute",
+      "name_singular": "Chapeau du Noble à la joute",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1148.png"
+    },
+    {
+      "name": "Chapeau du Noble à la joute (noir)",
+      "name_singular": "Chapeau du Noble à la joute (noir)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1148_1.png"
+    },
+    {
+      "name": "Chapeau du Noble à la joute (rouge)",
+      "name_singular": "Chapeau du Noble à la joute (rouge)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1148_2.png"
+    },
+    {
+      "name": "Chapeau à bec de chansonnier",
+      "name_singular": "Chapeau à bec de chansonnier",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1230.png"
+    },
+    {
+      "name": "Chapel de fleurs celtique",
+      "name_singular": "Chapel de fleurs celtique",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1731.png"
+    },
+    {
+      "name": "Chariot du Mineur",
+      "name_singular": "Chariot du Mineur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1250.png"
+    },
+    {
+      "name": "Charrettes",
+      "name_singular": "Charrette",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item182.png"
+    },
+    {
+      "name": "Chat roux",
+      "name_singular": "Chat roux",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1919.png"
+    },
+    {
+      "name": "Chaudron des Grands Festins",
+      "name_singular": "Chaudron des Grands Festins",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1603.png"
+    },
+    {
+      "name": "Chaumière au chaudron",
+      "name_singular": "Chaumière au chaudron",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item677.png"
+    },
+    {
+      "name": "Chausses de l'Orfèvre",
+      "name_singular": "Chausses de l'Orfèvre",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1014.png"
+    },
+    {
+      "name": "Chausses de l'artisan",
+      "name_singular": "Chausses de l'artisan",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1213.png"
+    },
+    {
+      "name": "Chausses du Gardien des papillons",
+      "name_singular": "Chausses du Gardien des papillons",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1382.png"
+    },
+    {
+      "name": "Chausses du Gardien du Nord",
+      "name_singular": "Chausses du Gardien du Nord",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1542.png"
+    },
+    {
+      "name": "Chaussures Perses",
+      "name_singular": "Chaussure Perse",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1119.png"
+    },
+    {
+      "name": "Chauve-souris de l'Ankou",
+      "name_singular": "Chauve-souris de l'Ankou",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item805.png"
+    },
+    {
+      "name": "Chaînes aux chevilles",
+      "name_singular": "Chaînes aux chevilles",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1896.png"
+    },
+    {
+      "name": "Cheminée luxueuse",
+      "name_singular": "Cheminée luxueuse",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item930.png"
+    },
+    {
+      "name": "Chemise Académique",
+      "name_singular": "Chemise Académique",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1494.png"
+    },
+    {
+      "name": "Chemise de l'Alchimiste (halluciné)",
+      "name_singular": "Chemise de l'Alchimiste (halluciné)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1197_2.png"
+    },
+    {
+      "name": "Chemise de l'Herboriste",
+      "name_singular": "Chemise de l'Herboriste",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1016.png"
+    },
+    {
+      "name": "Chemise de l'Écumeur de mer",
+      "name_singular": "Chemise de l'Écumeur de mer",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1285.png"
+    },
+    {
+      "name": "Chemise du Quinteux",
+      "name_singular": "Chemise du Quinteux",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1615.png"
+    },
+    {
+      "name": "Cheval de joute (blanc)",
+      "name_singular": "Cheval de joute (blanc)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1137.png"
+    },
+    {
+      "name": "Cheval de joute (isabelle)",
+      "name_singular": "Cheval de joute (isabelle)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1137_3.png"
+    },
+    {
+      "name": "Chien gris de Saint-Louis",
+      "name_singular": "Chien gris de Saint-Louis",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1578.png"
+    },
+    {
+      "name": "Chiens-loups communs",
+      "name_singular": "Chien-loup commun",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1167.png"
+    },
+    {
+      "name": "Chiens-loups rares",
+      "name_singular": "Chien-loup rare",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1168.png"
+    },
+    {
+      "name": "Chocolat de Noël à la liqueur",
+      "name_singular": "Chocolat de Noël à la liqueur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item640.png"
+    },
+    {
+      "name": "Chrysocadre aux joyaux",
+      "name_singular": "Chrysocadre aux joyaux",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item788.png"
+    },
+    {
+      "name": "Cires d'abeille",
+      "name_singular": "Cire d'abeille",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1854.png"
+    },
+    {
+      "name": "Ciseaux coupe-gorge",
+      "name_singular": "Ciseau coupe-gorge",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1679.png"
+    },
+    {
+      "name": "Citrouille de compagnie (adorable)",
+      "name_singular": "Citrouille de compagnie (adorable)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item542_1.png"
+    },
+    {
+      "name": "Clefs d'Anth Yrrham",
+      "name_singular": "Clef d'Anth Yrrham",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1152.png"
+    },
+    {
+      "name": "Coffre d'explorateur",
+      "name_singular": "Coffre d'explorateur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item916.png"
+    },
+    {
+      "name": "Coffre d'herboriste",
+      "name_singular": "Coffre d'herboriste",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item898.png"
+    },
+    {
+      "name": "Coffre de médecin",
+      "name_singular": "Coffre de médecin",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item915.png"
+    },
+    {
+      "name": "Coiffe Orientale",
+      "name_singular": "Coiffe Orientale",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item899.png"
+    },
+    {
+      "name": "Coiffe de Juge",
+      "name_singular": "Coiffe de Juge",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item835.png"
+    },
+    {
+      "name": "Coiffe des Feuilles nouvelles",
+      "name_singular": "Coiffe des Feuilles nouvelles",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1159_2.png"
+    },
+    {
+      "name": "Coiffe des montagnes anciennes (lilas fané)",
+      "name_singular": "Coiffe des montagnes anciennes (lilas fané)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1599_2.png"
+    },
+    {
+      "name": "Coiffe des montagnes anciennes (menthe poivrée)",
+      "name_singular": "Coiffe des montagnes anciennes (menthe poivrée)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1599_3.png"
+    },
+    {
+      "name": "Coiffe du Gardien des papillons (Argent)",
+      "name_singular": "Coiffe du Gardien des papillons (Argent)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1381_2.png"
+    },
+    {
+      "name": "Coiffe égyptienne",
+      "name_singular": "Coiffe égyptienne",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item746.png"
+    },
+    {
+      "name": "Coiffes d'astromancie",
+      "name_singular": "Coiffe d'astromancie",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1265.png"
+    },
+    {
+      "name": "Coiffes des montagnes anciennes",
+      "name_singular": "Coiffe des montagnes anciennes",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1599.png"
+    },
+    {
+      "name": "Coiffure austère",
+      "name_singular": "Coiffure austère",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1692.png"
+    },
+    {
+      "name": "Coiffure estivale",
+      "name_singular": "Coiffure estivale",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1482.png"
+    },
+    {
+      "name": "Coiffure océane",
+      "name_singular": "Coiffure océane",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1483.png"
+    },
+    {
+      "name": "Coiffure studieuse",
+      "name_singular": "Coiffure studieuse",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1501.png"
+    },
+    {
+      "name": "Coiffure élégiaque",
+      "name_singular": "Coiffure élégiaque",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1485.png"
+    },
+    {
+      "name": "Coiffures contrastées",
+      "name_singular": "Coiffure contrastée",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1678.png"
+    },
+    {
+      "name": "Coiffures des Nuits Lyriques",
+      "name_singular": "Coiffure des Nuits Lyriques",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1557.png"
+    },
+    {
+      "name": "Collier d'astromancie",
+      "name_singular": "Collier d'astromancie",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1266.png"
+    },
+    {
+      "name": "Collier en jade et cornaline",
+      "name_singular": "Collier en jade et cornaline",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1067.png"
+    },
+    {
+      "name": "Colliers de perles blanches",
+      "name_singular": "Collier de perles blanches",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1473.png"
+    },
+    {
+      "name": "Colliers des Nuits Lyriques",
+      "name_singular": "Collier des Nuits Lyriques",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1554.png"
+    },
+    {
+      "name": "Colliers des Nuits Lyriques (Améthyste)",
+      "name_singular": "Collier des Nuits Lyriques (Améthyste)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1554_2.png"
+    },
+    {
+      "name": "Compagnon du Colporteur",
+      "name_singular": "Compagnon du Colporteur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1510.png"
+    },
+    {
+      "name": "Conques de l'Odyssée",
+      "name_singular": "Conque de l'Odyssée",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1487.png"
+    },
+    {
+      "name": "Coquillages",
+      "name_singular": "Coquillage",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1280.png"
+    },
+    {
+      "name": "Cordes tressées",
+      "name_singular": "Corde tressée",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1330.png"
+    },
+    {
+      "name": "Cornalines brutes",
+      "name_singular": "Cornaline brute",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1038.png"
+    },
+    {
+      "name": "Cornalines taillées",
+      "name_singular": "Cornaline taillée",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1044.png"
+    },
+    {
+      "name": "Cornemuse",
+      "name_singular": "Cornemuse",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item228.png"
+    },
+    {
+      "name": "Couronne abyssale",
+      "name_singular": "Couronne abyssale",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1463.png"
+    },
+    {
+      "name": "Couronne de laurier de l'Ancien Temps",
+      "name_singular": "Couronne de laurier de l'Ancien Temps",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1253.png"
+    },
+    {
+      "name": "Couronnes de fleurs printanières",
+      "name_singular": "Couronne de fleurs printanières",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item996.png"
+    },
+    {
+      "name": "Couronnes de l'Odyssée",
+      "name_singular": "Couronne de l'Odyssée",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1458.png"
+    },
+    {
+      "name": "Couvre-chef de l'artisan",
+      "name_singular": "Couvre-chef de l'artisan",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1207.png"
+    },
+    {
+      "name": "Couvre-chef du parfait gourmet",
+      "name_singular": "Couvre-chef du parfait gourmet",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1349.png"
+    },
+    {
+      "name": "Couvre-chefs de l'Écumeur de mer",
+      "name_singular": "Couvre-chef de l'Écumeur de mer",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1282.png"
+    },
+    {
+      "name": "Crânes ornementaux",
+      "name_singular": "Crâne ornemental",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item970.png"
+    },
+    {
+      "name": "Cuirasse du condottière",
+      "name_singular": "Cuirasse du condottière",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1636.png"
+    },
+    {
+      "name": "Cuirs de Camargue",
+      "name_singular": "Cuir de Camargue",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1438.png"
+    },
+    {
+      "name": "Cuvées spéciales trou noir",
+      "name_singular": "Cuvée spéciale trou noir",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1095.png"
+    },
+    {
+      "name": "Demi-ceint du parfait gourmet",
+      "name_singular": "Demi-ceint du parfait gourmet",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1348.png"
+    },
+    {
+      "name": "Dentelle des Nuits Lyriques",
+      "name_singular": "Dentelle des Nuits Lyriques",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1553.png"
+    },
+    {
+      "name": "Dentelles des Nuits Lyriques (Améthyste)",
+      "name_singular": "Dentelle des Nuits Lyriques (Améthyste)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1553_2.png"
+    },
+    {
+      "name": "Devanteau de l'artisan",
+      "name_singular": "Devanteau de l'artisan",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1210.png"
+    },
+    {
+      "name": "Dinde de Noël",
+      "name_singular": "Dinde de Noël",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item497.png"
+    },
+    {
+      "name": "Doses de colorant pourpre",
+      "name_singular": "Dose de colorant pourpre",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item417.png"
+    },
+    {
+      "name": "Doses de colorant rouge",
+      "name_singular": "Dose de colorant rouge",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item418.png"
+    },
+    {
+      "name": "Dragées infernales",
+      "name_singular": "Dragée infernale",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item686.png"
+    },
+    {
+      "name": "Dé",
+      "name_singular": "Dé",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item366.png"
+    },
+    {
+      "name": "Décor Atelier d'Alchimiste",
+      "name_singular": "Décor Atelier d'Alchimiste",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1196.png"
+    },
+    {
+      "name": "Décor Au crépuscule",
+      "name_singular": "Décor Au crépuscule",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1905.png"
+    },
+    {
+      "name": "Décor Aurore Boréale",
+      "name_singular": "Décor Aurore Boréale",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1099.png"
+    },
+    {
+      "name": "Décor Carnaval de Venise",
+      "name_singular": "Décor Carnaval de Venise",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item897.png"
+    },
+    {
+      "name": "Décor Cueillette à la lavanderaie",
+      "name_singular": "Décor Cueillette à la lavanderaie",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1632.png"
+    },
+    {
+      "name": "Décor Ma petite distillerie",
+      "name_singular": "Décor Ma petite distillerie",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1416.png"
+    },
+    {
+      "name": "Décor Nuit de contes",
+      "name_singular": "Décor Nuit de contes",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1124.png"
+    },
+    {
+      "name": "Décor Ripaille roulante",
+      "name_singular": "Décor Ripaille roulante",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1767.png"
+    },
+    {
+      "name": "Décor Une Nuit au Ballet",
+      "name_singular": "Décor Une Nuit au Ballet",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1569.png"
+    },
+    {
+      "name": "Décor boisé (8 ans des RR)",
+      "name_singular": "Décor boisé (8 ans des RR)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item289.png"
+    },
+    {
+      "name": "Décor des Mines",
+      "name_singular": "Décor des Mines",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1242.png"
+    },
+    {
+      "name": "Décor des Royaumes en flammes",
+      "name_singular": "Décor des Royaumes en flammes",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1610.png"
+    },
+    {
+      "name": "Décor grotte marine",
+      "name_singular": "Décor grotte marine",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1481.png"
+    },
+    {
+      "name": "Décor havre d’hiver",
+      "name_singular": "Décor havre d’hiver",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1537.png"
+    },
+    {
+      "name": "Décors Grange paisible",
+      "name_singular": "Décor Grange paisible",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1333.png"
+    },
+    {
+      "name": "Décors Volière",
+      "name_singular": "Décor Volière",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1747.png"
+    },
+    {
+      "name": "Décors archives des ombres",
+      "name_singular": "Décor archives des ombres",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1502.png"
+    },
+    {
+      "name": "Décors celtiques",
+      "name_singular": "Décor celtique",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1725.png"
+    },
+    {
+      "name": "Décors de l'Explorateur Oriental",
+      "name_singular": "Décor de l'Explorateur Oriental",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1115.png"
+    },
+    {
+      "name": "Décors jardin de Pâques",
+      "name_singular": "Décor jardin de Pâques",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item721.png"
+    },
+    {
+      "name": "Décors magasin de jouets",
+      "name_singular": "Décor magasin de jouets",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item823.png"
+    },
+    {
+      "name": "Eaux-de-vie au cumin",
+      "name_singular": "Eau-de-vie au cumin",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1092.png"
+    },
+    {
+      "name": "Encensoir de l’Ordre de la Sainte Boulasse",
+      "name_singular": "Encensoir de l’Ordre de la Sainte Boulasse",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1693.png"
+    },
+    {
+      "name": "Enfumoir",
+      "name_singular": "Enfumoir",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1856.png"
+    },
+    {
+      "name": "Enfumoirs",
+      "name_singular": "Enfumoir",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1856.png"
+    },
+    {
+      "name": "Epées du Roi Paon",
+      "name_singular": "Epée du Roi Paon",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item986.png"
+    },
+    {
+      "name": "Fanions festifs",
+      "name_singular": "Fanions festifs",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1229.png"
+    },
+    {
+      "name": "Faucille",
+      "name_singular": "Faucille",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1022.png"
+    },
+    {
+      "name": "Fausse blanche barbe",
+      "name_singular": "Fausse blanche barbe",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1294.png"
+    },
+    {
+      "name": "Fauteuil à bascule",
+      "name_singular": "Fauteuil à bascule",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item606.png"
+    },
+    {
+      "name": "Faux nez de sorcière",
+      "name_singular": "Faux nez de sorcière",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item675.png"
+    },
+    {
+      "name": "Feuilles de Menthe",
+      "name_singular": "Feuille de Menthe",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item363.png"
+    },
+    {
+      "name": "Feuilles de Tilleul",
+      "name_singular": "Feuille de Tilleul",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item354.png"
+    },
+    {
+      "name": "Feutre plumé du Ménestrel",
+      "name_singular": "Feutre plumé du Ménestrel",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1216.png"
+    },
+    {
+      "name": "Filet de pêche",
+      "name_singular": "Filet de pêche",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item430.png"
+    },
+    {
+      "name": "Filtre Sang et Boue",
+      "name_singular": "Filtre Sang et Boue",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1874.png"
+    },
+    {
+      "name": "Filtre du Mineur",
+      "name_singular": "Filtre du Mineur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1240.png"
+    },
+    {
+      "name": "Fleurs Pavot Blanc",
+      "name_singular": "Fleur Pavot Blanc",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item341.png"
+    },
+    {
+      "name": "Fleurs d'Anis",
+      "name_singular": "Fleur d'Anis",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item357.png"
+    },
+    {
+      "name": "Fleurs de Bourrache",
+      "name_singular": "Fleur de Bourrache",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item362.png"
+    },
+    {
+      "name": "Fleurs de Camomille",
+      "name_singular": "Fleur de Camomille",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item364.png"
+    },
+    {
+      "name": "Fleurs de Partenelle",
+      "name_singular": "Fleur de Partenelle",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item353.png"
+    },
+    {
+      "name": "Flûte à bec",
+      "name_singular": "Flûte à bec",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1228.png"
+    },
+    {
+      "name": "Foulard de l'Alchimiste (botanicus)",
+      "name_singular": "Foulard de l'Alchimiste (botanicus)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1187_3.png"
+    },
+    {
+      "name": "Foulard de l'Alchimiste (halluciné)",
+      "name_singular": "Foulard de l'Alchimiste (halluciné)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1187_2.png"
+    },
+    {
+      "name": "Fourchette en or",
+      "name_singular": "Fourchette en or",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1355.png"
+    },
+    {
+      "name": "Fripe fermière",
+      "name_singular": "Fripe fermière",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1332.png"
+    },
+    {
+      "name": "Fromage de brebis",
+      "name_singular": "Fromage de brebis",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item173.png"
+    },
+    {
+      "name": "Fromages de chèvre",
+      "name_singular": "Fromage de chèvre",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item172.png"
+    },
+    {
+      "name": "Fromages de vache",
+      "name_singular": "Fromage de vache",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item171.png"
+    },
+    {
+      "name": "Fruits",
+      "name_singular": "Fruit",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item51.png"
+    },
+    {
+      "name": "Fûts de bière",
+      "name_singular": "Fût de bière",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item98.png"
+    },
+    {
+      "name": "Gants Académiques",
+      "name_singular": "Gants Académiques",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1498.png"
+    },
+    {
+      "name": "Gants de l'Alchimiste (botanicus)",
+      "name_singular": "Gants de l'Alchimiste (botanicus)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1192_3.png"
+    },
+    {
+      "name": "Gants de l'Alchimiste (halluciné)",
+      "name_singular": "Gants de l'Alchimiste (halluciné)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1192_2.png"
+    },
+    {
+      "name": "Gants du Markland",
+      "name_singular": "Gants du Markland",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1675.png"
+    },
+    {
+      "name": "Gants parfumés des Quatre Maisons",
+      "name_singular": "Gants parfumés des Quatre Maisons",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1781_1.png"
+    },
+    {
+      "name": "Gardienne d'oies par Aemilia",
+      "name_singular": "Gardienne d'oies par Aemilia",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item276.png"
+    },
+    {
+      "name": "Gelée royale",
+      "name_singular": "Gelée royale",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1840.png"
+    },
+    {
+      "name": "Genette",
+      "name_singular": "Genette",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1004.png"
+    },
+    {
+      "name": "Gilet de l'Alchimiste (halluciné)",
+      "name_singular": "Gilet de l'Alchimiste (halluciné)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1191_2.png"
+    },
+    {
+      "name": "Globes terrestres de luxe",
+      "name_singular": "Globe terrestre de luxe",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item816.png"
+    },
+    {
+      "name": "Gourde",
+      "name_singular": "Gourde",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item527.png"
+    },
+    {
+      "name": "Goélands Pêcheurs",
+      "name_singular": "Goéland Pêcheur",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item798.png"
+    },
+    {
+      "name": "Graines de cumin",
+      "name_singular": "Graine de cumin",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1034.png"
+    },
+    {
+      "name": "Grand Danois bleu",
+      "name_singular": "Grand Danois bleu",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item392.png"
+    },
+    {
+      "name": "Grande Tortue Sacrée",
+      "name_singular": "Grande Tortue Sacrée",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item927.png"
+    },
+    {
+      "name": "Grande voile",
+      "name_singular": "Grande voile",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item178.png"
+    },
+    {
+      "name": "Grandes échelles",
+      "name_singular": "Grande échelle",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item67.png"
+    },
+    {
+      "name": "Grands élixirs de Sainte Hildegarde",
+      "name_singular": "Grand élixir de Sainte Hildegarde",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item961.png"
+    },
+    {
+      "name": "Guirlandes murales de Noël",
+      "name_singular": "Guirlande murale de Noël",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item559.png"
+    },
+    {
+      "name": "Guêtres de Noël",
+      "name_singular": "Guêtres de Noël",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1295.png"
+    },
+    {
+      "name": "Habit de l'Artiste itinérant",
+      "name_singular": "Habit de l'Artiste itinérant",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1001.png"
+    },
+    {
+      "name": "Hache",
+      "name_singular": "Hache",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item73.png"
+    },
+    {
+      "name": "Hache danoise",
+      "name_singular": "Hache danoise",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item536.png"
+    },
+    {
+      "name": "Haches",
+      "name_singular": "Hache",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item73.png"
+    },
+    {
+      "name": "Hallebarde des Gardes de Sa Majesté",
+      "name_singular": "Hallebarde des Gardes de Sa Majesté",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item740.png"
+    },
+    {
+      "name": "Hardes basses de l'artisan",
+      "name_singular": "Hardes basses de l'artisan",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1212.png"
+    },
+    {
+      "name": "Harpe",
+      "name_singular": "Harpe",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item233.png"
+    },
+    {
+      "name": "Haut des Cinq Rivières",
+      "name_singular": "Haut des Cinq Rivières",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1890.png"
+    },
+    {
+      "name": "Haut des montagnes anciennes",
+      "name_singular": "Haut des montagnes anciennes",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1601.png"
+    },
+    {
+      "name": "Haut des montagnes anciennes (menthe poivrée)",
+      "name_singular": "Haut des montagnes anciennes (menthe poivrée)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1601_3.png"
+    },
+    {
+      "name": "Haut du Bateleur",
+      "name_singular": "Haut du Bateleur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1806.png"
+    },
+    {
+      "name": "Haut du Bourgeois à la joute",
+      "name_singular": "Haut du Bourgeois à la joute",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1881.png"
+    },
+    {
+      "name": "Haut du Markland",
+      "name_singular": "Haut du Markland",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1664.png"
+    },
+    {
+      "name": "Haut du Mineur",
+      "name_singular": "Haut du Mineur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1246.png"
+    },
+    {
+      "name": "Haut du maraudeur",
+      "name_singular": "Haut du maraudeur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1648.png"
+    },
+    {
+      "name": "Haute vêture du Bouffon",
+      "name_singular": "Haute vêture du Bouffon",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1447.png"
+    },
+    {
+      "name": "Hautes vêtures du parfait gourmet",
+      "name_singular": "Haute vêture du parfait gourmet",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1351.png"
+    },
+    {
+      "name": "Hauts du Gardien du Nord",
+      "name_singular": "Haut du Gardien du Nord",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1539.png"
+    },
+    {
+      "name": "Heaumes du Sarrasin oublieux",
+      "name_singular": "Heaume du Sarrasin oublieux",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1441.png"
+    },
+    {
+      "name": "Hiéroglyphe jaune",
+      "name_singular": "Hiéroglyphe jaune",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item742.png"
+    },
+    {
+      "name": "Hiéroglyphe rouge",
+      "name_singular": "Hiéroglyphe rouge",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item741.png"
+    },
+    {
+      "name": "Hiéroglyphes violets",
+      "name_singular": "Hiéroglyphe violet",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item744.png"
+    },
+    {
+      "name": "Hotte du Cuisinier Itinérant",
+      "name_singular": "Hotte du Cuisinier Itinérant",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1765.png"
+    },
+    {
+      "name": "Hotte du Mineur",
+      "name_singular": "Hotte du Mineur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1249.png"
+    },
+    {
+      "name": "Houe",
+      "name_singular": "Houe",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item75.png"
+    },
+    {
+      "name": "Huiles de Luminescence",
+      "name_singular": "Huile de Luminescence",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1391.png"
+    },
+    {
+      "name": "Hêtres taillés",
+      "name_singular": "Hêtre taillé",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item475.png"
+    },
+    {
+      "name": "Jades",
+      "name_singular": "Jade",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1032.png"
+    },
+    {
+      "name": "Jambières des Gardes de Sa Majesté",
+      "name_singular": "Jambières des Gardes de Sa Majesté",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item738.png"
+    },
+    {
+      "name": "Jambons Iberico",
+      "name_singular": "Jambon Iberico",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item159.png"
+    },
+    {
+      "name": "Jambons de Bayonne",
+      "name_singular": "Jambon de Bayonne",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item158.png"
+    },
+    {
+      "name": "Jambons de Forêt Noire",
+      "name_singular": "Jambon de Forêt Noire",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item160.png"
+    },
+    {
+      "name": "Jambons de Parme",
+      "name_singular": "Jambon de Parme",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item157.png"
+    },
+    {
+      "name": "Journal de Nicolò, vol. 1",
+      "name_singular": "Journal de Nicolò, vol. 1",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1907_1.png"
+    },
+    {
+      "name": "Journal de Nicolò, vol. 2",
+      "name_singular": "Journal de Nicolò, vol. 2",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1907_2.png"
+    },
+    {
+      "name": "Journal de Nicolò, vol. 3",
+      "name_singular": "Journal de Nicolò, vol. 3",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1907_3.png"
+    },
+    {
+      "name": "Journal de Nicolò, vol. 4",
+      "name_singular": "Journal de Nicolò, vol. 4",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1907_4.png"
+    },
+    {
+      "name": "Journal de Nicolò, vol. 5",
+      "name_singular": "Journal de Nicolò, vol. 5",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1907_5.png"
+    },
+    {
+      "name": "Kilos d'acier de Damas",
+      "name_singular": "Kilo d'acier de Damas",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1431.png"
+    },
+    {
+      "name": "Kilos de fer brut",
+      "name_singular": "Kilo de fer brut",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item80.png"
+    },
+    {
+      "name": "Kilos de minerai de fer",
+      "name_singular": "Kilo de minerai de fer",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item76.png"
+    },
+    {
+      "name": "L'Ultime Missive",
+      "name_singular": "L'Ultime Missive",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1746.png"
+    },
+    {
+      "name": "Lance de joute",
+      "name_singular": "Lance de joute",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1147.png"
+    },
+    {
+      "name": "Lanterne aux lucioles",
+      "name_singular": "Lanterne aux lucioles",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item976.png"
+    },
+    {
+      "name": "Lapin de Lapintecôte",
+      "name_singular": "Lapin de Lapintecôte",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item645.png"
+    },
+    {
+      "name": "Latrine rustique",
+      "name_singular": "Latrine rustique",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item470.png"
+    },
+    {
+      "name": "Lectrin domestique",
+      "name_singular": "Lectrin domestique",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item473.png"
+    },
+    {
+      "name": "Lien d'Hélios",
+      "name_singular": "Lien d'Hélios",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1000.png"
+    },
+    {
+      "name": "Liqueur Felix Felicis",
+      "name_singular": "Liqueur Felix Felicis",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item773.png"
+    },
+    {
+      "name": "Liqueur Nabuchodonosor",
+      "name_singular": "Liqueur Nabuchodonosor",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item769.png"
+    },
+    {
+      "name": "Liqueur Rosée Matinale",
+      "name_singular": "Liqueur Rosée Matinale",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item766.png"
+    },
+    {
+      "name": "Liqueurs d'Aristote",
+      "name_singular": "Liqueur d'Aristote",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item771.png"
+    },
+    {
+      "name": "Lit à baldaquin",
+      "name_singular": "Lit à baldaquin",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item932.png"
+    },
+    {
+      "name": "Livre des prophéties",
+      "name_singular": "Livre des prophéties",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1277.png"
+    },
+    {
+      "name": "Livres de plomb",
+      "name_singular": "Livre de plomb",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1214.png"
+    },
+    {
+      "name": "Livres de raisin",
+      "name_singular": "Livre de raisin",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item142.png"
+    },
+    {
+      "name": "Lièvre arctique",
+      "name_singular": "Lièvre arctique",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1098.png"
+    },
+    {
+      "name": "Louche d'or",
+      "name_singular": "Louche d'or",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1605.png"
+    },
+    {
+      "name": "Loutres de compagnie",
+      "name_singular": "Loutres de compagnie",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1616.png"
+    },
+    {
+      "name": "Légumes",
+      "name_singular": "Légume",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item64.png"
+    },
+    {
+      "name": "Léine celtique",
+      "name_singular": "Léine celtique",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1720.png"
+    },
+    {
+      "name": "Lévriers Écossais",
+      "name_singular": "Lévrier Écossais",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1027.png"
+    },
+    {
+      "name": "Manchettes Perses",
+      "name_singular": "Manchettes Perses",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1121.png"
+    },
+    {
+      "name": "Manchettes de l'Herboriste",
+      "name_singular": "Manchettes de l'Herboriste",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1021.png"
+    },
+    {
+      "name": "Manteau de l'Alchimiste (halluciné)",
+      "name_singular": "Manteau de l'Alchimiste (halluciné)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1193_2.png"
+    },
+    {
+      "name": "Manteau du Carnaval de Venise",
+      "name_singular": "Manteau du Carnaval de Venise",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item893.png"
+    },
+    {
+      "name": "Manteau du Gardien des Papillons (Cethosia hypsea)",
+      "name_singular": "Manteau du Gardien des Papillons (Cethosia hypsea)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1380_6.png"
+    },
+    {
+      "name": "Manteau du Gardien des Papillons (Vanessa atalanta)",
+      "name_singular": "Manteau du Gardien des Papillons (Vanessa atalanta)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1380_3.png"
+    },
+    {
+      "name": "Manteaux des Nuits Lyriques",
+      "name_singular": "Manteau des Nuits Lyriques",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1556.png"
+    },
+    {
+      "name": "Manteaux des Nuits Lyriques (Améthyste)",
+      "name_singular": "Manteau des Nuits Lyriques (Améthyste)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1556_2.png"
+    },
+    {
+      "name": "Manteaux du Gardien des Papillons (Troides helena)",
+      "name_singular": "Manteau du Gardien des Papillons (Troides helena)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1380_5.png"
+    },
+    {
+      "name": "Mantelines du condottière",
+      "name_singular": "Manteline du condottière",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1640.png"
+    },
+    {
+      "name": "Masques solaires du Carnaval de Venise",
+      "name_singular": "Masque solaire du Carnaval de Venise",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item896.png"
+    },
+    {
+      "name": "Masse épineuse",
+      "name_singular": "Masse épineuse",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1867.png"
+    },
+    {
+      "name": "Miels d'anis",
+      "name_singular": "Miel d'anis",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1837.png"
+    },
+    {
+      "name": "Miels de fleurs",
+      "name_singular": "Miel de fleurs",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1835.png"
+    },
+    {
+      "name": "Miels de lavande",
+      "name_singular": "Miel de lavande",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1836.png"
+    },
+    {
+      "name": "Minerais d'argent",
+      "name_singular": "Minerai d'argent",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1279.png"
+    },
+    {
+      "name": "Mitaines du Gardien des papillons",
+      "name_singular": "Mitaines du Gardien des papillons",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1384.png"
+    },
+    {
+      "name": "Mitaines du Mineur",
+      "name_singular": "Mitaines du Mineur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1261.png"
+    },
+    {
+      "name": "Monnaie antique",
+      "name_singular": "Monnaie antique",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item425.png"
+    },
+    {
+      "name": "Monolithes de pierre",
+      "name_singular": "Monolithe de pierre",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item877.png"
+    },
+    {
+      "name": "Morceau de l'organistrum (caisse)",
+      "name_singular": "Morceau de l'organistrum (caisse)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1234.png"
+    },
+    {
+      "name": "Morceau de l'organistrum (manche)",
+      "name_singular": "Morceau de l'organistrum (manche)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1233.png"
+    },
+    {
+      "name": "Morceau de tambour (fût)",
+      "name_singular": "Morceau de tambour (fût)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1231.png"
+    },
+    {
+      "name": "Morceau de viande",
+      "name_singular": "Morceau de viande",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item55.png"
+    },
+    {
+      "name": "Morceaux d'écorce de Saule Blanc",
+      "name_singular": "Morceau d'écorce de Saule Blanc",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item360.png"
+    },
+    {
+      "name": "Morceaux de bois flotté",
+      "name_singular": "Morceau de bois flotté",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item429.png"
+    },
+    {
+      "name": "Morceaux de verre",
+      "name_singular": "Morceau de verre",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1215.png"
+    },
+    {
+      "name": "Mouchoirs en soie",
+      "name_singular": "Mouchoir en soie",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1142.png"
+    },
+    {
+      "name": "Moufles de Noël",
+      "name_singular": "Moufles de Noël",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1163.png"
+    },
+    {
+      "name": "Moyens élixirs de Sainte Hildegarde",
+      "name_singular": "Moyen élixir de Sainte Hildegarde",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item960.png"
+    },
+    {
+      "name": "Moûts parfumés au safran",
+      "name_singular": "Moût parfumé au safran",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1088.png"
+    },
+    {
+      "name": "Moûts parfumés à la cannelle",
+      "name_singular": "Moût parfumé à la cannelle",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1087.png"
+    },
+    {
+      "name": "Médaillon chanceux",
+      "name_singular": "Médaillon chanceux",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1882.png"
+    },
+    {
+      "name": "Nadziaks",
+      "name_singular": "Nadziak",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1642.png"
+    },
+    {
+      "name": "Naphtes",
+      "name_singular": "Naphte",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1236.png"
+    },
+    {
+      "name": "Noisettes",
+      "name_singular": "Noisette",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1024.png"
+    },
+    {
+      "name": "Nougat de Belzébuth",
+      "name_singular": "Nougat de Belzébuth",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item688.png"
+    },
+    {
+      "name": "Onguents à la purée de cerise",
+      "name_singular": "Onguent à la purée de cerise",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item590.png"
+    },
+    {
+      "name": "Onguents à la purée de châtaigne",
+      "name_singular": "Onguent à la purée de châtaigne",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item528.png"
+    },
+    {
+      "name": "Organistrums",
+      "name_singular": "Organistrum",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1226.png"
+    },
+    {
+      "name": "Ourson en peluche",
+      "name_singular": "Ourson en peluche",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1162.png"
+    },
+    {
+      "name": "Pains au lait",
+      "name_singular": "Pain au lait",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item964.png"
+    },
+    {
+      "name": "Pains d'épices",
+      "name_singular": "Pain d'épices",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/itemPainDEpice.png"
+    },
+    {
+      "name": "Pains de manioc perlés",
+      "name_singular": "Pain de manioc perlé",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1486.png"
+    },
+    {
+      "name": "Pains de viande",
+      "name_singular": "Pain de viande",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item963.png"
+    },
+    {
+      "name": "Paires d'oreilles de Lapin",
+      "name_singular": "Paire d'oreilles de Lapin",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item922.png"
+    },
+    {
+      "name": "Panier à œufs",
+      "name_singular": "Panier à œufs",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item993.png"
+    },
+    {
+      "name": "Paniers du Bateleur",
+      "name_singular": "Panier du Bateleur",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1808.png"
+    },
+    {
+      "name": "Panneau d'affichage",
+      "name_singular": "Panneau d'affichage",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item875.png"
+    },
+    {
+      "name": "Panoplie Bucheron",
+      "name_singular": "Panoplie Bucheron",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item802.png"
+    },
+    {
+      "name": "Panoplie Carnaval de Venise",
+      "name_singular": "Panoplie Carnaval de Venise",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item891.png"
+    },
+    {
+      "name": "Panoplie Honneur du Duelliste (noir)",
+      "name_singular": "Panoplie Honneur du Duelliste (noir)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item747_3.png"
+    },
+    {
+      "name": "Panoplie de Juge (vert)",
+      "name_singular": "Panoplie de Juge (vert)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item834_5.png"
+    },
+    {
+      "name": "Panoplie de Mercenaire",
+      "name_singular": "Panoplie de Mercenaire",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item623.png"
+    },
+    {
+      "name": "Panoplie de Mercenaire (noir)",
+      "name_singular": "Panoplie de Mercenaire (noir)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item623_1.png"
+    },
+    {
+      "name": "Panoplie de la Cour Olive",
+      "name_singular": "Panoplie de la Cour Olive",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item712_1.png"
+    },
+    {
+      "name": "Panoplie du Grand Argentier (blanc)",
+      "name_singular": "Panoplie du Grand Argentier (blanc)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1002_2.png"
+    },
+    {
+      "name": "Panoplie du Maître Queux (rouge)",
+      "name_singular": "Panoplie du Maître Queux (rouge)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item849_3.png"
+    },
+    {
+      "name": "Panoplies Bûcheron (noir)",
+      "name_singular": "Panoplies Bûcheron (noir)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item802_1.png"
+    },
+    {
+      "name": "Panoplies du Forgeron",
+      "name_singular": "Panoplie du Forgeron",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1103.png"
+    },
+    {
+      "name": "Panoplies du Grand Argentier (vert)",
+      "name_singular": "Panoplie du Grand Argentier (vert)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1002_1.png"
+    },
+    {
+      "name": "Pantoufles d'astromancie",
+      "name_singular": "Pantoufles d'astromancie",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1264.png"
+    },
+    {
+      "name": "Pantoufles des Cinq Rivières",
+      "name_singular": "Pantoufles des Cinq Rivières",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1888.png"
+    },
+    {
+      "name": "Paonoplie (noir)",
+      "name_singular": "Paonoplie (noir)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item985_1.png"
+    },
+    {
+      "name": "Paquet de Tarot divinatoire",
+      "name_singular": "Paquet de Tarot divinatoire",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item789.png"
+    },
+    {
+      "name": "Paravents de bois",
+      "name_singular": "Paravent de bois",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item488.png"
+    },
+    {
+      "name": "Parterre de cumin fleuri",
+      "name_singular": "Parterre de cumin fleuri",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1083.png"
+    },
+    {
+      "name": "Parterre de safran fleuri",
+      "name_singular": "Parterre de safran fleuri",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1084.png"
+    },
+    {
+      "name": "Parterres de passeroses",
+      "name_singular": "Parterre de passeroses",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item383.png"
+    },
+    {
+      "name": "Parure de perles et saphirs",
+      "name_singular": "Parure de perles et saphirs",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1511.png"
+    },
+    {
+      "name": "Parures d'obsidienne",
+      "name_singular": "Parure d'obsidienne",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1157_1.png"
+    },
+    {
+      "name": "Parures de serpentine",
+      "name_singular": "Parure de serpentine",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1157_2.png"
+    },
+    {
+      "name": "Peaux",
+      "name_singular": "Peau",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item62.png"
+    },
+    {
+      "name": "Pelisse noble de Noël Saison Hiver 1465",
+      "name_singular": "Pelisse noble de Noël Saison Hiver 1465",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item697.png"
+    },
+    {
+      "name": "Pelisses fermières",
+      "name_singular": "Pelisse fermière",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1331.png"
+    },
+    {
+      "name": "Pelle",
+      "name_singular": "Pelle",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item295.png"
+    },
+    {
+      "name": "Pelotes de laine",
+      "name_singular": "Pelote de laine",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item61.png"
+    },
+    {
+      "name": "Pendentif de la Lune",
+      "name_singular": "Pendentif de la Lune",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item790.png"
+    },
+    {
+      "name": "Pendentif du Soleil",
+      "name_singular": "Pendentif du Soleil",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item791.png"
+    },
+    {
+      "name": "Perles blanches",
+      "name_singular": "Perle blanche",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1476.png"
+    },
+    {
+      "name": "Perles noires",
+      "name_singular": "Perle noire",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1477.png"
+    },
+    {
+      "name": "Perruche",
+      "name_singular": "Perruche",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1224.png"
+    },
+    {
+      "name": "Petit-duc nain",
+      "name_singular": "Petit-duc nain",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1270.png"
+    },
+    {
+      "name": "Petite Tortue Bleue",
+      "name_singular": "Petite Tortue Bleue",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item924.png"
+    },
+    {
+      "name": "Petite Tortue Verte",
+      "name_singular": "Petite Tortue Verte",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item926.png"
+    },
+    {
+      "name": "Petite voile",
+      "name_singular": "Petite voile",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item177.png"
+    },
+    {
+      "name": "Petits élixirs de Sainte Hildegarde",
+      "name_singular": "Petit élixir de Sainte Hildegarde",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item959.png"
+    },
+    {
+      "name": "Philtre de la Juvamine",
+      "name_singular": "Philtre de la Juvamine",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item667.png"
+    },
+    {
+      "name": "Philtre des Cristaux façon Heisenberg",
+      "name_singular": "Philtre des Cristaux façon Heisenberg",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item670.png"
+    },
+    {
+      "name": "Philtre du Haut Thé",
+      "name_singular": "Philtre du Haut Thé",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item672.png"
+    },
+    {
+      "name": "Philtres Batoa",
+      "name_singular": "Philtre Batoa",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item664.png"
+    },
+    {
+      "name": "Philtres Panacée",
+      "name_singular": "Philtre Panacée",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item671.png"
+    },
+    {
+      "name": "Philtres StopCuite",
+      "name_singular": "Philtre StopCuite",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item665.png"
+    },
+    {
+      "name": "Philtres de la Fraîche Boue",
+      "name_singular": "Philtre de la Fraîche Boue",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item669.png"
+    },
+    {
+      "name": "Pierre Phiphophophale",
+      "name_singular": "Pierre Phiphophophale",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1195.png"
+    },
+    {
+      "name": "Pierres d’ambre taillées",
+      "name_singular": "Pierre d’ambre taillée",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1671.png"
+    },
+    {
+      "name": "Pigeonnier",
+      "name_singular": "Pigeonnier",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item874.png"
+    },
+    {
+      "name": "Pinceau",
+      "name_singular": "Pinceau",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1202.png"
+    },
+    {
+      "name": "Pinceaux de teinture",
+      "name_singular": "Pinceau de teinture",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1425.png"
+    },
+    {
+      "name": "Pioche",
+      "name_singular": "Pioche",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item298.png"
+    },
+    {
+      "name": "Pipe en bois",
+      "name_singular": "Pipe en bois",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1292.png"
+    },
+    {
+      "name": "Planches de bois d’ébène",
+      "name_singular": "Planche de bois d’ébène",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1031.png"
+    },
+    {
+      "name": "Plantation de cannelle",
+      "name_singular": "Plantation de cannelle",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1085.png"
+    },
+    {
+      "name": "Poignées de grains",
+      "name_singular": "Poignée de grains",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1329.png"
+    },
+    {
+      "name": "Poissons",
+      "name_singular": "Poisson",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item54.png"
+    },
+    {
+      "name": "Pomme d'ambre en or",
+      "name_singular": "Pomme d'ambre en or",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1778.png"
+    },
+    {
+      "name": "Poney",
+      "name_singular": "Poney",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1100.png"
+    },
+    {
+      "name": "Porcelets",
+      "name_singular": "Porcelet",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1336.png"
+    },
+    {
+      "name": "Pots de culture",
+      "name_singular": "Pot de culture",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item403.png"
+    },
+    {
+      "name": "Pots de passeroses",
+      "name_singular": "Pot de passeroses",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item381.png"
+    },
+    {
+      "name": "Pots de yaourt",
+      "name_singular": "Pot de yaourt",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item170.png"
+    },
+    {
+      "name": "Pourpoint des Auspices",
+      "name_singular": "Pourpoint des Auspices",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1736.png"
+    },
+    {
+      "name": "Poussin blanc",
+      "name_singular": "Poussin blanc",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item724.png"
+    },
+    {
+      "name": "Pralines d'Asmodée",
+      "name_singular": "Praline d'Asmodée",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item692.png"
+    },
+    {
+      "name": "Pralines de Lucifer",
+      "name_singular": "Praline de Lucifer",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item690.png"
+    },
+    {
+      "name": "Prune confite de Léviathan",
+      "name_singular": "Prune confite de Léviathan",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item689.png"
+    },
+    {
+      "name": "Puits rustique",
+      "name_singular": "Puits rustique",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item380.png"
+    },
+    {
+      "name": "Puli de Noël",
+      "name_singular": "Puli de Noël",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1709.png"
+    },
+    {
+      "name": "Purées de noix",
+      "name_singular": "Purée de noix",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1360_1.png"
+    },
+    {
+      "name": "Pâté de foie des familles",
+      "name_singular": "Pâté de foie des familles",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item644.png"
+    },
+    {
+      "name": "Pèlerine de Noël Saison Hiver 1465",
+      "name_singular": "Pèlerine de Noël Saison Hiver 1465",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item696.png"
+    },
+    {
+      "name": "Pèlerine du Quinteux",
+      "name_singular": "Pèlerine du Quinteux",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1613.png"
+    },
+    {
+      "name": "Pépites d'or",
+      "name_singular": "Pépite d'or",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1237.png"
+    },
+    {
+      "name": "Péridots bruts",
+      "name_singular": "Péridot brut",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1040.png"
+    },
+    {
+      "name": "Péridots taillés",
+      "name_singular": "Péridot taillé",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1046.png"
+    },
+    {
+      "name": "Quenouilles",
+      "name_singular": "Quenouille",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1205.png"
+    },
+    {
+      "name": "Quintal de carcasse de vache",
+      "name_singular": "Quintal de carcasse de vache",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item58.png"
+    },
+    {
+      "name": "Quintaux de pierre",
+      "name_singular": "Quintal de pierre",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item59.png"
+    },
+    {
+      "name": "Racines de manioc",
+      "name_singular": "Racine de manioc",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item945.png"
+    },
+    {
+      "name": "Rat de cuisine originel",
+      "name_singular": "Rat de cuisine originel",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item852.png"
+    },
+    {
+      "name": "Ratons laveurs",
+      "name_singular": "Ratons laveurs",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1659.png"
+    },
+    {
+      "name": "Renards polaires",
+      "name_singular": "Renard polaire",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item819.png"
+    },
+    {
+      "name": "Rennes nains de Noël",
+      "name_singular": "Renne nain de Noël",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item561.png"
+    },
+    {
+      "name": "Robe Perse",
+      "name_singular": "Robe Perse",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1118.png"
+    },
+    {
+      "name": "Robe d'astromancie",
+      "name_singular": "Robe d'astromancie",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1262.png"
+    },
+    {
+      "name": "Robe de l’Ordre de la Sainte Boulasse",
+      "name_singular": "Robe de l’Ordre de la Sainte Boulasse",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1688.png"
+    },
+    {
+      "name": "Robe du Gantier-Parfumeur",
+      "name_singular": "Robe du Gantier-Parfumeur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1770.png"
+    },
+    {
+      "name": "Robe du Gantier-Parfumeur (jasmin poudré)",
+      "name_singular": "Robe du Gantier-Parfumeur (jasmin poudré)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1770_2.png"
+    },
+    {
+      "name": "Robe du Gantier-Parfumeur (peau de pêche)",
+      "name_singular": "Robe du Gantier-Parfumeur (peau de pêche)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1770_1.png"
+    },
+    {
+      "name": "Robes du Gantier-Parfumeur (crocus givré)",
+      "name_singular": "Robe du Gantier-Parfumeur (crocus givré)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1770_3.png"
+    },
+    {
+      "name": "Rollier d'Europe",
+      "name_singular": "Rollier d'Europe",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item728.png"
+    },
+    {
+      "name": "Rubis bruts",
+      "name_singular": "Rubis brut",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1039.png"
+    },
+    {
+      "name": "Rubis taillés",
+      "name_singular": "Rubis taillé",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1045.png"
+    },
+    {
+      "name": "Sabres de l'Amiral",
+      "name_singular": "Sabre de l'Amiral",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item759.png"
+    },
+    {
+      "name": "Sacs d'orge",
+      "name_singular": "Sac d'orge",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item143.png"
+    },
+    {
+      "name": "Sacs de blé",
+      "name_singular": "Sac de blé",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item56.png"
+    },
+    {
+      "name": "Sacs de farine",
+      "name_singular": "Sac de farine",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item57.png"
+    },
+    {
+      "name": "Sacs de maïs",
+      "name_singular": "Sac de maïs",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item52.png"
+    },
+    {
+      "name": "Saie celtique",
+      "name_singular": "Saie celtique",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1730.png"
+    },
+    {
+      "name": "Sandales de l'Ancien Temps",
+      "name_singular": "Sandales de l'Ancien Temps",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1254.png"
+    },
+    {
+      "name": "Sandales de l'Odyssée",
+      "name_singular": "Sandales de l'Odyssée",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1457.png"
+    },
+    {
+      "name": "Sandales du Quinteux",
+      "name_singular": "Sandales du Quinteux",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1612.png"
+    },
+    {
+      "name": "Sandales du teinturier",
+      "name_singular": "Sandales du teinturier",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1628.png"
+    },
+    {
+      "name": "Santon d'Aristote",
+      "name_singular": "Santon d'Aristote",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1547.png"
+    },
+    {
+      "name": "Saphirs bruts",
+      "name_singular": "Saphir brut",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1037.png"
+    },
+    {
+      "name": "Saphirs taillés",
+      "name_singular": "Saphir taillé",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1043.png"
+    },
+    {
+      "name": "Saucissons sec aux noisettes",
+      "name_singular": "Saucisson sec aux noisettes",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1325.png"
+    },
+    {
+      "name": "Saules taillés",
+      "name_singular": "Saule taillé",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item477.png"
+    },
+    {
+      "name": "Savoir-Faire : Ancre marine (forgeron)",
+      "name_singular": "Savoir-Faire : Ancre marine (forgeron)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Bières épicées (meunier)",
+      "name_singular": "Savoir-Faire : Bières épicées (meunier)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Bouchée de poisson au safran (boulanger)",
+      "name_singular": "Savoir-Faire : Bouchée de poisson au safran (boulanger)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Boucliers en jade (forgeron)",
+      "name_singular": "Savoir-Faire : Boucliers en jade (forgeron)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Bouquet de fleurs sauvages (botaniste)",
+      "name_singular": "Savoir-Faire : Bouquet de fleurs sauvages (botaniste)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Bracelets en jade (forgeron)",
+      "name_singular": "Savoir-Faire : Bracelets en jade (forgeron)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Canapé oriental (charpentier)",
+      "name_singular": "Savoir-Faire : Canapé oriental (charpentier)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Chemise en soie (tisserand)",
+      "name_singular": "Savoir-Faire : Chemise en soie (tisserand)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Clé d'Anth Yrrham (sculpteur)",
+      "name_singular": "Savoir-Faire : Clé d'Anth Yrrham (sculpteur)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Colliers en jade (forgeron)",
+      "name_singular": "Savoir-Faire : Colliers en jade (forgeron)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Crochet de l'Écumeur de mer (forgeron)",
+      "name_singular": "Savoir-Faire : Crochet de l'Écumeur de mer (forgeron)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Eau-de-vie de grain (meunier)",
+      "name_singular": "Savoir-Faire : Eau-de-vie de grain (meunier)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Embellissements aromatiques (botaniste)",
+      "name_singular": "Savoir-Faire : Embellissements aromatiques (botaniste)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Fourchette en fer (forgeron)",
+      "name_singular": "Savoir-Faire : Fourchette en fer (forgeron)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Huile de Luminescence (botaniste)",
+      "name_singular": "Savoir-Faire : Huile de Luminescence (botaniste)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Louche d'acier (forgeron)",
+      "name_singular": "Savoir-Faire : Louche d'acier (forgeron)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Mouchoir en soie (tisserand)",
+      "name_singular": "Savoir-Faire : Mouchoir en soie (tisserand)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Moût épicés (meunier)",
+      "name_singular": "Savoir-Faire : Moût épicés (meunier)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Organistrum (charpentier)",
+      "name_singular": "Savoir-Faire : Organistrum (charpentier)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Pain de manioc perlé (Boulanger)",
+      "name_singular": "Savoir-Faire : Pain de manioc perlé (Boulanger)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Pain de seigle (boulanger)",
+      "name_singular": "Savoir-Faire : Pain de seigle (boulanger)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Pavage de jade (sculpteur)",
+      "name_singular": "Savoir-Faire : Pavage de jade (sculpteur)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Pendule cristallin (sculpteur)",
+      "name_singular": "Savoir-Faire : Pendule cristallin (sculpteur)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Photophore suspendu (forgeron)",
+      "name_singular": "Savoir-Faire : Photophore suspendu (forgeron)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Pierogi (boucher)",
+      "name_singular": "Savoir-Faire : Pierogi (boucher)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Pousses aromatiques (botaniste)",
+      "name_singular": "Savoir-Faire : Pousses aromatiques (botaniste)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Pâté en croûte au cumin (boulanger)",
+      "name_singular": "Savoir-Faire : Pâté en croûte au cumin (boulanger)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Robe en soie (tisserand)",
+      "name_singular": "Savoir-Faire : Robe en soie (tisserand)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Statue en ébène (sculpteur)",
+      "name_singular": "Savoir-Faire : Statue en ébène (sculpteur)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Table en ébène (charpentier)",
+      "name_singular": "Savoir-Faire : Table en ébène (charpentier)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Taille de l'apatite (sculpteur)",
+      "name_singular": "Savoir-Faire : Taille de l'apatite (sculpteur)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Taille de l'émeraude (sculpteur)",
+      "name_singular": "Savoir-Faire : Taille de l'émeraude (sculpteur)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Taille de la cornaline (sculpteur)",
+      "name_singular": "Savoir-Faire : Taille de la cornaline (sculpteur)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Taille du péridot (sculpteur)",
+      "name_singular": "Savoir-Faire : Taille du péridot (sculpteur)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Taille du saphir (sculpteur)",
+      "name_singular": "Savoir-Faire : Taille du saphir (sculpteur)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Tapis en soie (tisserand)",
+      "name_singular": "Savoir-Faire : Tapis en soie (tisserand)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Tarte aux pommes et à la cannelle (boulanger)",
+      "name_singular": "Savoir-Faire : Tarte aux pommes et à la cannelle (boulanger)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Tenue du Noble à la joute (tisserand)",
+      "name_singular": "Savoir-Faire : Tenue du Noble à la joute (tisserand)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Trident abyssal (Forgeron)",
+      "name_singular": "Savoir-Faire : Trident abyssal (Forgeron)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Trident de l'Odyssée (Forgeron)",
+      "name_singular": "Savoir-Faire : Trident de l'Odyssée (Forgeron)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Xiphos (forgeron)",
+      "name_singular": "Savoir-Faire : Xiphos (forgeron)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Épées en jade (forgeron)",
+      "name_singular": "Savoir-Faire : Épées en jade (forgeron)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Bracelet d’ambre (tisserand)",
+      "name_singular": "Savoir-Faire : Bracelet d’ambre (tisserand)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Manteline du condottière (tisserand)",
+      "name_singular": "Savoir-Faire : Manteline du condottière (tisserand)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Pierre d’ambre taillée (sculpteur)",
+      "name_singular": "Savoir-Faire : Pierre d’ambre taillée (sculpteur)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Pomme d'ambre en fer (forgeron)",
+      "name_singular": "Savoir-Faire : Pomme d'ambre en fer (forgeron)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-Faire : Saucisson sec aux noisettes (boucher)",
+      "name_singular": "Savoir-Faire : Saucisson sec aux noisettes (boucher)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-faire : Bière au beurre (meunier)",
+      "name_singular": "Savoir-faire : Bière au beurre (meunier)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-faire : Pâtisseries antithétiques d'Azazel (boulanger)",
+      "name_singular": "Savoir-faire : Pâtisseries antithétiques d'Azazel (boulanger)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Savoir-faire : Pâté au porc salé de Noël (boucher)",
+      "name_singular": "Savoir-faire : Pâté au porc salé de Noël (boucher)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1096.png"
+    },
+    {
+      "name": "Seille",
+      "name_singular": "Seille",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1340.png"
+    },
+    {
+      "name": "Serrure",
+      "name_singular": "Serrure",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item460.png"
+    },
+    {
+      "name": "Sittelle superbe",
+      "name_singular": "Sittelle superbe",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1906.png"
+    },
+    {
+      "name": "Solidi",
+      "name_singular": "Solidi",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item523.png"
+    },
+    {
+      "name": "Son Altesse l'Oie Royale",
+      "name_singular": "Son Altesse l'Oie Royale",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item708.png"
+    },
+    {
+      "name": "Soubreveste du Ménestrel",
+      "name_singular": "Soubreveste du Ménestrel",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1220.png"
+    },
+    {
+      "name": "Souris",
+      "name_singular": "Souris",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1813.png"
+    },
+    {
+      "name": "Sous-vêtement du Gantier-Parfumeur",
+      "name_singular": "Sous-vêtement du Gantier-Parfumeur",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1769.png"
+    },
+    {
+      "name": "Sous-vêtement du Gantier-Parfumeur (jasmin poudré)",
+      "name_singular": "Sous-vêtement du Gantier-Parfumeur (jasmin poudré)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1769_2.png"
+    },
+    {
+      "name": "Sous-vêtement du Gantier-Parfumeur (peau de pêche)",
+      "name_singular": "Sous-vêtement du Gantier-Parfumeur (peau de pêche)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1769_1.png"
+    },
+    {
+      "name": "Sous-vêtements du Gantier-Parfumeur (crocus givré)",
+      "name_singular": "Sous-vêtement du Gantier-Parfumeur (crocus givré)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1769_3.png"
+    },
+    {
+      "name": "Sporran celtique",
+      "name_singular": "Sporran celtique",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1732.png"
+    },
+    {
+      "name": "Stand du maraîcher",
+      "name_singular": "Stand du maraîcher",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1588.png"
+    },
+    {
+      "name": "Stigmates de safran",
+      "name_singular": "Stigmate de safran",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1035.png"
+    },
+    {
+      "name": "Stères de bois",
+      "name_singular": "Stère de bois",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item65.png"
+    },
+    {
+      "name": "Table de jeu",
+      "name_singular": "Table de jeu",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1810.png"
+    },
+    {
+      "name": "Table rustique aux victuailles",
+      "name_singular": "Table rustique aux victuailles",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item483.png"
+    },
+    {
+      "name": "Tables de jardin bucoliques",
+      "name_singular": "Table de jardin bucolique",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item494.png"
+    },
+    {
+      "name": "Tables de pierre",
+      "name_singular": "Table de pierre",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item876.png"
+    },
+    {
+      "name": "Tablier des Quatre Maisons",
+      "name_singular": "Tablier des Quatre Maisons",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1352_3.png"
+    },
+    {
+      "name": "Tablier du Cuisinier Itinérant",
+      "name_singular": "Tablier du Cuisinier Itinérant",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1763.png"
+    },
+    {
+      "name": "Tablier du Mineur",
+      "name_singular": "Tablier du Mineur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1248.png"
+    },
+    {
+      "name": "Tabourets en pierre",
+      "name_singular": "Tabouret en pierre",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item873.png"
+    },
+    {
+      "name": "Tabourets rustiques",
+      "name_singular": "Tabouret rustique",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item345.png"
+    },
+    {
+      "name": "Tambours",
+      "name_singular": "Tambour",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1227.png"
+    },
+    {
+      "name": "Tapis en peau d'ours",
+      "name_singular": "Tapis en peau d'ours",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item534.png"
+    },
+    {
+      "name": "Tapisserie murale",
+      "name_singular": "Tapisserie murale",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item944.png"
+    },
+    {
+      "name": "Tapisseries",
+      "name_singular": "Tapisserie",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item146.png"
+    },
+    {
+      "name": "Tarkan en étain",
+      "name_singular": "Tarkan en étain",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1596.png"
+    },
+    {
+      "name": "Tas de papiers",
+      "name_singular": "Tas de papiers",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1278.png"
+    },
+    {
+      "name": "Taupe",
+      "name_singular": "Taupe",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1241.png"
+    },
+    {
+      "name": "Teinture capillaire (blanc glacial)",
+      "name_singular": "Teinture capillaire (blanc glacial)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1411_6.png"
+    },
+    {
+      "name": "Teinture capillaire (blond doré)",
+      "name_singular": "Teinture capillaire (blond doré)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1411_1.png"
+    },
+    {
+      "name": "Teinture capillaire (blond miel)",
+      "name_singular": "Teinture capillaire (blond miel)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1411_5.png"
+    },
+    {
+      "name": "Teinture capillaire (châtain foncé)",
+      "name_singular": "Teinture capillaire (châtain foncé)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1411_2.png"
+    },
+    {
+      "name": "Teinture capillaire (gris argenté)",
+      "name_singular": "Teinture capillaire (gris argenté)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1411_7.png"
+    },
+    {
+      "name": "Teinture pileuse (blanc glacial)",
+      "name_singular": "Teinture pileuse (blanc glacial)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1412_3.png"
+    },
+    {
+      "name": "Teinture pileuse (blond miel)",
+      "name_singular": "Teinture pileuse (blond miel)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1412_1.png"
+    },
+    {
+      "name": "Teinture pileuse (châtain foncé)",
+      "name_singular": "Teinture pileuse (châtain foncé)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1412_5.png"
+    },
+    {
+      "name": "Teinture pileuse (gris argenté)",
+      "name_singular": "Teinture pileuse (gris argenté)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1412_4.png"
+    },
+    {
+      "name": "Teinture pileuse (roux cuivré)",
+      "name_singular": "Teinture pileuse (roux cuivré)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1412_2.png"
+    },
+    {
+      "name": "Teintures blanches",
+      "name_singular": "Teinture blanche",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item658.png"
+    },
+    {
+      "name": "Teintures bleues",
+      "name_singular": "Teinture bleue",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item651.png"
+    },
+    {
+      "name": "Teintures grises",
+      "name_singular": "Teinture grise",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item659.png"
+    },
+    {
+      "name": "Teintures jaunes",
+      "name_singular": "Teinture jaune",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item656.png"
+    },
+    {
+      "name": "Teintures noires",
+      "name_singular": "Teinture noire",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item649.png"
+    },
+    {
+      "name": "Tenue d'hiver de Sibérie",
+      "name_singular": "Tenue d'hiver de Sibérie",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item821.png"
+    },
+    {
+      "name": "Tenue de bal (jaune)",
+      "name_singular": "Tenue de bal (jaune)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item828_5.png"
+    },
+    {
+      "name": "Tenue de l'Odyssée",
+      "name_singular": "Tenue de l'Odyssée",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1461.png"
+    },
+    {
+      "name": "Tenue des Nuits Lyriques (Améthyste)",
+      "name_singular": "Tenue des Nuits Lyriques (Améthyste)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1555_2.png"
+    },
+    {
+      "name": "Tenue du Cuisinier Itinérant",
+      "name_singular": "Tenue du Cuisinier Itinérant",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1762.png"
+    },
+    {
+      "name": "Tenue du Gardien des papillons (Vanessa atalanta)",
+      "name_singular": "Tenue du Gardien des papillons (Vanessa atalanta)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1427_3.png"
+    },
+    {
+      "name": "Tenue du Noble à la joute",
+      "name_singular": "Tenue du Noble à la joute",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1149.png"
+    },
+    {
+      "name": "Tenue du Noble à la joute (rouge)",
+      "name_singular": "Tenue du Noble à la joute (rouge)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1149_2.png"
+    },
+    {
+      "name": "Tenue du Rencard Courtois (mystique)",
+      "name_singular": "Tenue du Rencard Courtois (mystique)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item907_3.png"
+    },
+    {
+      "name": "Tenue du distillateur",
+      "name_singular": "Tenue du distillateur",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1413.png"
+    },
+    {
+      "name": "Tenue du teinturier (Corail)",
+      "name_singular": "Tenue du teinturier (Corail)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1624_1.png"
+    },
+    {
+      "name": "Tenues de bal (bleu)",
+      "name_singular": "Tenue de bal (bleu)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item828_2.png"
+    },
+    {
+      "name": "Tenues de partisan",
+      "name_singular": "Tenue de partisan",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1153.png"
+    },
+    {
+      "name": "Tenues des Bois smaragdins",
+      "name_singular": "Tenue des Bois smaragdins",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1158_2.png"
+    },
+    {
+      "name": "Tenues du Pêcheur",
+      "name_singular": "Tenue du Pêcheur",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item797.png"
+    },
+    {
+      "name": "Tenues scandinaves (violet)",
+      "name_singular": "Tenue scandinave (violet)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1177_2.png"
+    },
+    {
+      "name": "Terreur sur pattes",
+      "name_singular": "Terreur sur pattes",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1677.png"
+    },
+    {
+      "name": "Tissage des Cinq Rivières",
+      "name_singular": "Tissage des Cinq Rivières",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1891.png"
+    },
+    {
+      "name": "Toge de l'Ancien Temps",
+      "name_singular": "Toge de l'Ancien Temps",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1256.png"
+    },
+    {
+      "name": "Toge de l'Odyssée",
+      "name_singular": "Toge de l'Odyssée",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1460.png"
+    },
+    {
+      "name": "Toise de corde",
+      "name_singular": "Toise de corde",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1430.png"
+    },
+    {
+      "name": "Toiture en bois",
+      "name_singular": "Toiture en bois",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item466.png"
+    },
+    {
+      "name": "Tonneaux",
+      "name_singular": "Tonneau",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item96.png"
+    },
+    {
+      "name": "Tonnelets de cidre",
+      "name_singular": "Tonnelet de cidre",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item161.png"
+    },
+    {
+      "name": "Tonnelets de vin Retsina",
+      "name_singular": "Tonnelet de vin Retsina",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item169.png"
+    },
+    {
+      "name": "Tonnelets de vin de Porto",
+      "name_singular": "Tonnelet de vin de Porto",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item166.png"
+    },
+    {
+      "name": "Tonnelets de vin de Tokay",
+      "name_singular": "Tonnelet de vin de Tokay",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item167.png"
+    },
+    {
+      "name": "Tonnelets de whiskey",
+      "name_singular": "Tonnelet de whiskey",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item152.png"
+    },
+    {
+      "name": "Tonnelets de whisky",
+      "name_singular": "Tonnelet de whisky",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item151.png"
+    },
+    {
+      "name": "Toque des Quatre Maisons",
+      "name_singular": "Toque des Quatre Maisons",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1602_3.png"
+    },
+    {
+      "name": "Toques du Maître Queux",
+      "name_singular": "Toque du Maître Queux",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item853.png"
+    },
+    {
+      "name": "Toques scandinaves",
+      "name_singular": "Toque scandinave",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1176.png"
+    },
+    {
+      "name": "Toques scandinaves (violet)",
+      "name_singular": "Toque scandinave (violet)",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1176_2.png"
+    },
+    {
+      "name": "Tournedos Chateaubriand",
+      "name_singular": "Tournedos Chateaubriand",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item966.png"
+    },
+    {
+      "name": "Tourte à la citrouille",
+      "name_singular": "Tourte à la citrouille",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item808.png"
+    },
+    {
+      "name": "Traîneaux de Noël",
+      "name_singular": "Traîneau de Noël",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item605.png"
+    },
+    {
+      "name": "Tricorne de l'Amiral",
+      "name_singular": "Tricorne de l'Amiral",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item761.png"
+    },
+    {
+      "name": "Trophée des Quatre Maisons",
+      "name_singular": "Trophée des Quatre Maisons",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1377.png"
+    },
+    {
+      "name": "Trèfles à quatre feuilles",
+      "name_singular": "Trèfle à quatre feuilles",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item291.png"
+    },
+    {
+      "name": "Tunique de l'Ancien Temps",
+      "name_singular": "Tunique de l'Ancien Temps",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1255.png"
+    },
+    {
+      "name": "Tunique fermière",
+      "name_singular": "Tunique fermière",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1334.png"
+    },
+    {
+      "name": "Tuniques de la Grande steppe",
+      "name_singular": "Tunique de la Grande steppe",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1306.png"
+    },
+    {
+      "name": "Turban de l'Explorateur d'Orient",
+      "name_singular": "Turban de l'Explorateur d'Orient",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1105.png"
+    },
+    {
+      "name": "Vin Rioja",
+      "name_singular": "Vin Rioja",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item168.png"
+    },
+    {
+      "name": "Vin d'Anjou",
+      "name_singular": "Vin d'Anjou",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item174.png"
+    },
+    {
+      "name": "Vin de Bordeaux",
+      "name_singular": "Vin de Bordeaux",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item163.png"
+    },
+    {
+      "name": "Vin de Bourgogne",
+      "name_singular": "Vin de Bourgogne",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item162.png"
+    },
+    {
+      "name": "Vin de Champagne",
+      "name_singular": "Vin de Champagne",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item164.png"
+    },
+    {
+      "name": "Vin de Toscane",
+      "name_singular": "Vin de Toscane",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item165.png"
+    },
+    {
+      "name": "Viscache",
+      "name_singular": "Viscache",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1354.png"
+    },
+    {
+      "name": "Xiphoi séleucides",
+      "name_singular": "Xiphoi séleucide",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item420.png"
+    },
+    {
+      "name": "Xiphos",
+      "name_singular": "Xiphos",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1239.png"
+    },
+    {
+      "name": "Ânon alezan à clochette",
+      "name_singular": "Ânon alezan à clochette",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item776.png"
+    },
+    {
+      "name": "Ânon gris poivré à clochette",
+      "name_singular": "Ânon gris poivré à clochette",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item782.png"
+    },
+    {
+      "name": "Éclat de bouclier (aile gauche)",
+      "name_singular": "Éclat de bouclier (aile gauche)",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1565.png"
+    },
+    {
+      "name": "Éclats d’ambre",
+      "name_singular": "Éclat d’ambre",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1658.png"
+    },
+    {
+      "name": "Écureuils",
+      "name_singular": "Écureuil",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1023.png"
+    },
+    {
+      "name": "Émeraudes brutes",
+      "name_singular": "Émeraude brute",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1041.png"
+    },
+    {
+      "name": "Émeraudes taillées",
+      "name_singular": "Émeraude taillée",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1047.png"
+    },
+    {
+      "name": "Émissaire des Brumes",
+      "name_singular": "Émissaire des Brumes",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1534.png"
+    },
+    {
+      "name": "Émissaire des Ombres",
+      "name_singular": "Émissaire des Ombres",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1518.png"
+    },
+    {
+      "name": "Épaulière solaire",
+      "name_singular": "Épaulière solaire",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1817.png"
+    },
+    {
+      "name": "Épée brisée",
+      "name_singular": "Épée brisée",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1883.png"
+    },
+    {
+      "name": "Épée en jade sertie d'émeraudes",
+      "name_singular": "Épée en jade sertie d'émeraudes",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1058.png"
+    },
+    {
+      "name": "Épée en jade sertie de rubis",
+      "name_singular": "Épée en jade sertie de rubis",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1060.png"
+    },
+    {
+      "name": "Épée en jade sertie de saphirs",
+      "name_singular": "Épée en jade sertie de saphirs",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1059.png"
+    },
+    {
+      "name": "Épéepillons",
+      "name_singular": "Épéepillon",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1387.png"
+    },
+    {
+      "name": "Épées en sautoir",
+      "name_singular": "Épée en sautoir",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item493.png"
+    },
+    {
+      "name": "Étole des Cinq Rivières",
+      "name_singular": "Étole des Cinq Rivières",
+      "is_plural": false,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1892.png"
+    },
+    {
+      "name": "Éventails de cartes de tarot",
+      "name_singular": "Éventail de cartes de tarot",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item1273.png"
+    },
+    {
+      "name": "épées",
+      "name_singular": "épée",
+      "is_plural": true,
+      "icon_url": "https://lesroyaumes.cdn.oxv.fr/images/items/item105.png"
+    }
+  ]
+}

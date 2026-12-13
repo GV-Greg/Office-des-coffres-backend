@@ -59,18 +59,18 @@
                             </div>
 
                             <div>
-                                <label for="game_item_id" class="block text-sm font-medium mb-1">
-                                    {{ __('item_icons.game_item_id') }} <span aria-hidden="true">*</span>
+                                <label for="icon_ref" class="block text-sm font-medium mb-1">
+                                    {{ __('item_icons.icon_ref') }} <span aria-hidden="true">*</span>
                                 </label>
-                                <input type="number"
-                                       id="game_item_id" name="game_item_id"
-                                       value="{{ old('game_item_id') }}"
-                                       required min="1"
-                                       placeholder="{{ __('item_icons.game_item_id_help') }}"
+                                <input type="text"
+                                       id="icon_ref" name="icon_ref"
+                                       value="{{ old('icon_ref') }}"
+                                       required maxlength="200"
+                                       autocomplete="off"
                                        class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 text-sm shadow-sm focus:ring-blue-500 focus:border-blue-500"
                                        x-data
                                        x-on:input="$dispatch('preview-id', { id: $el.value })">
-                                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('item_icons.game_item_id_help') }}</p>
+                                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('item_icons.icon_ref_help') }}</p>
                             </div>
                         </div>
 
@@ -132,7 +132,7 @@
                                 <tr class="border-b border-gray-200 dark:border-gray-600 text-left">
                                     <th class="py-2 pr-4 w-10">{{ __('item_icons.col_icon') }}</th>
                                     <th class="py-2 pr-4">{{ __('item_icons.col_item') }}</th>
-                                    <th class="py-2 pr-4">{{ __('item_icons.col_id') }}</th>
+                                    <th class="py-2 pr-4">{{ __('item_icons.col_ref') }}</th>
                                     <th class="py-2 text-right">{{ __('item_icons.col_actions') }}</th>
                                 </tr>
                             </thead>
@@ -158,9 +158,9 @@
                                             @endif
                                         </td>
 
-                                        {{-- ID / formulaire d'édition --}}
+                                        {{-- Référence / formulaire d'édition --}}
                                         <td class="py-2 pr-4">
-                                            <span x-show="!editing" class="font-mono">{{ $icon->game_item_id }}</span>
+                                            <span x-show="!editing" class="font-mono">{{ $icon->icon_ref }}</span>
 
                                             <form x-show="editing"
                                                   method="POST"
@@ -180,10 +180,13 @@
                                                        placeholder="{{ __('item_icons.item_name_plural') }}"
                                                        aria-label="{{ __('item_icons.item_name_plural') }}"
                                                        class="w-48 rounded border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 text-xs shadow-sm">
-                                                <input type="number" name="game_item_id"
-                                                       value="{{ $icon->game_item_id }}"
-                                                       min="1" required
-                                                       class="w-24 rounded border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 text-xs shadow-sm">
+                                                <input type="text" name="icon_ref"
+                                                       value="{{ $icon->icon_ref }}"
+                                                       maxlength="200" required
+                                                       autocomplete="off"
+                                                       placeholder="{{ __('item_icons.icon_ref') }}"
+                                                       aria-label="{{ __('item_icons.icon_ref') }}"
+                                                       class="w-48 rounded border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 text-xs shadow-sm">
                                                 <button type="submit"
                                                         class="px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded">
                                                     {{ __('item_icons.update') }}
@@ -241,21 +244,26 @@
 </x-app-layout>
 
 <script>
-// Un seul endroit où vit le motif d'URL du CDN : ItemIcon::CDN_URL_PATTERN (« %d » = l'ID).
+// Un seul endroit où vivent le motif d'URL du CDN et la forme d'une référence : ItemIcon::CDN_URL_PATTERN (« %s » = la
+// référence) et ItemIcon::ICON_REF_REGEX. L'aperçu rejoue ItemIcon::parseIconRef() : adresse complète ou référence seule.
 const ITEM_ICON_URL_PATTERN = @js(\App\Models\ItemIcon::CDN_URL_PATTERN);
+const ITEM_ICON_REF = new RegExp('^' + @js(\App\Models\ItemIcon::ICON_REF_REGEX) + '$');
+const ITEM_ICON_REF_MAX = @js(\App\Models\ItemIcon::ICON_REF_MAX);
 
 function iconPreview() {
     return {
         url: null,
         broken: false,
-        update(id) {
+        update(value) {
             this.broken = false;
-            const n = parseInt(id, 10);
-            if (n > 0) {
-                this.url = ITEM_ICON_URL_PATTERN.replace('%d', n);
-            } else {
-                this.url = null;
+            const [prefix, suffix] = ITEM_ICON_URL_PATTERN.split('%s');
+            let ref = String(value).trim();
+            if (ref.startsWith(prefix) && ref.endsWith(suffix)) {
+                ref = ref.slice(prefix.length, ref.length - suffix.length);
             }
+            this.url = ref.length <= ITEM_ICON_REF_MAX && ITEM_ICON_REF.test(ref)
+                ? ITEM_ICON_URL_PATTERN.replace('%s', ref)
+                : null;
         }
     };
 }
