@@ -9,6 +9,21 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-13] — Référentiel d'icônes enrichi : variantes, images sans numéro, noms anglais, import
+
+### Added
+- **Import du référentiel du jeu** : `php artisan item-icons:import` lit `database/data/item_icons_reference.json` (750 items). Simulation sans `--force` ; relançable ; les données déjà en base gagnent toujours (créés, identiques, enrichis, conflits et rejetés sont comptés et listés).
+- **Noms anglais** : `name_en` et `name_en_plural`, uniques ; un nom n'appartient qu'à une ligne, toutes langues confondues.
+- **`GET item-icons`** : nouvelle clé `icon_refs` (nom → référence en texte) pour les icônes à variante ou sans numéro.
+
+### Changed
+- **`icon_ref` remplace `game_item_id`** : un numéro (`1089`), un numéro et sa variante (`1089_2`) ou un code (`PainDEpice`) ; plusieurs items peuvent partager une icône. Les lignes existantes sont converties par la migration.
+- **Recherche d'une icône** : singulier français, pluriel français, singulier anglais, pluriel anglais ; `icons` garde ses entiers.
+- **Page d'administration et API admin** : le champ de l'image reçoit une adresse complète ou une référence ; seule la référence est rangée.
+
+### Déploiement
+- `php artisan migrate` **aussitôt après le déploiement**, puis `php artisan item-icons:import` (simulation), puis `--force`.
+
 ## [2026-12-12] — La sonde des routes ne joue plus les POST depuis GitHub
 
 ### Changed

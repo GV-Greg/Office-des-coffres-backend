@@ -1,7 +1,7 @@
 # Architecture technique — Backend (Laravel 13)
 
 > Référence structurelle chargée automatiquement (voir `CLAUDE.md` racine). Mise à jour :
-> 12/12/2026. Vérifier le code avant de citer un détail précis si ce fichier date de plus de
+> 13/12/2026. Vérifier le code avant de citer un détail précis si ce fichier date de plus de
 > quelques semaines.
 
 Laravel 13 (PHP 8.4) + Passport (OAuth2) + Spatie Permission + MariaDB 11.4.13. Hébergement
@@ -45,7 +45,7 @@ hasMany `Province` → hasMany `City`. `CouncilMandate` → hasMany `CouncilOffi
 | `anim_decode_proposals` | proposition, `character_name` texte libre | suit l'activité |
 | `anim_rewards_grids` | grille des lots, slug unique, lieu obligatoire | A (privé) / hors taxinomie (sans compte) |
 | `anim_rewards_lists` | lots de la grille | suit la grille |
-| `item_icons` | nom → `game_item_id` Celsius Online | hors taxinomie |
+| `item_icons` | noms d'un item (français et anglais, singulier et pluriel) → `icon_ref`, référence de son image chez Celsius Online | hors taxinomie |
 | `policy_notifications` | une ligne par entrée du journal de la politique, écrite une fois TOUS les comptes servis | hors taxinomie |
 | `policy_notification_recipients` | une ligne par entrée et par compte servi (réservée avant l'envoi, confirmée après) ; **effacée 30 jours après la clôture de l'entrée** par `policy:prune-recipients` | A |
 | `site_announcements` | message FR/EN + échéance + visibilité + suivi des messages Discord | hors taxinomie |
@@ -109,7 +109,7 @@ dans `deploy.yml`.
 | POST | `anim/decode-manage/{slug}/*` | DecodeController | — | gestion sans compte (mot de passe dans le corps) |
 | GET/POST/DELETE | `characters/{id}/decode-activities`, `decode-activities/{id}/*` | DecodeController | api | mode privé |
 | — | `anim/rewards-*`, `characters/{id}/rewards-grids`, `rewards-grids/{id}/*` | RewardsGridController | mixte | même schéma que Décode |
-| GET | `item-icons` | ItemIconController | — | `?names[]=…` (200 max), cache 24h |
+| GET | `item-icons` | ItemIconController | — | `?names[]=…` (200 max), cache 24h ; `icons` (entiers) et `icon_refs` (texte) |
 | GET/POST/PUT/DELETE | `admin/item-icons` | ItemIconController | api, role:admin | |
 | GET | `announcements/current` | AnnouncementController | — | annonce en cours, cache 60s |
 
@@ -349,7 +349,9 @@ Briefs `brief-module-securite.md` ; fil `admin/echanges/module-securite/` (déci
 
 ## Icônes des items (05/11/2026)
 
-Brief `brief-icones-items.md`. Table `item_icons` : nom → `game_item_id` Celsius Online. L'Office ne stocke **aucune image**. Lecture publique : `GET item-icons?names[]=…` (200 max), clé = **nom tel que demandé** (rapprochement PHP `normalizeName` : casse et espaces ignorés, **accents significatifs**). `Cache-Control: public, max-age=86400`. ⚠️ Collation `utf8mb4_unicode_ci` refuse deux noms ne différant que par casse/accent. Admin : page Blade `/item-icons`. 🔴 **Aucun aperçu** côté frontend (IP joueur → CDN Celsius exclu par `/legal/privacy` §6). Tests : `ItemIconsTest`.
+Brief `brief-icones-items.md`. Table `item_icons` : noms d'un item → référence de son image chez Celsius Online. L'Office ne stocke **aucune image**. Lecture publique : `GET item-icons?names[]=…` (200 max), clé = **nom tel que demandé** (rapprochement PHP `normalizeName` : casse et espaces ignorés, **accents significatifs**). `Cache-Control: public, max-age=86400`. ⚠️ Collation `utf8mb4_unicode_ci` refuse deux noms ne différant que par casse/accent. Admin : page Blade `/item-icons` (en français, comme tout le panneau). 🔴 **Aucun aperçu** côté frontend (IP joueur → CDN Celsius exclu par `/legal/privacy` §6). Tests : `ItemIconsTest`.
+
+**Référentiel enrichi (13/12/2026, décisions de Greg).** `icon_ref` (texte, 40 caractères, **non unique** : plusieurs items partagent une icône) remplace `game_item_id` : c'est ce qui reste de l'adresse de l'image une fois la partie commune retirée (base du CDN, `item`, `.png`) — un numéro (`1089`), un numéro et sa variante (`1089_2`), ou un code qui commence par une lettre (`PainDEpice`). Forme : `ItemIcon::ICON_REF_REGEX`. `ItemIcon::parseIconRef()` est **la seule fonction qui lit une adresse ou une référence** (import, page, API admin) ; `iconUrl()` la seule qui en construit une ; l'adresse complète n'est jamais stockée. « Même icône » se compare **en PHP, à l'identique** (la collation ignore la casse). **Quatre colonnes de noms** (`ItemIcon::NAME_COLUMNS`) : `item_name` (singulier français), `item_name_plural`, `name_en`, `name_en_plural`, chacune unique ; **un nom n'appartient qu'à une ligne, toutes langues confondues** (`ItemIcon::nameRules`), le pluriel diffère du singulier dans chaque langue, et un nom anglais identique à un nom français de la même ligne est refusé. **Recherche** : dans l'ordre de `NAME_COLUMNS`, la première colonne qui trouve gagne. 🔴 **Réponse de `GET item-icons`** : `icons` ne porte que des **entiers** (références faites de chiffres seuls : c'est tout ce que lisait le site avant le 13/12/2026) ; toute autre référence arrive en texte dans `icon_refs` ; un nom n'est jamais dans les deux. **Import** : `php artisan item-icons:import` (`ItemIconImport`, fichier `database/data/item_icons_reference.json`, extrait du jeu) — **simulation sans `--force`**, relançable, lancée à la main ; 🔴 **la base gagne toujours** : l'import ne sait que créer une ligne ou ajouter un pluriel à une ligne qui n'en a pas, tout le reste est compté (identiques, conflits, rejetés) et listé. Migration `2026_12_13_000001` : conversion en place (chaque ligne reçoit son numéro en texte ; arrêt en erreur avant tout retrait si une ligne reste sans référence) ; son `down()` **refuse** s'il existe une variante, un code ou une référence partagée. ⚠️ **Prod** : `migrate` **aussitôt après le déploiement** (tant qu'il n'est pas lancé, `GET item-icons` répond en erreur et l'export part sans illustration), puis `item-icons:import` (simulation), puis `--force` ; aucune route, `config/*.php`, `.env` ni paquet. Tests : `ItemIcons/` (`ItemIconsTest`, `ItemIconRefMigrationTest`, tests de l'import et de la correspondance).
 
 ## Mode maintenance (18/11/2026, back #89, mergée le 18/11/2026)
 
