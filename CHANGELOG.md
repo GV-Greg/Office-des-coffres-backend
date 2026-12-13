@@ -14,6 +14,7 @@ n'en retient que le résumé daté.
 ### Changed
 - **Vue d'ensemble de la province** (`docs/ARCHITECTURE.md`, commentaire de `CustomsProvinceOverview`) : la documentation dit que la liste des habitants est servie par ville, aux seules villes que le rôle lit déjà, et que tous les groupes sont fusionnés. Aucun changement de comportement.
 - **Registre de douane** (`docs/ARCHITECTURE.md`) : le retrait des visions ou des armées et groupes d'un bilan (`remove_sections`) est décrit.
+- Le commentaire de `CustomsReportController::province` et le titre d'un test de la vue disent la même chose que le code.
 
 ## [2026-12-12] — La sonde des routes ne joue plus les POST depuis GitHub
 
