@@ -31,7 +31,7 @@
                     <form method="POST" action="{{ route('item-icons.store') }}" class="space-y-4">
                         @csrf
 
-                        {{-- Ligne 1 : les deux champs côte à côte --}}
+                        {{-- Deux lignes de trois cases : noms français et référence, puis noms anglais, aperçu et bouton --}}
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div>
                                 <label for="item_name" class="block text-sm font-medium mb-1">
@@ -72,14 +72,41 @@
                                        x-on:input="$dispatch('preview-id', { id: $el.value })">
                                 <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('item_icons.icon_ref_help') }}</p>
                             </div>
-                        </div>
 
-                        {{-- Ligne 2 : aperçu live + bouton --}}
-                        <div x-data="iconPreview()"
-                             x-on:preview-id.window="update($event.detail.id)"
-                             class="flex items-center gap-4 pt-2">
+                            {{-- Les deux noms anglais, facultatifs --}}
                             <div>
+                                <label for="name_en" class="block text-sm font-medium mb-1">
+                                    {{ __('item_icons.name_en') }}
+                                </label>
+                                <input type="text"
+                                       id="name_en" name="name_en"
+                                       value="{{ old('name_en') }}"
+                                       maxlength="150" lang="en"
+                                       class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 text-sm shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('item_icons.name_en_help') }}</p>
+                            </div>
+
+                            <div>
+                                <label for="name_en_plural" class="block text-sm font-medium mb-1">
+                                    {{ __('item_icons.name_en_plural') }}
+                                </label>
+                                <input type="text"
+                                       id="name_en_plural" name="name_en_plural"
+                                       value="{{ old('name_en_plural') }}"
+                                       maxlength="150" lang="en"
+                                       class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 text-sm shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('item_icons.name_en_plural_help') }}</p>
+                            </div>
+
+                            {{-- Troisième case de la ligne des noms anglais : aperçu live + bouton --}}
+                            <div x-data="iconPreview()"
+                                 x-on:preview-id.window="update($event.detail.id)"
+                                 class="flex justify-center items-center">
+                                {{-- Le groupe (libellé, cadre, bouton) est centré dans sa case ; le libellé reste calé sur le cadre --}}
+                                <div>
                                 <p class="text-xs font-medium mb-1">{{ __('item_icons.preview') }}</p>
+                                {{-- Le libellé reste au-dessus : le bouton se centre sur le cadre de l'icône, pas sur le libellé --}}
+                                <div class="flex items-center gap-4">
                                 <template x-if="url">
                                     <img :src="url" :alt="@js(__('item_icons.preview_label'))"
                                          width="48" height="48"
@@ -92,11 +119,13 @@
                                 <template x-if="!url && !broken">
                                     <div class="w-12 h-12 rounded border border-dashed border-gray-300 dark:border-gray-600"></div>
                                 </template>
+                                    <button type="submit"
+                                            class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded">
+                                        {{ __('item_icons.save') }}
+                                    </button>
+                                </div>
+                                </div>
                             </div>
-                            <button type="submit"
-                                    class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded">
-                                {{ __('item_icons.save') }}
-                            </button>
                         </div>
                     </form>
                 </div>
@@ -106,6 +135,7 @@
             <form method="GET" action="{{ route('item-icons.index') }}" class="flex gap-2">
                 <input type="search" name="search" value="{{ $search }}"
                        placeholder="{{ __('item_icons.search') }}"
+                       aria-label="{{ __('item_icons.search_label') }}"
                        class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 text-sm shadow-sm w-64 focus:ring-blue-500 focus:border-blue-500">
                 <button type="submit"
                         class="px-3 py-2 bg-gray-600 hover:bg-gray-700 text-white text-sm font-bold rounded">
@@ -132,6 +162,7 @@
                                 <tr class="border-b border-gray-200 dark:border-gray-600 text-left">
                                     <th class="py-2 pr-4 w-10">{{ __('item_icons.col_icon') }}</th>
                                     <th class="py-2 pr-4">{{ __('item_icons.col_item') }}</th>
+                                    <th class="py-2 pr-4">{{ __('item_icons.col_en') }}</th>
                                     <th class="py-2 pr-4">{{ __('item_icons.col_ref') }}</th>
                                     <th class="py-2 text-right">{{ __('item_icons.col_actions') }}</th>
                                 </tr>
@@ -150,53 +181,45 @@
                                                  onerror="this.style.display='none'">
                                         </td>
 
-                                        {{-- Nom --}}
-                                        <td class="py-2 pr-4 font-medium">
-                                            {{ $icon->item_name }}
-                                            @if($icon->item_name_plural)
-                                                <span class="block text-xs font-normal text-gray-500 dark:text-gray-400">{{ $icon->item_name_plural }}</span>
-                                            @endif
-                                        </td>
-
-                                        {{-- Référence / formulaire d'édition --}}
-                                        <td class="py-2 pr-4">
-                                            <span x-show="!editing" class="font-mono">{{ $icon->icon_ref }}</span>
-
-                                            <form x-show="editing"
-                                                  method="POST"
-                                                  action="{{ route('item-icons.update', $icon) }}"
-                                                  class="flex flex-wrap items-center gap-1">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="text" name="item_name"
-                                                       value="{{ $icon->item_name }}"
-                                                       maxlength="150" required
-                                                       placeholder="{{ __('item_icons.item_name') }}"
-                                                       aria-label="{{ __('item_icons.item_name') }}"
-                                                       class="w-48 rounded border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 text-xs shadow-sm">
-                                                <input type="text" name="item_name_plural"
-                                                       value="{{ $icon->item_name_plural }}"
-                                                       maxlength="150"
-                                                       placeholder="{{ __('item_icons.item_name_plural') }}"
-                                                       aria-label="{{ __('item_icons.item_name_plural') }}"
-                                                       class="w-48 rounded border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 text-xs shadow-sm">
-                                                <input type="text" name="icon_ref"
-                                                       value="{{ $icon->icon_ref }}"
-                                                       maxlength="200" required
-                                                       autocomplete="off"
-                                                       placeholder="{{ __('item_icons.icon_ref') }}"
-                                                       aria-label="{{ __('item_icons.icon_ref') }}"
-                                                       class="w-48 rounded border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 text-xs shadow-sm">
-                                                <button type="submit"
-                                                        class="px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded">
-                                                    {{ __('item_icons.update') }}
-                                                </button>
-                                            </form>
-                                        </td>
+                                        {{-- Trois cellules pour les cinq champs modifiables : noms français (singulier, puis pluriel
+                                             dessous), noms anglais (idem), référence. Chaque champ montre son texte, ou son champ de
+                                             saisie pendant la modification, rattaché par `form` au formulaire de la ligne (cellule des actions). --}}
+                                        @foreach([
+                                            [['item_name', true, 150, null, 'font-medium'], ['item_name_plural', false, 150, null, 'text-xs text-gray-500 dark:text-gray-400']],
+                                            [['name_en', false, 150, 'en', 'font-medium'], ['name_en_plural', false, 150, 'en', 'text-xs text-gray-500 dark:text-gray-400']],
+                                            [['icon_ref', true, 200, null, 'font-mono']],
+                                        ] as $cell)
+                                            <td class="py-2 pr-4">
+                                                @foreach($cell as [$field, $required, $max, $lang, $style])
+                                                    <span x-show="!editing" class="block {{ $style }}" @if($lang) lang="{{ $lang }}" @endif>{{ $icon->getAttribute($field) }}</span>
+                                                    <input x-show="editing"
+                                                           type="text" name="{{ $field }}"
+                                                           form="edit-{{ $icon->id }}"
+                                                           value="{{ $icon->getAttribute($field) }}"
+                                                           maxlength="{{ $max }}" @if($required) required @endif
+                                                           @if($lang) lang="{{ $lang }}" @endif
+                                                           autocomplete="off"
+                                                           placeholder="{{ __('item_icons.'.$field) }}"
+                                                           aria-label="{{ __('item_icons.'.$field) }}"
+                                                           class="w-full mb-1 rounded border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 text-xs shadow-sm">
+                                                @endforeach
+                                            </td>
+                                        @endforeach
 
                                         {{-- Actions --}}
                                         <td class="py-2 text-right">
                                             <div class="flex justify-end gap-1">
+                                                <form id="edit-{{ $icon->id }}"
+                                                      x-show="editing"
+                                                      method="POST"
+                                                      action="{{ route('item-icons.update', $icon) }}">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit"
+                                                            class="px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded">
+                                                        {{ __('item_icons.update') }}
+                                                    </button>
+                                                </form>
                                                 <button type="button"
                                                         x-show="!editing"
                                                         @click="editing = true"

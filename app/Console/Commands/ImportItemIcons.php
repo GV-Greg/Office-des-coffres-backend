@@ -14,6 +14,9 @@ use Illuminate\Console\Command;
  */
 class ImportItemIcons extends Command
 {
+    /** Au-delà, la liste des lignes enrichies n'est affichée qu'avec `-v`. */
+    private const LISTED_ENRICHED = 20;
+
     protected $signature = 'item-icons:import {--force : écrire (sans cette option, simulation)}';
 
     protected $description = 'Importe le référentiel d\'icônes du jeu (database/data) sans jamais remplacer une donnée en base.';
@@ -39,14 +42,26 @@ class ImportItemIcons extends Command
             [__('item_icons.import.enriched'), count($report['enriched'])],
             [__('item_icons.import.conflicts'), count($report['conflicts'])],
             [__('item_icons.import.rejected'), count($report['rejected'])],
+            ['', ''],
+            [__('item_icons.import.added_plural'), $report['added']['item_name_plural']],
+            [__('item_icons.import.added_en'), $report['added']['name_en']],
+            [__('item_icons.import.added_en_plural'), $report['added']['name_en_plural']],
+            [__('item_icons.import.english_skipped'), count($report['english_skipped'])],
         ]);
 
-        foreach (['enriched', 'conflicts', 'rejected'] as $list) {
-            if ($report[$list] !== []) {
-                $this->line(__('item_icons.import.'.$list).' :');
-                foreach ($report[$list] as $line) {
-                    $this->line('  - '.$line);
-                }
+        foreach (['enriched', 'conflicts', 'rejected', 'english_skipped'] as $list) {
+            if ($report[$list] === []) {
+                continue;
+            }
+            // Des centaines de lignes enrichies d'un coup (noms anglais) noieraient le rapport : `-v` les affiche.
+            if ($list === 'enriched' && count($report[$list]) > self::LISTED_ENRICHED && ! $this->output->isVerbose()) {
+                $this->line(__('item_icons.import.enriched_hidden', ['count' => count($report[$list])]));
+
+                continue;
+            }
+            $this->line(__('item_icons.import.'.$list).' :');
+            foreach ($report[$list] as $line) {
+                $this->line('  - '.$line);
             }
         }
 

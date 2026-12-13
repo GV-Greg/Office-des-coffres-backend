@@ -9,6 +9,22 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-14] — Référentiel d'icônes : recherche, noms anglais sur la page, unicité des noms, import des noms anglais
+
+### Added
+- **Page d'administration `/item-icons`** : champs « Nom anglais » et « Pluriel anglais », à l'ajout et à la modification ; le tableau range le singulier et le pluriel dans une même colonne par langue, et les cinq champs d'une ligne se modifient sur place.
+- **Import** : une entrée du fichier peut porter `name_en` et `name_en_plural` ; `item-icons:import` n'écrit un nom anglais que si sa place est vide et que le nom est libre, jamais à la place d'un autre. Une ligne en conflit (référence différente, nom français sans place libre ou trop proche) reçoit quand même ses noms anglais, et le conflit reste compté ; rien n'est ajouté quand les deux noms français mènent à deux lignes différentes. Le rapport compte les pluriels français ajoutés, les noms anglais écrits et les noms anglais écartés ; au-delà de 20 lignes enrichies, leur liste ne s'affiche qu'avec `-v`. Le fichier du dépôt ne porte pas encore de nom anglais.
+
+### Changed
+- **Recherche** (page et API admin) : dans les quatre noms et dans la référence de l'icône ; `%` et `_` sont pris à la lettre.
+- **Unicité des noms** : « nom déjà pris » se juge en PHP sous la forme que la base confond (casse, espaces doubles, accents), et plus par la collation du moteur : même verdict sur MariaDB et SQLite, et un message à la place d'une erreur de base.
+
+### Tests
+- Table de cas jumelle de la forme d'une référence, jouée à l'identique dans le site (`ItemIconRefTwinTest`).
+
+### Déploiement
+- Rien à lancer : ni migration, ni route, ni configuration, ni paquet.
+
 ## [2026-12-13] — Référentiel d'icônes enrichi : variantes, images sans numéro, noms anglais, import
 
 ### Added

@@ -14,15 +14,13 @@ use Illuminate\Http\Request;
  */
 class ItemIconController extends Controller
 {
-    /** Liste paginée des associations, avec recherche par item_name. (admin) */
+    /** Liste paginée des associations, avec recherche dans les quatre noms et la référence. (admin) */
     public function index(Request $request): JsonResponse
     {
         $search = trim((string) $request->query('search', ''));
 
         $icons = ItemIcon::query()
-            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
-                ->where('item_name', 'like', "%{$search}%")
-                ->orWhere('item_name_plural', 'like', "%{$search}%")))
+            ->search($search)
             ->orderBy('item_name')
             ->paginate(50);
 
