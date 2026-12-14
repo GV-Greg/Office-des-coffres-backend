@@ -3,11 +3,8 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Models\AnimDecodeActivity;
-use App\Models\AnimDecodeProposal;
 use App\Models\AnimDecodeSecret;
 use App\Models\AnimRewardsGrid;
-use App\Models\AnimRewardsList;
 use App\Models\Character;
 use App\Models\CouncilMandate;
 use App\Models\Mandate;
@@ -16,7 +13,7 @@ use App\Models\MineReport;
 use App\Models\ProvinceMinePrice;
 use App\Models\User;
 use App\Services\AccountDeletion;
-use App\Services\DecodeScoring;
+use App\Services\DashboardJournal;
 use App\Support\AnimKinds;
 use App\Support\DeletionPath;
 use Illuminate\Contracts\View\Factory;
@@ -29,7 +26,7 @@ use Illuminate\Support\Collection;
 
 class DashboardController extends Controller
 {
-    public function index(): View
+    public function index(Request $request, DashboardJournal $journal): View
     {
         // Bandeau de stats : un groupe par cellule (Comptes, Personnages, Mandats, Économie, Animation ; Sécurité est réservée).
         $counts = [
@@ -59,9 +56,18 @@ class DashboardController extends Controller
 
         $expiringMandates   = $this->expiringMandates();
         $inactiveActivities = $this->inactiveActivities();
-        $recentActivity     = $this->recentActivity();
 
-        return view('dashboard', compact('counts', 'expiringMandates', 'inactiveActivities', 'recentActivity'));
+        // Journal (« Activité récente ») : 30 derniers jours, filtré par domaine (`?domain=`), regroupé par jour.
+        $journalDomain    = DashboardJournal::domain($request->query('domain'));
+        $read             = $journal->read($journalDomain);
+        $recentActivity   = $read['events'];
+        $journalTruncated = $read['truncated'];
+        $journalDays      = DashboardJournal::byDay($recentActivity);
+
+        return view('dashboard', compact(
+            'counts', 'expiringMandates', 'inactiveActivities',
+            'recentActivity', 'journalDays', 'journalDomain', 'journalTruncated',
+        ));
     }
 
     public function characters(Request $request): View
@@ -180,7 +186,7 @@ class DashboardController extends Controller
 
                     $alerts->push([
                         'name'      => $a->name,
-                        'organizer' => $this->organizerName($a),
+                        'organizer' => DashboardJournal::organizerName($a),
                         // `days` : le nom que le texte `dashboard.alert_inactive_line` attend (`:days`).
                         'days'      => $model::INACTIVITY_DAYS - $daysGone,
                     ]);
@@ -188,250 +194,5 @@ class DashboardController extends Controller
         }
 
         return $alerts->sortBy('days')->values();
-    }
-
-    /** Organisateur d'une activité d'Animation : nom libre (sans compte) ou pseudo du personnage. */
-    private function organizerName(AnimDecodeActivity|AnimRewardsGrid $activity): string
-    {
-        return $activity->is_anonymous
-            ? ($activity->organizer_name ?? '?')
-            : ($activity->character?->pseudo ?? __('dashboard.deleted_character'));
-    }
-
-    /** Les 20 événements les plus récents du site, toutes sources confondues. */
-    private function recentActivity(): Collection
-    {
-        $limit  = 20;
-        $events = collect();
-
-        // Nouveaux comptes
-        User::latest()->limit($limit)->get()
-            ->each(fn ($u) => $events->push([
-                'date'  => $u->created_at,
-                'icon'  => 'fa-user-plus',
-                'color' => 'text-blue-400',
-                'text'  => __('dashboard.event_user_created', ['email' => $u->email]),
-                'url'   => route('users'),
-            ]));
-
-        // Personnages créés
-        Character::latest()->limit($limit)->get()
-            ->each(fn ($c) => $events->push([
-                'date'  => $c->created_at,
-                'icon'  => 'fa-user',
-                'color' => 'text-green-400',
-                'text'  => __('dashboard.event_character_created', ['pseudo' => $c->pseudo]),
-                'url'   => route('characters'),
-            ]));
-
-        // Demandes de mandat (pending)
-        foreach ([
-            [MayorMandate::class,   'city',     'city_name',     __('dashboard.mandate_mayor')],
-            [CouncilMandate::class, 'province', 'province_name', __('dashboard.mandate_council')],
-        ] as [$model, $place, $field, $type]) {
-            $model::where('status', Mandate::PENDING)
-                ->with(['character', $place])
-                ->latest()->limit($limit)->get()
-                ->each(fn ($m) => $events->push([
-                    'date'  => $m->created_at,
-                    'icon'  => 'fa-file-circle-plus',
-                    'color' => 'text-indigo-400',
-                    'text'  => __('dashboard.event_mandate_pending', [
-                        'pseudo' => $m->character?->pseudo ?? __('dashboard.deleted_character'),
-                        'type'   => $type,
-                        'lieu'   => $m->{$place}?->{$field} ?? '?',
-                    ]),
-                    'url' => route('mandates.pending'),
-                ]));
-        }
-
-        // Mandats approuvés (datés de processed_at)
-        foreach ([
-            [MayorMandate::class,   'city',     'city_name',     __('dashboard.mandate_mayor')],
-            [CouncilMandate::class, 'province', 'province_name', __('dashboard.mandate_council')],
-        ] as [$model, $place, $field, $type]) {
-            $model::where('status', Mandate::APPROVED)
-                ->whereNotNull('processed_at')
-                ->with(['character', $place])
-                ->orderByDesc('processed_at')->limit($limit)->get()
-                ->each(fn ($m) => $events->push([
-                    'date'  => $m->processed_at,
-                    'icon'  => 'fa-circle-check',
-                    'color' => 'text-indigo-400',
-                    'text'  => __('dashboard.event_mandate_approved', [
-                        'pseudo' => $m->character?->pseudo ?? __('dashboard.deleted_character'),
-                        'type'   => $type,
-                        'lieu'   => $m->{$place}?->{$field} ?? '?',
-                    ]),
-                    'url' => route('mandates.running'),
-                ]));
-        }
-
-        // Mandats expirés (approved + holds_until dans le passé, datés de holds_until). Un mandat expiré ne figure pas sur la
-        // page des refus et révocations (`decisions`) : il mène à la page « Historique » de sa province (le maire, par sa ville).
-        foreach ([
-            [MayorMandate::class,   'city',     'city_name',     __('dashboard.mandate_mayor'),   fn ($m) => $m->city?->province_id],
-            [CouncilMandate::class, 'province', 'province_name', __('dashboard.mandate_council'), fn ($m) => $m->province_id],
-        ] as [$model, $place, $field, $type, $provinceOf]) {
-            $model::where('status', Mandate::APPROVED)
-                ->where('holds_until', '<', Carbon::now())
-                ->with(['character', $place])
-                ->orderByDesc('holds_until')->limit($limit)->get()
-                ->each(fn ($m) => $events->push([
-                    'date'  => $m->holds_until,
-                    'icon'  => 'fa-hourglass-end',
-                    'color' => 'text-indigo-400',
-                    'text'  => __('dashboard.event_mandate_expired', [
-                        'pseudo' => $m->character?->pseudo ?? __('dashboard.deleted_character'),
-                        'type'   => $type,
-                        'lieu'   => $m->{$place}?->{$field} ?? '?',
-                    ]),
-                    'url' => route('mandates.history', array_filter(['province' => $provinceOf($m)])),
-                ]));
-        }
-
-        // Relevés de mines
-        MineReport::with(['province', 'character'])
-            ->latest()->limit($limit)->get()
-            ->each(fn ($r) => $events->push([
-                'date'  => $r->created_at,
-                'icon'  => 'fa-file-lines',
-                'color' => 'text-amber-400',
-                'text'  => __('dashboard.event_mine_report', [
-                    'province' => $r->province?->province_name ?? '?',
-                    'pseudo'   => $r->character?->pseudo ?? __('dashboard.deleted_character'),
-                ]),
-                'url' => null,
-            ]));
-
-        // Prix de mines mis à jour
-        ProvinceMinePrice::with(['province', 'createdBy'])
-            ->latest()->limit($limit)->get()
-            ->each(fn ($p) => $events->push([
-                'date'      => $p->created_at,
-                'icon'      => 'crown-coin',
-                'icon_type' => 'game',
-                'color'     => 'text-amber-400',
-                'text'  => __('dashboard.event_mine_price', [
-                    'province' => $p->province?->province_name ?? '?',
-                    'pseudo'   => $p->createdBy?->pseudo ?? __('dashboard.deleted_character'),
-                ]),
-                'url' => null,
-            ]));
-
-        // Activités créées
-        AnimDecodeActivity::with('character')
-            ->latest()->limit($limit)->get()
-            ->each(fn ($a) => $events->push([
-                'date'      => $a->created_at,
-                'icon'      => 'rolling-dice-cup',
-                'icon_type' => 'game',
-                'color'     => 'text-teal-400',
-                'text'      => __('dashboard.event_activity_created', [
-                    'name'      => $a->name,
-                    'organizer' => $this->organizerName($a),
-                ]),
-                'url' => route('anim.index'),
-            ]));
-
-        // Activités lancées
-        AnimDecodeActivity::whereNotNull('launched_at')
-            ->orderByDesc('launched_at')->limit($limit)->get()
-            ->each(fn ($a) => $events->push([
-                'date'      => $a->launched_at,
-                'icon'      => 'rolling-dice-cup',
-                'icon_type' => 'game',
-                'color'     => 'text-teal-400',
-                'text'      => __('dashboard.event_activity_launched', ['name' => $a->name]),
-                'url'       => route('anim.index'),
-            ]));
-
-        // Activités clôturées
-        AnimDecodeActivity::whereNotNull('closed_at')
-            ->orderByDesc('closed_at')->limit($limit)->get()
-            ->each(fn ($a) => $events->push([
-                'date'      => $a->closed_at,
-                'icon'      => 'rolling-dice-cup',
-                'icon_type' => 'game',
-                'color'     => 'text-teal-400',
-                'text'      => __('dashboard.event_activity_closed', ['name' => $a->name]),
-                'url'       => route('anim.index'),
-            ]));
-
-        // Coffres percés
-        AnimDecodeProposal::where('points', DecodeScoring::FOUND)
-            ->with('secret.activity')
-            ->latest()->limit($limit)->get()
-            ->each(fn ($p) => $events->push([
-                'date'      => $p->created_at,
-                'icon'      => 'rolling-dice-cup',
-                'icon_type' => 'game',
-                'color'     => 'text-teal-400',
-                'text'      => __('dashboard.event_secret_found', [
-                    'name'      => $p->secret?->activity?->name ?? '?',
-                    'character' => $p->character_name ?? '?',
-                ]),
-                'url' => route('anim.index'),
-            ]));
-
-        // Grilles des lots : créée, tirée, clôturée. Le tirage mène directement à `confirmed` (jamais `drawed`) et pose
-        // `drawn_at` et `confirmed_at` ensemble : `drawn_at` suffit.
-        AnimRewardsGrid::with('character')
-            ->latest()->limit($limit)->get()
-            ->each(fn ($g) => $events->push([
-                'date'      => $g->created_at,
-                'icon'      => 'podium',
-                'icon_type' => 'game',
-                'color'     => 'text-teal-400',
-                'text'      => __('dashboard.event_grid_created', [
-                    'name'      => $g->name,
-                    'organizer' => $this->organizerName($g),
-                ]),
-                'url' => route('anim.index'),
-            ]));
-
-        AnimRewardsGrid::whereNotNull('drawn_at')
-            ->orderByDesc('drawn_at')->limit($limit)->get()
-            ->each(fn ($g) => $events->push([
-                'date'      => $g->drawn_at,
-                'icon'      => 'perspective-dice-six-faces-random',
-                'icon_type' => 'game',
-                'color'     => 'text-teal-400',
-                'text'      => __('dashboard.event_grid_drawn', ['name' => $g->name]),
-                'url'       => route('anim.index'),
-            ]));
-
-        AnimRewardsGrid::whereNotNull('closed_at')
-            ->orderByDesc('closed_at')->limit($limit)->get()
-            ->each(fn ($g) => $events->push([
-                'date'      => $g->closed_at,
-                'icon'      => 'checkered-flag',
-                'icon_type' => 'game',
-                'color'     => 'text-teal-400',
-                'text'      => __('dashboard.event_grid_closed', ['name' => $g->name]),
-                'url'       => route('anim.index'),
-            ]));
-
-        // Lots attribués (un nom de joueur posé sur la case), datés de `updated_at`
-        AnimRewardsList::whereNotNull('player')
-            ->with('grid')
-            ->orderByDesc('updated_at')->limit($limit)->get()
-            ->each(fn ($l) => $events->push([
-                'date'      => $l->updated_at,
-                'icon'      => 'trophy',
-                'icon_type' => 'game',
-                'color'     => 'text-teal-400',
-                'text'      => __('dashboard.event_prize_awarded', [
-                    'prize'  => $l->name,
-                    'winner' => $l->player,
-                    'grid'   => $l->grid?->name ?? '?',
-                ]),
-                'url' => route('anim.index'),
-            ]));
-
-        return $events->filter(fn ($e) => $e['date'] !== null)
-            ->sortByDesc('date')
-            ->take(20)
-            ->values();
     }
 }

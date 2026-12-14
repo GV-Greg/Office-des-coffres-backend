@@ -9,6 +9,23 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-14] — Tableau de bord : journal complété, filtre par domaine, un bloc par jour
+
+### Added
+- **Journal du tableau de bord d'administration** : inscriptions au Registre des stocks (province et ville, « remplacés » quand l'inscription en remplace une autre), naissances déclarées et retirées, prix du bétail enregistrés et modifiés, prix des mines corrigés. Chaque ligne dit le lieu et l'auteur ; le contenu chiffré d'un inventaire ou d'une naissance n'est jamais lu.
+- **Filtre par domaine** (Tout, Comptes, Mandats, Économie, Animation) par le paramètre d'adresse `domain`.
+- **Animation** : badge « Avec compte » / « Sans compte » sur chaque ligne ; « Grille clôturée sans tirage » quand la grille est close sans avoir été tirée.
+
+### Changed
+- Le journal montre les **30 derniers jours** au lieu des 20 derniers événements, regroupés en **un bloc par jour** : le jour en cours ouvert (présent même vide), les autres fermés ; l'heure de chaque ligne remplace « il y a… ». Chaque source est limitée à 300 lignes ; un bandeau le dit si une source les dépasse.
+- Les sources du journal quittent `DashboardController` pour `App\Services\DashboardJournal`.
+
+### Tests
+- `DashboardJournalTest`, `DashboardJournalMinePricesTest` ; `DashboardSpecificTest` adapté à la fenêtre de 30 jours.
+
+### Déploiement
+- Ni migration, ni route, ni configuration, ni paquet : rien à lancer en SSH.
+
 ## [2026-12-14] — Référentiel d'icônes : noms anglais dans le fichier de référence
 
 ### Changed

@@ -298,9 +298,10 @@ test('le fil montre un mandat expiré et mène à l\'Historique de sa province, 
     atGameTime('2026-10-29 12:00');
     $mayor = mandatePlayer($map['cityA']);
     $council = mandatePlayer($map['cityB']);
-    approvedMayor($mayor, $map['cityA'], '2026-10-01');
+    approvedMayor($mayor, $map['cityA'], '2026-10-20');
     approvedCouncil($council, $map['provinceB'], '2026-10-01', '2026-10-01', 'bailli');
-    // Maire : 30 jours ; conseil : 60 jours (config/mandates.php). Au 15/12, les deux sont expirés.
+    // Maire : 30 jours ; conseil : 60 jours (config/mandates.php). Au 15/12, les deux sont expirés depuis moins de 30 jours
+    // (le journal ne remonte pas plus loin).
     atGameTime('2026-12-15 12:00');
 
     $feed = dashboardFeed($this, $admin);
@@ -357,9 +358,11 @@ test('le fil montre une activité Décode créée, lancée, un coffre percé et 
 });
 
 test('le fil est trié du plus récent au plus ancien, toutes sources mêlées', function () {
+    // Le journal ne garde que 30 jours : les trois événements tombent dans cette fenêtre.
+    atGameTime('2026-03-10 12:00');
     $admin = mandateAdmin();
-    User::factory()->create(['email' => 'ancien@test.com', 'created_at' => '2026-01-01 10:00:00']);
-    Character::factory()->create(['pseudo' => 'Milieu', 'city_id' => null, 'created_at' => '2026-02-01 10:00:00']);
+    User::factory()->create(['email' => 'ancien@test.com', 'created_at' => '2026-02-20 10:00:00']);
+    Character::factory()->create(['pseudo' => 'Milieu', 'city_id' => null, 'created_at' => '2026-02-25 10:00:00']);
     MineReport::create([
         'province_id' => Province::factory()->create()->id, 'reported_at' => '2026-10-20', 'character_id' => null,
         'office_key' => 'commissaire_mines', 'payload' => ['raw' => 'x', 'prices' => [], 'rate' => 0.5], 'active' => true,
@@ -376,26 +379,28 @@ test('le fil est trié du plus récent au plus ancien, toutes sources mêlées',
         ->and($position('Personnage créé : Milieu'))->toBeLessThan($position('ancien@test.com'));
 });
 
-test('le fil est plafonné aux 20 événements les plus récents', function () {
+test('le fil garde tous les événements des 30 derniers jours, sans plafond de 20 lignes, et rien de plus ancien', function () {
+    atGameTime('2026-03-10 12:00');
     $admin = mandateAdmin();
-    foreach (range(1, 25) as $i) {
+    // 25 personnages sur les 25 derniers jours, puis un à 29 jours et un à 31 jours.
+    foreach ([...range(1, 25), 29, 31] as $i) {
         Character::factory()->create([
             'pseudo'     => sprintf('Perso-%02d', $i),
             'user_id'    => $admin->id,
             'city_id'    => null,
-            'created_at' => Carbon::parse('2026-01-01 10:00:00')->addDays($i),
+            'created_at' => Carbon::now()->subDays($i),
         ]);
     }
 
     $feed = dashboardFeed($this, $admin);
     $texts = $feed->pluck('text')->implode("\n");
 
-    // 25 personnages + le compte administrateur : 20 gardés, les plus récents.
-    expect($feed)->toHaveCount(20)
+    // 26 personnages dans la fenêtre + le compte administrateur ; celui de 31 jours n'y est pas.
+    expect($feed)->toHaveCount(27)
+        ->and($texts)->toContain('Perso-01')
         ->and($texts)->toContain('Perso-25')
-        ->and($texts)->toContain('Perso-07')
-        ->and($texts)->not->toContain('Perso-06')
-        ->and($texts)->not->toContain('Perso-01');
+        ->and($texts)->toContain('Perso-29')
+        ->and($texts)->not->toContain('Perso-31');
 });
 
 // ─── Grille des lots ────────────────────────────────────────────────────────────────────────────
