@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
  *   jour passé (jusqu'à 7), revient au prévôt et au connétable (P1, P6). Un bilan ne s'efface jamais : il se remplace.
  * - Le serveur reçoit le JSON analysé PAR LE FRONTEND et le brut, VALIDE LA FORME (contrôleur), ne re-parse JAMAIS (décision de Greg, comme les
  *   mines). Brut et analyse sont conservés dans le payload chiffré, avec `parser_version` par section.
- * - La LECTURE ne sert jamais le brut ni l'auteur : l'auteur d'un bilan n'est jamais affiché (politique §6, `by_me` seulement). La coloration
+ * - La LECTURE ne sert jamais le brut ni l'auteur : l'auteur d'un bilan n'est jamais affiché aux joueurs (politique §6, `by_me` seulement ; l'administrateur le voit dans son journal, `DashboardJournal`, sans le bilan). La coloration
  *   rouge/verte est calculée à la lecture, en minuscules, à partir de la date d'ajout des entrées ; le différentiel du guet compare au dernier
  *   bilan antérieur de la ville et dit lequel.
  * - La saisie par un douanier remet son compteur d'inactivité à zéro (CustomsOfficers::recordReport) — seule action qui le fait.

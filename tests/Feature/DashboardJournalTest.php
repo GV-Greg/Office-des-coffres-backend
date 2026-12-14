@@ -3,6 +3,7 @@
 use App\Models\AnimActivityType;
 use App\Models\Character;
 use App\Models\CityInventorySnapshot;
+use App\Models\CustomsOfficer;
 use App\Models\LivestockBirth;
 use App\Models\Province;
 use App\Models\ProvinceFeedPrice;
@@ -215,6 +216,90 @@ test('une source qui dépasse 300 lignes dans la fenêtre est nommée « Journal
     'stocks de ville' => ['city_stocks', 'stock_snapshots', 'Stocks inscrits', 'Stocks inscrits : Arras par Scribe', 'Bourges'],
     'prix du bétail enregistrés' => ['feed_prices', 'feed_prices', 'Prix du bétail enregistrés', 'Prix du bétail enregistrés : Artois par Scribe', 'Berry'],
     'prix du bétail modifiés' => ['feed_changes', 'feed_price_changes', 'Prix du bétail modifiés', 'Prix du bétail modifiés : Artois par Scribe', 'Berry'],
+]);
+
+test('une table lue une seule fois (douaniers) garde la même limite : à 300 lignes rien n\'est tronqué, à 301 la plus anciennement créée disparaît', function () {
+    jrFreeze();
+    $admin = mandateAdmin();
+    $map = mandateMap();
+    $author = mandatePlayer($map['cityA'], ['pseudo' => 'Scribe']);
+    $row = fn (string $city, string $at) => [
+        'character_id' => $author->id, 'province_id' => $map['provinceA']->id, 'city_id' => $map[$city]->id,
+        'status' => CustomsOfficer::REJECTED, 'active' => null, 'created_at' => $at, 'updated_at' => $at,
+    ];
+
+    // La plus anciennement créée (lieu B), d'abord hors de la fenêtre ; puis 300 demandes dans la fenêtre (lieu A).
+    $oldest = DB::table('customs_officers')->insertGetId($row('cityB', Carbon::now()->subDays(40)->format('Y-m-d H:i:s')));
+    foreach (collect(range(1, DashboardJournal::SOURCE_LIMIT))->chunk(50) as $chunk) {
+        DB::table('customs_officers')->insert($chunk->map(fn (int $i) => $row('cityA', Carbon::now()->subMinutes($i)->format('Y-m-d H:i:s')))->all());
+    }
+
+    $response = jrGet($this, $admin);
+    expect($response->viewData('journalTruncated'))->not->toContain('customs_officers')
+        ->and(jrCount($response, 'Demande de douanier : Arras par Scribe'))->toBe(300);
+    $response->assertDontSee('Journal incomplet');
+
+    // Elle entre dans la fenêtre : 301 lignes, la table est tronquée et c'est elle qui disparaît.
+    DB::table('customs_officers')->where('id', $oldest)->update(['created_at' => Carbon::now()->subDays(2)->format('Y-m-d H:i:s')]);
+
+    $response = jrGet($this, $admin);
+    expect($response->viewData('journalTruncated'))->toContain('customs_officers')
+        ->and(jrCount($response, 'Demande de douanier : Arras par Scribe'))->toBe(300)
+        ->and(implode("\n", jrTexts($response)))->not->toContain('Bourges');
+    $response->assertSee('Journal incomplet : plus de 300 lignes pour « Douaniers » en 30 jours', false);
+});
+
+test('les mandats et les périodes de poste, lus une fois par table, gardent la limite : à 300 rien n\'est tronqué, à 301 le bandeau nomme la table et la plus anciennement créée disparaît', function (string $kind, string $key, string $label, string $recent, string $oldPlace) {
+    jrFreeze();
+    $admin = mandateAdmin();
+    $map = mandateMap();
+    $author = mandatePlayer($map['cityA'], ['pseudo' => 'Scribe']);
+    $stamp = fn (Carbon $at) => $at->format('Y-m-d H:i:s');
+    $far = $stamp(Carbon::now()->subDays(40));
+    $mandate = fn (string $letter, string $at) => [
+        'character_id' => $author->id, 'status' => 'rejected', 'declared_started_at' => '2026-01-01', 'started_at' => '2026-01-01',
+        'announcement_url' => 'https://exemple.test/annonce', 'created_at' => $at, 'updated_at' => $at,
+    ] + ($kind === 'mayor' ? ['city_id' => $map['city'.$letter]->id] : ['province_id' => $map['province'.$letter]->id]);
+
+    if ($kind === 'periods') {
+        // Deux mandats du conseil hors de la fenêtre (aucune ligne de mandat) : seules leurs périodes de poste parlent.
+        $office = DB::table('council_offices')->where('key', 'bailli')->value('id');
+        $mandates = ['A' => DB::table('council_mandates')->insertGetId($mandate('A', $far)), 'B' => DB::table('council_mandates')->insertGetId($mandate('B', $far))];
+        $table = 'council_office_periods';
+        $column = 'started_at';
+        $row = fn (string $letter, string $at) => [
+            'council_mandate_id' => $mandates[$letter], 'council_office_id' => $office, 'started_at' => $at,
+            'ended_at' => $stamp(Carbon::now()->addDays(60)), 'end_reason' => 'x', 'created_at' => $at, 'updated_at' => $at,
+        ];
+    } else {
+        $table = $kind === 'mayor' ? 'mayor_mandates' : 'council_mandates';
+        $column = 'created_at';
+        $row = $mandate;
+    }
+
+    // La plus anciennement créée (lieu B), d'abord hors de la fenêtre ; puis 300 lignes dans la fenêtre (lieu A).
+    $oldest = DB::table($table)->insertGetId($row('B', $far));
+    foreach (collect(range(1, DashboardJournal::SOURCE_LIMIT))->chunk(50) as $chunk) {
+        DB::table($table)->insert($chunk->map(fn (int $i) => $row('A', $stamp(Carbon::now()->subMinutes($i))))->all());
+    }
+
+    $response = jrGet($this, $admin);
+    expect($response->viewData('journalTruncated'))->not->toContain($key)
+        ->and(jrCount($response, $recent))->toBe(300);
+    $response->assertDontSee('Journal incomplet');
+
+    // Elle entre dans la fenêtre : 301 lignes, la table est tronquée et c'est elle qui disparaît.
+    DB::table($table)->where('id', $oldest)->update([$column => $stamp(Carbon::now()->subDays(2))]);
+
+    $response = jrGet($this, $admin);
+    expect($response->viewData('journalTruncated'))->toContain($key)
+        ->and(jrCount($response, $recent))->toBe(300)
+        ->and(implode("\n", jrTexts($response)))->not->toContain($oldPlace);
+    $response->assertSee('Journal incomplet : plus de 300 lignes pour « '.$label.' » en 30 jours', false);
+})->with([
+    'mandats de maire' => ['mayor', 'mandates', 'Mandats', 'Demande de mandat : Scribe (maire — Arras)', 'Bourges'],
+    'mandats du conseil' => ['council', 'mandates', 'Mandats', 'Demande de mandat : Scribe (conseiller — Artois)', 'Berry'],
+    'périodes de poste' => ['periods', 'office_periods', 'Postes du conseil', 'Poste pris : Scribe (Bailli — Artois)', 'Berry'],
 ]);
 
 // ─── B. Sources d'Économie ──────────────────────────────────────────────────────────────────────
@@ -452,7 +537,7 @@ test('un domaine ne montre que ses événements', function (string $domain, arra
     'animation' => ['animation', ['Activité créée : '], ['Nouveau compte', 'Personnage créé', 'Mandat approuvé', 'Naissance déclarée']],
 ]);
 
-test('la page porte les cinq liens du filtre, et seul celui du domaine en cours porte aria-current="true"', function (?string $current) {
+test('la page porte les six liens du filtre, et seul celui du domaine en cours porte aria-current="true"', function (?string $current) {
     jrFreeze();
     $admin = mandateAdmin();
 
@@ -461,7 +546,7 @@ test('la page porte les cinq liens du filtre, et seul celui du domaine en cours 
     expect(preg_match('/<nav[^>]*data-testid="journal-filter".*?<\/nav>/s', $html, $nav))->toBe(1);
     preg_match_all('/<a\s+href="([^"]*)"([^>]*)>\s*([^<]*?)\s*<\/a>/s', $nav[0], $links, PREG_SET_ORDER);
 
-    $expected = [[null, 'Tout'], ['accounts', 'Comptes'], ['mandates', 'Mandats'], ['economy', 'Économie'], ['animation', 'Animation']];
+    $expected = [[null, 'Tout'], ['accounts', 'Comptes'], ['mandates', 'Mandats'], ['economy', 'Économie'], ['animation', 'Animation'], ['security', 'Sécurité']];
     expect(array_column($links, 3))->toBe(array_column($expected, 1));
 
     foreach (array_column($expected, 0) as $i => $domain) {
@@ -471,7 +556,7 @@ test('la page porte les cinq liens du filtre, et seul celui du domaine en cours 
             : expect($href)->toContain('domain='.$domain);
         expect(str_contains($links[$i][2], 'aria-current="true"'))->toBe($domain === $current, "lien « {$links[$i][3]} »");
     }
-})->with([null, 'accounts', 'mandates', 'economy', 'animation']);
+})->with([null, 'accounts', 'mandates', 'economy', 'animation', 'security']);
 
 test('une valeur inconnue du filtre laisse « Tout » comme lien en cours', function () {
     jrFreeze();
@@ -507,8 +592,8 @@ test('les événements sont groupés par jour civil de Paris, du plus récent au
 test('le jour en cours est toujours présent, même vide ; un autre jour sans événement ne fait pas de bloc', function () {
     $now = jrFreeze();
     $admin = mandateAdmin();
-    // Le compte administrateur (seul événement) date de 5 jours : aujourd'hui n'a rien.
-    User::whereKey($admin->id)->update(['created_at' => $now->copy()->subDays(5)]);
+    // Le compte administrateur (créé et adresse confirmée) date de 5 jours : aujourd'hui n'a rien.
+    User::whereKey($admin->id)->update(['created_at' => $now->copy()->subDays(5), 'email_verified_at' => $now->copy()->subDays(5)]);
     Character::factory()->create(['pseudo' => 'Ancien', 'user_id' => $admin->id, 'city_id' => null, 'created_at' => $now->copy()->subDays(3)]);
 
     $response = jrGet($this, $admin);
@@ -527,7 +612,7 @@ test('le jour en cours est toujours présent, même vide ; un autre jour sans é
 test('le jour en cours est présent même quand le journal est entièrement vide', function () {
     $now = jrFreeze();
     $admin = mandateAdmin();
-    User::whereKey($admin->id)->update(['created_at' => $now->copy()->subDays(40)]);
+    User::whereKey($admin->id)->update(['created_at' => $now->copy()->subDays(40), 'email_verified_at' => $now->copy()->subDays(40)]);
 
     $response = jrGet($this, $admin);
     $days = $response->viewData('journalDays');
@@ -548,6 +633,8 @@ test('le message « Aucun événement aujourd\'hui. » n\'apparaît pas quand le
 test('dans la page, le jour en cours est ouvert, les autres fermés, et chaque titre dit le nombre d\'événements', function () {
     $now = jrFreeze();
     $admin = mandateAdmin();
+    // L'adresse de l'administrateur a été confirmée hors de la fenêtre : aujourd'hui ne porte que la création de son compte.
+    User::whereKey($admin->id)->update(['email_verified_at' => $now->copy()->subDays(40)]);
     foreach (['Premier', 'Second'] as $pseudo) {
         Character::factory()->create(['pseudo' => $pseudo, 'user_id' => $admin->id, 'city_id' => null, 'created_at' => $now->copy()->subDays(4)]);
     }
@@ -608,6 +695,36 @@ test('chaque ligne d\'Animation porte son badge « Sans compte » ou « Avec com
     $response->assertSee('Sans compte')->assertSee('Avec compte');
 });
 
+test('sans compte, chaque étape d\'une activité nomme l\'organisateur saisi : lancée, clôturée, tirée, clôturée sans tirage', function () {
+    jrFreeze();
+    $admin = mandateAdmin();
+    $map = mandateMap();
+    activateRewardsType();
+    $decode = AnimActivityType::where('key', 'decode')->firstOrFail();
+    $rewards = AnimActivityType::where('key', 'rewards')->firstOrFail();
+    $grid = fn (string $name, string $slug) => ['name' => $name, 'slug' => $slug, 'width' => 3, 'height' => 3, 'province_id' => $map['provinceA']->id, 'organizer_name' => 'Artifice', 'password' => 'un-bon-mot-de-passe'];
+
+    // Les dates des étapes sont posées en base : le journal ne lit qu'elles, et ce test ne juge que le texte de la ligne.
+    $activity = app(DecodeWorkflow::class)->createAnonymous($decode, ['name' => 'Coffre Anonyme', 'slug' => 'coffre-anonyme', 'organizer_name' => 'Artifice', 'password' => 'un-bon-mot-de-passe'], null);
+    $activity->forceFill(['launched_at' => now()->subHours(2), 'closed_at' => now()->subHour()])->save();
+    $drawn = app(RewardsGridWorkflow::class)->createAnonymous($rewards, $grid('Grille Tirée', 'grille-tiree'), null);
+    $drawn->forceFill(['drawn_at' => now()->subHours(2), 'closed_at' => now()->subHour()])->save();
+    $undrawn = app(RewardsGridWorkflow::class)->createAnonymous($rewards, $grid('Grille Vide', 'grille-vide'), null);
+    $undrawn->forceFill(['closed_at' => now()->subHour()])->save();
+
+    $response = jrGet($this, $admin);
+
+    foreach ([
+        'Activité lancée : « Coffre Anonyme » par Artifice',
+        'Activité clôturée : « Coffre Anonyme » par Artifice',
+        'Grille tirée : « Grille Tirée » par Artifice',
+        'Grille clôturée : « Grille Tirée » par Artifice',
+        'Grille clôturée sans tirage : « Grille Vide » par Artifice',
+    ] as $line) {
+        expect(jrEvent($response, $line)['badge'])->toBe('without_account');
+    }
+});
+
 test('la page n\'affiche aucun badge quand le journal n\'a aucune ligne d\'Animation', function () {
     jrFreeze();
     $admin = mandateAdmin();
@@ -643,11 +760,12 @@ test('une grille close sans tirage dit « sans tirage » ; close après un tirag
     $response = jrGet($this, $admin);
     $texts = jrTexts($response);
 
-    expect($texts)->toContain('Grille clôturée sans tirage : « Jamais Tirée »')
-        ->and($texts)->not->toContain('Grille clôturée : « Jamais Tirée »')
-        ->and($texts)->toContain('Grille clôturée : « Bien Tirée »')
-        ->and($texts)->not->toContain('Grille clôturée sans tirage : « Bien Tirée »')
-        ->and($texts)->toContain('Grille tirée : « Bien Tirée »')
-        ->and($texts)->not->toContain('Grille tirée : « Jamais Tirée »');
-    $response->assertSee('Grille clôturée sans tirage : « Jamais Tirée »', false);
+    // Chaque étape nomme l'organisateur, comme la ligne de création (décision de Greg, 14/12/2026).
+    expect($texts)->toContain('Grille clôturée sans tirage : « Jamais Tirée » par Sans tirage')
+        ->and($texts)->not->toContain('Grille clôturée : « Jamais Tirée » par Sans tirage')
+        ->and($texts)->toContain('Grille clôturée : « Bien Tirée » par Avec tirage')
+        ->and($texts)->not->toContain('Grille clôturée sans tirage : « Bien Tirée » par Avec tirage')
+        ->and($texts)->toContain('Grille tirée : « Bien Tirée » par Avec tirage')
+        ->and($texts)->not->toContain('Grille tirée : « Jamais Tirée » par Sans tirage');
+    $response->assertSee('Grille clôturée sans tirage : « Jamais Tirée » par Sans tirage', false);
 });

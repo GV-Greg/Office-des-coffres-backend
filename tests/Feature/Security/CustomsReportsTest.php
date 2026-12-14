@@ -16,7 +16,7 @@ use Laravel\Passport\Passport;
 
 /*
 | Bilans de défense (module Sécurité, PR 3-1, du 22/11/2026) : UN bilan par ville et par
-| jour du jeu, brut + analyse du frontend dans un payload chiffré, jamais re-parsé, auteur jamais affiché, coloration à la lecture.
+| jour du jeu, brut + analyse du frontend dans un payload chiffré, jamais re-parsé, auteur jamais affiché aux joueurs (l'administrateur le voit dans son journal, sans le bilan), coloration à la lecture.
 */
 
 function customsGuet(array $pseudos = ['Gregor.', 'Artifice', 'Emmie....'], ?int $declared = null): array

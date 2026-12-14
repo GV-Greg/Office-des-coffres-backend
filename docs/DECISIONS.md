@@ -551,3 +551,20 @@ taire, et les trois autres voies (panneau, profil web, purge) ne laissaient rien
 - Le point 1 du lot 3 du brief est **retiré** et la décision 2 du brief (§ 2) est remplacée par celle-ci. Aucun code, aucune migration. Les règles de correction (`canEditPrice`, grâce de 7 jours après la fin du mandat, `config/mandates.php`) ne changent pas.
 
 **Écart avec le brief** — Le brief demandait que le registre « fournisse les prix par date, pris dans la table » pour tout mandat. Pour un mandat passé, il ne le fait pas : c'est voulu. Pour savoir ce que valait un prix un jour donné, on lit la table (`GET provinces/{id}/mine-prices`), pas le bilan d'un mandat passé.
+
+---
+
+## Journal d'administration : qui, où, quand, jamais le contenu (14/12/2026)
+
+**Contexte** — Le journal du tableau de bord (« Activité récente », `App\Services\DashboardJournal`) ne montrait qu'une partie de ce qui se fait sur le site : rien de la Salle des gardes, ni refus ni révocation d'un mandat, ni poste du conseil. Pour mesurer l'utilisation du site, l'administrateur a besoin de voir toute action faite avec un compte. Mais la politique de confidentialité promet qu'aucune interface d'administration ne permet de consulter les inventaires, les listes ni les bilans.
+
+**Décision** (Greg, 14/12/2026, échange `journal-actions-economiques`, messages `16` à `27`) —
+- **Le journal montre toute action faite avec un compte qu'une colonne date, Salle des gardes comprise : qui, où, quand, jamais le contenu.** Ni inventaire, ni bilan, ni pseudo ou raison d'une liste, ni couleur d'une liste, ni montant d'un prix, ni motif ou message d'une décision.
+- **Colonnes permises** : dans chaque table, le journal ne lit que les colonnes de `DashboardJournal::COLUMNS` (identifiant, lieu, auteur, dates, statut ; pseudo d'un personnage, nom d'un lieu, clé d'un poste) et n'ouvre aucune table de `FORBIDDEN_TABLES`. `tests/Feature/Enforcement/DashboardJournalColumnsTest` écoute chaque requête du journal et échoue sur toute autre colonne. **Ajouter une colonne à `COLUMNS` est une décision sur ce que l'administrateur voit : elle se prend avec le texte de la politique**, jamais en passant.
+- **Aucune ligne sans auteur sûr** : quand une colonne ne désigne plus avec certitude qui a fait le geste (inventaire d'une ville après un changement de réglage), le journal se tait plutôt que de nommer quelqu'un d'autre. Un geste sans personnage (administration, tâche automatique) le dit en toutes lettres.
+- **Sécurité** : l'auteur d'un bilan ou d'une entrée de liste n'est **jamais montré aux joueurs** ; il est montré à l'administrateur, dans ce journal seulement. La ligne d'une entrée de liste ne dit pas de quelle liste il s'agit.
+- **Animation** : création, lancement, tirage et clôture d'une activité, avec son nom et son organisateur, avec ou sans compte. **Rien de ce qui se passe à l'intérieur** : les lignes « Coffre percé » et « Lot attribué » sont retirées (coffres, propositions et lots ne sont plus lus).
+- **Pas de table de journal** : le journal relit les tables existantes sur 30 jours. Ce que rien ne date (une entrée retirée d'une liste, une demande retirée, une réouverture) n'y figure pas ; l'ajouter demanderait une colonne, donc une décision.
+- **Le texte légal d'abord** : la politique (site des joueurs, §3, §4 et §6) dit ce que ce journal montre **avant** que le code qui le montre soit en ligne.
+
+**Conséquence technique** — Les tables liées (personnages, villes, provinces, postes) sont lues une fois pour tout le journal et réduites aux mêmes colonnes permises, sans relation chargée : le garde-fou juge le texte de chaque requête, quelle que soit la façon dont elle est construite.

@@ -9,6 +9,11 @@ use App\Console\Commands\CheckModuleData;
 | province ne sont lisibles que par leur propriétaire ou les titulaires du poste, via l'API. AUCUNE surface d'administration
 | (contrôleur, vue Blade, route admin) ne référence ces tables ni ces modèles : ce test échoue si l'une le fait. La promesse
 | faite aux joueurs cesse d'être une intention, elle devient une contrainte que la CI fait respecter.
+|
+| ⚠️ CE QUE CE TEST NE REGARDE PAS : `App\Services`. Le journal du tableau de bord (`DashboardJournal`) lit trois de ces tables
+| (inscriptions au Registre des stocks, inventaire d'une ville) pour dire QUI a fait une action, OÙ et QUAND, jamais le contenu
+| (politique, §6 « Journal d'administration »). Sa vérification est `DashboardJournalColumnsTest` : seules les colonnes permises
+| y sont lues, et les inventaires personnels ne le sont jamais.
 */
 
 const INVENTORY_TABLES = [
