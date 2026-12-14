@@ -9,6 +9,13 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-14] — Salle des gardes : prévôt et connétable, le jour même ou la veille
+
+### Changed
+- **Registre de douane** : le prévôt et le connétable saisissent ou corrigent un bilan pour le jour du jeu même ou la veille, pas plus loin (`CustomsAccess::BACKDATE_DAYS` passe de 7 à 1), pour corriger un relevé existant comme pour inscrire un jour manquant. `customs-access` annonce donc `earliest_day` = la veille. Le refus `report_date_out_of_range` le dit, en français et en anglais.
+- **Journal de la politique** : entrée `2026-12-14-prevot-connetable-la-veille`, non substantielle (aucun e-mail).
+- **Documentation du module Sécurité** (`docs/ARCHITECTURE.md`, commentaires de `CustomsProvinceOverview` et de `CustomsReportController::province`, titre d'un test) : la liste des habitants est servie par ville, aux seules villes que le rôle lit déjà ; tous les groupes sont fusionnés ; le retrait des visions ou des armées et groupes d'un bilan (`remove_sections`) est décrit. Aucun changement de comportement sur ces points.
+
 ## [2026-12-14] — Tableau de bord : toute action faite avec un compte, sans son contenu
 
 ### Added

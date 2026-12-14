@@ -20,7 +20,7 @@ return [
         'report_exists' => 'A report already exists for this town on that day: only its author (on the game day itself), the Constable and the Sergeant correct it.',
         'report_nothing_to_change' => 'This report already is as you describe it: nothing to change.',
         'report_date_not_allowed' => 'Only the Constable and the Sergeant enter a day other than the current game day.',
-        'report_date_out_of_range' => 'This date is not allowed: from :days game days back up to today, never in the future.',
+        'report_date_out_of_range' => 'This date is not allowed: the game day itself or the day before, never further back nor in the future.',
         'report_guet_required' => 'The watch paste is required for a first report.',
         'parser_outdated' => 'Your page is too old for this paste: reload the site.',
         'lists_not_readable' => 'The Office knows no role for this character that reads their province\'s red and green lists.',

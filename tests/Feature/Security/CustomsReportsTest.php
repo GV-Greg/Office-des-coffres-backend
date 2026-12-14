@@ -69,6 +69,14 @@ beforeEach(function () {
 
         return $character;
     };
+    // Un bilan d'un jour ancien : inscrit CE jour-là (le prévôt ne remonte plus au-delà de la veille depuis le 14/12/2026), puis retour au 10/05.
+    $this->recordOn = function (Character $actor, array $sections, string $day): CustomsReport {
+        atGameTime("$day 12:00");
+        $report = $this->reports->record($actor, $this->city, $sections)['report'];
+        atGameTime('2026-05-10 12:00');
+
+        return $report;
+    };
     atGameTime('2026-05-10 12:00');
 });
 
@@ -183,16 +191,35 @@ test('le capitaine saisit mais ne corrige pas le bilan d\'un autre', function ()
     expect(fn () => $this->reports->record(($this->seat)('capitaine'), $this->city, ['guet' => customsGuet(['Autre'])]))->toThrow(MandateRefusal::class);
 });
 
-test('un jour passé : prévôt et connétable seulement, jusqu\'à 7 jours du jeu, jamais le futur ; le douanier n\'a que le jour en cours', function () {
-    $prevot = ($this->seat)('prevot_des_marechaux');
+test('un jour passé : prévôt et connétable seulement, la veille et pas plus, jamais le futur ; le douanier n\'a que le jour en cours', function (string $office) {
+    $holder = ($this->seat)($office);
     $officer = ($this->officer)();
 
-    $past = $this->reports->record($prevot, $this->city, ['guet' => customsGuet()], '2026-05-03');
-    expect($past['report']->reported_on->toDateString())->toBe('2026-05-03');
+    $past = $this->reports->record($holder, $this->city, ['guet' => customsGuet()], '2026-05-09');
+    expect($past['report']->reported_on->toDateString())->toBe('2026-05-09')->and($past['mode'])->toBe('created');
 
-    expect(fn () => $this->reports->record($prevot, $this->city, ['guet' => customsGuet()], '2026-05-02'))->toThrow(MandateRefusal::class) // 8 jours
-        ->and(fn () => $this->reports->record($prevot, $this->city, ['guet' => customsGuet()], '2026-05-11'))->toThrow(MandateRefusal::class) // demain
+    expect(fn () => $this->reports->record($holder, $this->city, ['guet' => customsGuet()], '2026-05-08'))->toThrow(MandateRefusal::class, 'la veille') // l'avant-veille
+        ->and(fn () => $this->reports->record($holder, $this->city, ['guet' => customsGuet()], '2026-05-03'))->toThrow(MandateRefusal::class, 'la veille') // l'ancienne limite de 7 jours
+        ->and(fn () => $this->reports->record($holder, $this->city, ['guet' => customsGuet()], '2026-05-11'))->toThrow(MandateRefusal::class) // demain
         ->and(fn () => $this->reports->record($officer, $this->city, ['guet' => customsGuet()], '2026-05-09'))->toThrow(MandateRefusal::class);
+})->with(['prevot_des_marechaux', 'connetable']);
+
+test('le message du refus de date est celui validé par Greg (14/12/2026), au mot près, dans les deux langues', function () {
+    expect(__('security.api.report_date_out_of_range', [], 'fr'))->toBe('Cette date n\'est pas permise : le jour du jeu même ou la veille, jamais plus loin ni dans le futur.')
+        ->and(__('security.api.report_date_out_of_range', [], 'en'))->toBe('This date is not allowed: the game day itself or the day before, never further back nor in the future.');
+});
+
+test('corriger le relevé d\'un autre : la veille oui, l\'avant-veille non (la limite vaut pour corriger comme pour inscrire)', function () {
+    $prevot = ($this->seat)('prevot_des_marechaux');
+    $officer = ($this->officer)();
+    ($this->recordOn)($officer, ['guet' => customsGuet(['Avant'])], '2026-05-08');
+    ($this->recordOn)($officer, ['guet' => customsGuet(['Hier'])], '2026-05-09');
+
+    $corrected = $this->reports->record($prevot, $this->city, ['guet' => customsGuet(['Corrige'])], '2026-05-09');
+    expect($corrected['mode'])->toBe('corrected');
+
+    expect(fn () => $this->reports->record($prevot, $this->city, ['guet' => customsGuet(['Corrige'])], '2026-05-08'))->toThrow(MandateRefusal::class, 'la veille')
+        ->and(fn () => $this->reports->record($prevot, $this->city, [], '2026-05-08', ['visions']))->toThrow(MandateRefusal::class, 'la veille'); // retirer une section non plus
 });
 
 test('le jour du jeu bascule à 04:00 : avant, on saisit encore la veille', function () {
@@ -265,7 +292,7 @@ test('la coloration se calcule à la lecture, EN MINUSCULES, à partir de la dat
     $watchlist = app(CustomsWatchlist::class);
 
     // Bilan du 07/05, puis entrée ajoutée le 10/05, puis bilan du 10/05.
-    $old = $this->reports->record($prevot, $this->city, ['guet' => customsGuet(['GREGOR.', 'Artifice'])], '2026-05-07')['report'];
+    $old = ($this->recordOn)($prevot, ['guet' => customsGuet(['GREGOR.', 'Artifice'])], '2026-05-07');
     $watchlist->add($prevot, 'gregor.', 'red', 'brigandage');
     $watchlist->add($prevot, 'ARTIFICE', 'green', null);
     $today = $this->reports->record($prevot, $this->city, ['guet' => customsGuet(['Gregor.', 'artifice', 'Inconnu'])])['report'];
@@ -293,7 +320,7 @@ test('un pseudo retiré d\'une liste ne colore plus aucun bilan (retrait = suppr
 
 test('le différentiel du guet compare au DERNIER bilan antérieur de la ville et dit lequel', function () {
     $prevot = ($this->seat)('prevot_des_marechaux');
-    $this->reports->record($prevot, $this->city, ['guet' => customsGuet(['Reste', 'Part', 'Aussi'])], '2026-05-05');
+    ($this->recordOn)($prevot, ['guet' => customsGuet(['Reste', 'Part', 'Aussi'])], '2026-05-05');
     // Un jour sans guet (visions seules, saisies par correction) ne sert pas de point de comparaison.
     $today = $this->reports->record($prevot, $this->city, ['guet' => customsGuet(['reste', 'Arrive'])])['report'];
 
@@ -322,7 +349,7 @@ test('les visions : singles et groupes colorés, jours ignorés comptés', funct
 test('les jours qui ont un bilan sont listés du plus récent au plus ancien', function () {
     $prevot = ($this->seat)('prevot_des_marechaux');
     foreach (['2026-05-05', '2026-05-10', '2026-05-08'] as $day) {
-        $this->reports->record($prevot, $this->city, ['guet' => customsGuet()], $day);
+        ($this->recordOn)($prevot, ['guet' => customsGuet()], $day);
     }
 
     expect($this->reports->days($this->city))->toBe(['2026-05-10', '2026-05-08', '2026-05-05']);

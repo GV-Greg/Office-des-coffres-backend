@@ -232,4 +232,15 @@ return [
         'substantial' => false,
         'decided_by' => 'Greg',
     ],
+    // Salle des gardes (§6) : le prévôt et le connétable ne remontent plus qu'à la veille. NON substantielle (décision de Greg, 14/12/2026) :
+    // un accès réduit, aucune donnée nouvelle ; la commande refuse de l'envoyer.
+    '2026-12-14-prevot-connetable-la-veille' => [
+        'date' => '2026-12-14',
+        'summary' => [
+            'fr' => "Dans la Salle des gardes, le prévôt et le connétable ne saisissent ou ne corrigent plus un bilan que pour le jour du jeu même ou la veille, jamais plus loin (jusqu'ici : un jour passé, sans précision).",
+            'en' => 'In the Guardroom, the Constable and the Sergeant now enter or correct a report only for the game day itself or the day before, never further back (until now: a past day, with no further detail).',
+        ],
+        'substantial' => false,
+        'decided_by' => 'Greg',
+    ],
 ];
