@@ -1,7 +1,7 @@
 # Architecture technique — Backend (Laravel 13)
 
 > Référence structurelle chargée automatiquement (voir `CLAUDE.md` racine). Mise à jour :
-> 13/12/2026. Vérifier le code avant de citer un détail précis si ce fichier date de plus de
+> 14/12/2026. Vérifier le code avant de citer un détail précis si ce fichier date de plus de
 > quelques semaines.
 
 Laravel 13 (PHP 8.4) + Passport (OAuth2) + Spatie Permission + MariaDB 11.4.13. Hébergement
@@ -123,7 +123,7 @@ dans `deploy.yml`.
 - `Api\CharacterController` — `store`, `index`, `update` (changement de ville → `is_validated = false`).
 - `Api\MapController` — arbre complet, **cache `MapTree`** (store par défaut, TTL 7j, clé empreintée). ⚠️ Survit au déploiement : `cache:clear` si migration. Vidé par `FlushesMapTree` sur Kingdom/Province/City.
 - `Api\MandateController` / `Web\MandateAdminController` — voir « Mandats ».
-- `Web\DashboardController` — personnages paginés, `toggleValidation`, `users` (recherche email OU pseudo), `destroyUser`.
+- `Web\DashboardController` — tableau de bord (compteurs, alertes, journal : voir « Journal du tableau de bord »), personnages paginés, `toggleValidation`, `users` (recherche email OU pseudo), `destroyUser`.
 
 ## Middleware & rôles
 
@@ -170,6 +170,20 @@ Fond `slate-800`, logo PNG du **site des joueurs**, carte claire liseré orange,
 ## Gestion des utilisateurs (admin)
 
 `DashboardController` + `users.blade.php`. Liste paginée (14), recherche email OU pseudo. Hard delete (pas de soft delete). Pas d'édition, pas de reset password admin, pas de gestion de rôles. Tests : `DashboardTest`.
+
+## Journal du tableau de bord (14/12/2026)
+
+Bloc « Activité récente » de `/dashboard`. **Aucune table de journal** : `App\Services\DashboardJournal` relit les tables existantes à chaque affichage, source par source, sur les **30 derniers jours** (`DAYS`, constante). Un changement n'y figure que si une colonne en garde la date : la **réouverture** d'une activité d'Animation (elle efface `closed_at`, donc aussi la ligne « clôturée » d'avant) et la **cause** d'une clôture (organisateur, administrateur ou 30 jours d'inactivité) n'y sont pas ; les ajouter demanderait une colonne.
+
+- **Domaines** (`?domain=accounts|mandates|economy|animation`, absent ou inconnu = tout) : seules les sources du domaine demandé sont interrogées.
+- **Sources d'Économie** : relevés de mines ; prix des mines créés, et **corrigés** (`updated_at` strictement postérieur à la création) ; inscriptions au Registre des stocks, province et ville (une ligne par inscription, datée de sa création et non du jour visé ; celle qui en remplace une autre dit « remplacés ») ; naissances déclarées, et retirées (`withdrawn_at`, `withdrawn_by_character_id`) ; prix du bétail enregistrés, et modifiés (même règle que les mines). `updated_at` étant écrasé, seule la **dernière** correction d'un prix est datable.
+- 🔴 **Le contenu chiffré (`payload`) d'une inscription de stock ou d'une naissance n'est jamais sélectionné** : le journal dit le fait, le lieu et l'auteur. **Aucune source du module Sécurité.**
+- **Animation** : chaque ligne porte un badge « Avec compte » / « Sans compte » ; une grille close avec `drawn_at` nul dit « clôturée sans tirage ».
+- **Limite de sécurité** : 300 lignes par source (`SOURCE_LIMIT`), les plus récentes (par table lue : les mandats et les stocks, qui en lisent deux, peuvent en montrer 600) ; une source qui l'atteint est nommée dans un bandeau « Journal incomplet ».
+- **Affichage** : un bloc `<details>` par jour civil de Paris, le jour en cours toujours présent et ouvert (même vide), les autres fermés ; l'heure de chaque ligne en heure de Paris. Page en français seulement.
+- Limites connues, déjà là avant : « Lot attribué » est daté par `updated_at` du lot (un « remis » plus tardif redate la ligne) ; un coffre percé d'une activité sans compte disparaît du journal à sa clôture (propositions effacées).
+
+Aucune route, migration ni configuration. Tests : `DashboardSpecificTest`, `DashboardJournalTest`, `DashboardJournalMinePricesTest`.
 
 ## Mot de passe oublié (24/11/2026)
 

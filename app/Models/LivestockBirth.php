@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Casts\EncryptedModuleData;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Une naissance inscrite au Livre. `payload` chiffré par MODULE_DATA_KEY (espèce, nombre, nourriture, quantité prise et
@@ -20,5 +21,31 @@ class LivestockBirth extends Model
             'payload' => EncryptedModuleData::class.':array',
             'withdrawn_at' => 'datetime',
         ];
+    }
+
+    /** @return BelongsTo<Province, $this> */
+    public function province(): BelongsTo
+    {
+        return $this->belongsTo(Province::class);
+    }
+
+    /**
+     * Qui l'a inscrite, NULL une fois son personnage supprimé (catégorie C). Jamais servi à un joueur.
+     *
+     * @return BelongsTo<Character, $this>
+     */
+    public function character(): BelongsTo
+    {
+        return $this->belongsTo(Character::class);
+    }
+
+    /**
+     * Qui l'a retirée.
+     *
+     * @return BelongsTo<Character, $this>
+     */
+    public function withdrawnBy(): BelongsTo
+    {
+        return $this->belongsTo(Character::class, 'withdrawn_by_character_id');
     }
 }
