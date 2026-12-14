@@ -107,10 +107,11 @@ test('une demande de douanier non validée ne donne aucun accès', function () {
     expect($this->access->for($applicant))->toBeNull();
 });
 
-test('seuls le prévôt et le connétable saisissent jusqu\'à 7 jours du jeu en arrière', function () {
+test('seuls le prévôt et le connétable saisissent la veille, pas plus loin', function () {
     $prevot = $this->access->for(($this->seat)('prevot_des_marechaux'));
     $captain = $this->access->for(($this->seat)('capitaine'));
 
-    expect($this->access->earliestDay($prevot))->toBe('2026-05-03')
+    expect(CustomsAccess::BACKDATE_DAYS)->toBe(1)
+        ->and($this->access->earliestDay($prevot))->toBe('2026-05-09')
         ->and($this->access->earliestDay($captain))->toBe('2026-05-10');
 });

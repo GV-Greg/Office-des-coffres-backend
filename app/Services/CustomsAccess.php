@@ -14,7 +14,7 @@ use Illuminate\Support\Collection;
  * qui dit qui lit et qui écrit quoi ; les services (CustomsReports, CustomsWatchlist) et les contrôleurs le consultent, le frontend ne le recode pas.
  *
  * | Rôle (maintenant, dans la province) | Bilans                      | Listes                                                  |
- * | Prévôt, connétable                  | lecture + saisie + correction | lecture + écriture                                   |
+ * | Prévôt, connétable                  | lecture + saisie + correction (le jour même ou la veille) | lecture + écriture       |
  * | Capitaine                           | lecture + saisie             | lecture + écriture                                      |
  * | Maire                               | sa ville (toute la province s'il est aussi douanier) | lecture ; écriture SEULEMENT sans trio connu |
  * | Douanier validé                     | lecture + saisie, toute la province | lecture ; écriture SEULEMENT sans trio connu    |
@@ -28,8 +28,11 @@ use Illuminate\Support\Collection;
  */
 class CustomsAccess
 {
-    /** Jours du jeu en arrière que le prévôt et le connétable peuvent saisir ou corriger (Greg, 22/11/2026, P6). */
-    public const BACKDATE_DAYS = 7;
+    /**
+     * Jours du jeu en arrière que le prévôt et le connétable peuvent saisir ou corriger : la veille, pas plus, pour corriger un relevé
+     * existant comme pour inscrire un jour manquant (Greg, 13/12/2026 ; 7 jours du 22/11 au 14/12/2026).
+     */
+    public const BACKDATE_DAYS = 1;
 
     private const PRIMARY = ['prevot_des_marechaux', 'connetable'];
 
@@ -114,7 +117,7 @@ class CustomsAccess
         return $this->readableCities($access)->contains('id', $city->id);
     }
 
-    /** Jours du jeu où ce rôle peut saisir : aujourd'hui seulement, sauf prévôt et connétable (jusqu'à 7 jours en arrière). */
+    /** Jours du jeu où ce rôle peut saisir : aujourd'hui seulement, sauf prévôt et connétable (aujourd'hui ou la veille). */
     public function earliestDay(array $access): string
     {
         return $access['correct_reports'] ? MandateCalendar::shiftGameDay(MandateCalendar::today(), -self::BACKDATE_DAYS) : MandateCalendar::today();

@@ -21,7 +21,7 @@ return [
         'report_exists' => 'Un bilan existe déjà pour cette ville ce jour-là : seuls son auteur (le jour du jeu même), le prévôt et le connétable le corrigent.',
         'report_nothing_to_change' => 'Ce relevé est déjà tel que vous le décrivez : rien à changer.',
         'report_date_not_allowed' => 'Seuls le prévôt et le connétable saisissent un autre jour que le jour du jeu en cours.',
-        'report_date_out_of_range' => 'Cette date n\'est pas permise : de :days jours du jeu en arrière jusqu\'à aujourd\'hui, jamais dans le futur.',
+        'report_date_out_of_range' => 'Cette date n\'est pas permise : le jour du jeu même ou la veille, jamais plus loin ni dans le futur.',
         'report_guet_required' => 'Le collage du guet est obligatoire pour un premier bilan.',
         'parser_outdated' => 'Votre page est trop ancienne pour ce collage : rechargez le site.',
         'lists_not_readable' => 'L\'Office ne connaît à ce personnage aucun rôle qui lise les listes rouge et verte de sa province.',

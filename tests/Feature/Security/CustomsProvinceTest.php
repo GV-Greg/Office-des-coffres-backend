@@ -311,7 +311,7 @@ test('les jours à naviguer : ceux qui ont un bilan dans une ville lisible, du p
 
 // ─── Ce qui ne sort jamais, et ce qui n'est jamais écrit ────────────────
 
-test('jamais le brut, jamais l\'auteur, jamais la liste complète des habitants', function () {
+test('jamais le brut, jamais l\'auteur, jamais la raison d\'une entrée de liste', function () {
     $prevot = ($this->seed)();
     Passport::actingAs($prevot->user);
 

@@ -65,9 +65,9 @@ class CustomsReportController extends Controller
     }
 
     /**
-     * Vue d'ensemble de la province (PR 5, maquette validée le 23/11/2026) : couverture par ville et, fusionnés, les pseudos marqués, les groupes à surveiller et
-     * les armées, chaque ligne datée de son jour de bilan. LECTURE SEULE, aucun droit nouveau : seules les villes que le rôle lit déjà y figurent, et la vue
-     * n'a de sens qu'à partir de DEUX villes lisibles (un maire simple a le Registre pour sa ville) — sinon 403, comme un rôle qui ne lit rien.
+     * Vue d'ensemble de la province (PR 5, maquette validée le 23/11/2026) : couverture et liste des habitants par ville et, fusionnés, les pseudos marqués, tous les
+     * groupes et les armées, chaque ligne datée de son jour de bilan. LECTURE SEULE, aucun droit nouveau : seules les villes que le rôle lit déjà y figurent, et la
+     * vue n'a de sens qu'à partir de DEUX villes lisibles (un maire simple a le Registre pour sa ville) — sinon 403, comme un rôle qui ne lit rien.
      */
     public function province(Request $request, int $character): JsonResponse
     {

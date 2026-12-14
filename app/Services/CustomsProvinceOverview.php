@@ -14,11 +14,12 @@ use Illuminate\Support\Collection;
  *
  * Fusion des DERNIÈRES inscriptions de chaque ville, **chaque ligne datée de son jour de bilan**, **jamais de différentiel entre villes** (décision de
  * Greg, 21/11/2026) : une ville a pu envoyer le guet hier et les armées il y a quatre jours, chaque ligne dit donc le jour du bilan le plus récent QUI
- * CONTIENT sa section. Aucune limite d'âge (Q2 : la vue ne cache rien, elle montre que c'est vieux). On ne fusionne PAS les listes d'habitants :
- * seulement ce qui compte pour la sécurité — marques des listes, groupes à surveiller, armées — et, par ville, la couverture et les arrivées et départs.
+ * CONTIENT sa section. Aucune limite d'âge (Q2 : la vue ne cache rien, elle montre que c'est vieux). Les listes d'habitants ne sont PAS fusionnées d'une
+ * ville à l'autre : le sont les marques des listes, tous les groupes (avec leur indicateur « à surveiller ») et les armées. Par ville, la couverture, la liste
+ * des habitants (Greg, 24/11/2026) et les arrivées et départs.
  *
- * Agrégé côté SERVEUR (minimisation) : jamais les listes complètes d'habitants de toutes les villes dans le navigateur, jamais le brut, jamais l'auteur.
- * La coloration vient de `CustomsReports::present`, à la date de CHAQUE bilan (comme dans le Registre).
+ * Agrégé côté SERVEUR (minimisation) : la liste des habitants (pseudo, noblesse, couleur) n'est servie que pour les villes que le rôle lit déjà ; jamais le
+ * brut, la réputation ni l'auteur. La coloration vient de `CustomsReports::present`, à la date de CHAQUE bilan (comme dans le Registre).
  */
 class CustomsProvinceOverview
 {

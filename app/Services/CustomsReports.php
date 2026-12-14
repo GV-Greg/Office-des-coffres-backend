@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
  *
  * - UN bilan par ville et par jour du jeu, tenu PAR LA BASE (`active`). Un douanier qui arrive sur une ville déjà saisie voit le bilan et n'en
  *   saisit pas un second (Q5). Le MÊME auteur COMPLÈTE et CORRIGE le sien le même jour (24/11/2026) ; remplacer le bilan d'un autre, ou saisir un
- *   jour passé (jusqu'à 7), revient au prévôt et au connétable (P1, P6). Un bilan ne s'efface jamais : il se remplace.
+ *   jour passé (la veille, pas plus : 14/12/2026), revient au prévôt et au connétable (P1, P6). Un bilan ne s'efface jamais : il se remplace.
  * - Le serveur reçoit le JSON analysé PAR LE FRONTEND et le brut, VALIDE LA FORME (contrôleur), ne re-parse JAMAIS (décision de Greg, comme les
  *   mines). Brut et analyse sont conservés dans le payload chiffré, avec `parser_version` par section.
  * - La LECTURE ne sert jamais le brut ni l'auteur : l'auteur d'un bilan n'est jamais affiché aux joueurs (politique §6, `by_me` seulement ; l'administrateur le voit dans son journal, `DashboardJournal`, sans le bilan). La coloration
@@ -64,7 +64,7 @@ class CustomsReports
                 throw MandateRefusal::make('date', 'security.api.report_date_not_allowed');
             }
             if ($day > $today || $day < $this->access->earliestDay($access)) {
-                throw MandateRefusal::make('date', 'security.api.report_date_out_of_range', ['days' => CustomsAccess::BACKDATE_DAYS]);
+                throw MandateRefusal::make('date', 'security.api.report_date_out_of_range');
             }
         }
 
