@@ -219,4 +219,17 @@ return [
         'substantial' => false,
         'decided_by' => 'Greg',
     ],
+    // Journal d'administration (§3, §4, §6). NON substantielle (décision de Greg, 14/12/2026) : le texte dit ce que l'administrateur
+    // voit (qui, où, quand, jamais le contenu) et rattrape les lignes déjà en production depuis le premier lot du journal. « Statistiques
+    // agrégées » sort du §4 parce que le journal mesure l'utilisation, compte par compte. Le texte passe AVANT le code ; la commande
+    // refuse de l'envoyer.
+    '2026-12-14-journal-d-administration' => [
+        'date' => '2026-12-14',
+        'summary' => [
+            'fr' => "La politique décrit le journal d'administration : pour mesurer l'utilisation du site, l'administrateur voit qui a fait une action avec un compte, où et quand, sans jamais en voir le contenu (inventaires, bilans, listes, naissances). Ce texte décrit aussi des lignes que le journal montrait déjà, comme une inscription au Registre des stocks ou une naissance déclarée. La mention des « statistiques agrégées » est retirée de la section 4 : l'utilisation du site est mesurée par ce journal, qui nomme l'auteur de chaque action. Les données personnelles ne servent toujours à aucune fin commerciale, publicitaire ou de profilage.",
+            'en' => 'The policy now describes the administration log: to measure how the site is used, the site administrator sees who performed an action with an account, where and when, without ever seeing its content (inventories, reports, lists, births). This text also covers lines the log already showed, such as a record in the Stock Register or a declared birth. The mention of "aggregate statistics" is removed from section 4: the use of the site is measured through this log, which names the author of each action. Personal data is still not used for any commercial, advertising or profiling purpose.',
+        ],
+        'substantial' => false,
+        'decided_by' => 'Greg',
+    ],
 ];

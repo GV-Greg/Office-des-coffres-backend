@@ -337,7 +337,7 @@ test('le fil montre un relevé de mine et une mise à jour de prix', function ()
     feedEvent($feed, 'Prix mines mis à jour : Artois par Mineur');
 });
 
-test('le fil montre une activité Décode créée, lancée, un coffre percé et une activité clôturée', function () {
+test('le fil montre une activité Décode créée, lancée et clôturée, jamais ce qui se passe à l\'intérieur (coffre percé, nom de qui l\'a percé)', function () {
     $admin = mandateAdmin();
     $map = mandateMap();
     $type = AnimActivityType::where('key', 'decode')->firstOrFail();
@@ -353,8 +353,11 @@ test('le fil montre une activité Décode créée, lancée, un coffre percé et 
 
     feedEvent($feed, 'Activité créée : « Coffre du Fil » par '.$orga->pseudo);
     feedEvent($feed, 'Activité lancée : « Coffre du Fil »');
-    feedEvent($feed, 'Coffre percé : « Coffre du Fil » par Aldric');
     feedEvent($feed, 'Activité clôturée : « Coffre du Fil »');
+
+    $texts = $feed->pluck('text')->implode("\n");
+    expect($texts)->not->toContain('Coffre percé')
+        ->and($texts)->not->toContain('Aldric');
 });
 
 test('le fil est trié du plus récent au plus ancien, toutes sources mêlées', function () {
@@ -376,7 +379,7 @@ test('le fil est trié du plus récent au plus ancien, toutes sources mêlées',
 
     $position = fn (string $fragment) => $feed->search(fn ($e) => str_contains($e['text'], $fragment));
     expect($position('Relevé mines'))->toBeLessThan($position('Personnage créé : Milieu'))
-        ->and($position('Personnage créé : Milieu'))->toBeLessThan($position('ancien@test.com'));
+        ->and($position('Personnage créé : Milieu'))->toBeLessThan($position('Nouveau compte : ancien@test.com'));
 });
 
 test('le fil garde tous les événements des 30 derniers jours, sans plafond de 20 lignes, et rien de plus ancien', function () {
@@ -395,8 +398,8 @@ test('le fil garde tous les événements des 30 derniers jours, sans plafond de 
     $feed = dashboardFeed($this, $admin);
     $texts = $feed->pluck('text')->implode("\n");
 
-    // 26 personnages dans la fenêtre + le compte administrateur ; celui de 31 jours n'y est pas.
-    expect($feed)->toHaveCount(27)
+    // 26 personnages dans la fenêtre + le compte administrateur (créé, adresse confirmée) ; celui de 31 jours n'y est pas.
+    expect($feed)->toHaveCount(28)
         ->and($texts)->toContain('Perso-01')
         ->and($texts)->toContain('Perso-25')
         ->and($texts)->toContain('Perso-29')
@@ -444,7 +447,7 @@ test('une grille close ne compte plus dans la cellule Animation', function () {
     expect($response->viewData('counts')['animation']['grids'])->toBe(0);
 });
 
-test('le fil d\'activité affiche la création, le tirage, l\'attribution et la clôture d\'une grille', function () {
+test('le fil d\'activité affiche la création, le tirage et la clôture d\'une grille, jamais un lot ni le nom de qui l\'a reçu', function () {
     $admin = mandateAdmin();
     [$workflow, $orga, $grid, $lot] = dashboardDrawnGrid('Grille des Fêtes');
     $workflow->close($orga, $grid);
@@ -454,7 +457,9 @@ test('le fil d\'activité affiche la création, le tirage, l\'attribution et la 
         ->assertSee('Grille créée : « Grille des Fêtes » par '.$orga->pseudo, false)
         ->assertSee('Grille tirée : « Grille des Fêtes »', false)
         ->assertSee('Grille clôturée : « Grille des Fêtes »', false)
-        ->assertSee($lot->name.' → Gagnant-Test', false);
+        ->assertDontSee('Lot attribué')
+        ->assertDontSee('Gagnant-Test')
+        ->assertDontSee($lot->name.' →', false);
 });
 
 test('l\'alerte d\'inactivité couvre aussi les grilles des lots', function () {

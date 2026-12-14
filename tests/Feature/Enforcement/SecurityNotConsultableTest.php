@@ -13,6 +13,11 @@
 |
 | Hors périmètre, volontairement : `customs_officers` (statut de douanier) a sa propre page d'administration `/customs`, niveau 3 de la
 | validation — elle ne montre que les douaniers, jamais une liste ni un bilan.
+|
+| ⚠️ CE QUE CE TEST NE REGARDE PAS : `App\Services`. Depuis le 14/12/2026, le journal du tableau de bord (`DashboardJournal`) lit ces deux
+| tables pour dire QU'un bilan a été saisi ou QU'une entrée a été ajoutée à une liste, où, quand et par qui (politique, §6 « Journal
+| d'administration ») : jamais le bilan, le pseudo cité, la raison ni la couleur de la liste. Sa vérification est
+| `DashboardJournalColumnsTest`, qui écoute chaque requête du journal et refuse toute colonne hors de la liste permise.
 */
 
 const SECURITY_TABLES = ['customs_watchlist_entries', 'customs_reports'];

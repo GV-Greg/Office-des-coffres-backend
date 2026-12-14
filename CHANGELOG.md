@@ -9,6 +9,28 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-14] — Tableau de bord : toute action faite avec un compte, sans son contenu
+
+### Added
+- **Journal du tableau de bord** : domaine **Sécurité** (bilan de défense saisi, complété ou corrigé ; entrée ajoutée à une liste, sans dire laquelle ; demande de douanier, douanier validé, refusé, révoqué ; réglage des douaniers), adresse confirmée, mandat refusé et révoqué, poste du conseil déclaré, pris et quitté, relevé de mines remplacé, inventaire d'une ville enregistré (seulement quand son auteur est sûr). Chaque ligne dit qui, où et quand, jamais le contenu.
+- **Colonnes permises** : `DashboardJournal::COLUMNS` liste, par table sensible, les seules colonnes que le journal lit ; `FORBIDDEN_TABLES`, les tables qu'il n'ouvre jamais. Les tables liées (auteur, lieu, poste) sont réduites au pseudo ou au nom. `DashboardJournalColumnsTest` écoute chaque requête du journal et échoue sur toute autre colonne.
+- **Journal de la politique** : entrée `2026-12-14-journal-d-administration`, non substantielle (aucun e-mail).
+
+### Changed
+- Une demande de mandat garde sa ligne une fois traitée.
+- **Animation** : les lignes « lancée », « tirée », « clôturée » et « clôturée sans tirage » nomment l'organisateur, comme la ligne de création.
+- **Moins de requêtes** : les mandats, les périodes de poste et les douaniers sont lus une fois par table ; les personnages, les villes, les provinces et les postes cités sont lus une fois pour tout le journal, sans relation chargée. Mesuré sur la base d'essai : 102 requêtes avant, 66 après, pour la page entière.
+- `docs/DECISIONS.md` : « Journal d'administration : qui, où, quand, jamais le contenu ».
+
+### Removed
+- **Animation** : les lignes « Coffre percé » et « Lot attribué » sortent du journal, qui ne montre plus que la création, le lancement, le tirage et la clôture d'une activité.
+
+### Tests
+- `Enforcement/DashboardJournalColumnsTest` ; `DashboardJournalTest` et `DashboardSpecificTest` adaptés ; en-têtes d'`InventoryNotConsultableTest` et de `SecurityNotConsultableTest` : ils ne regardent pas `App\Services`.
+
+### Déploiement
+- Ni migration, ni route, ni configuration, ni paquet : rien à lancer en SSH. **À fusionner après la PR du frontend qui porte le texte de la politique.**
+
 ## [2026-12-14] — Tableau de bord : journal complété, filtre par domaine, un bloc par jour
 
 ### Added
