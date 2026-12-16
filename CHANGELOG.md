@@ -9,6 +9,15 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-17] — Paquets : correctifs de Symfony et de Vite
+
+### Security
+- **Symfony 8.1.15** : `http-foundation`, `http-kernel`, `mailer`, `mime`, `psr-http-message-bridge` et `routing`. Correctifs seulement, dans la même série ; `composer.json` inchangé.
+- **Vite 6.4.6** (construction des ressources, jamais en production) ; `package.json` inchangé.
+
+### Déploiement
+- 🔴 En SSH, une fois le déploiement terminé : `composer install --no-dev`. Le dossier `vendor/` n'est jamais envoyé : sans cette commande, la production garde les anciens paquets. Ni migration, ni route, ni configuration.
+
 ## [2026-12-16] — Bilan des stocks : les Réserves
 
 ### Added
