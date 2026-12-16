@@ -30,7 +30,7 @@ afterEach(fn () => Carbon::setTestNow());
 
 /** Colonnes de CONTENU : aucune ne doit jamais entrer dans `COLUMNS`, quelle que soit la table. */
 const JOURNAL_CONTENT_COLUMNS = [
-    'payload', 'data', 'inventory', 'colour', 'note', 'decision_message', 'decision_reason', 'announcement_url', 'end_reason',
+    'payload', 'data', 'inventory', 'reserves', 'colour', 'note', 'decision_message', 'decision_reason', 'announcement_url', 'end_reason',
     'customs_inactivity_days', 'hourly_rate', 'species', 'combination', 'code', 'player', 'character_name', 'description',
     'closing_snapshot', 'password', 'password_hash', 'remember_token', 'pending_email', 'organizer_email', 'creator_ip_hash',
 ];
@@ -159,6 +159,8 @@ test('contrôle positif : le détecteur voit un `*`, une colonne de contenu et u
         ->and(journalOffences('select "customs_reports"."payload" from "customs_reports"'))->toBe(['customs_reports : colonne « payload » lue'])
         ->and(journalOffences('select "id" from "anim_rewards_lists"'))->toBe(['anim_rewards_lists : table interdite au journal'])
         ->and(journalOffences('select "id" from "character_inventory_settings"'))->toBe(['character_inventory_settings : table interdite au journal'])
+        ->and(journalOffences('select "id" from "province_inventory_reserves"'))->toBe(['province_inventory_reserves : table interdite au journal'])
+        ->and(journalOffences('select "id", "reserves" from "province_inventory_snapshots"'))->toBe(['province_inventory_snapshots : colonne « reserves » lue'])
         ->and(journalOffences('select "id", "city_id", "character_id", "created_at", "replaced_by_id" from "customs_reports"'))->toBe([])
         // Une table liée lue en entier (auteur, lieu, poste) est vue aussi : le journal n'en tire que le pseudo ou le nom.
         ->and(journalOffences('select * from "characters" where "characters"."id" in (1)'))->toBe(['characters : colonne « * » lue'])

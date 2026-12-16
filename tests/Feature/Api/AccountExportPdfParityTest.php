@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\CharacterInventoryReserve;
 use App\Models\CharacterInventorySettings;
 use App\Models\CustomsReport;
 use App\Models\CustomsWatchlistEntry;
@@ -79,6 +80,10 @@ function completeExportAccount(): array
         ],
         'inventory' => "Texte_inventaire_ligne1\nTexte_inventaire_ligne2",
         'inventory_saved_at' => '2026-05-04 15:00:00',
+    ]);
+    CharacterInventoryReserve::create([
+        'character_id' => $mayorChar->id,
+        'payload' => ['name' => 'Reserve_secrete_unique', 'items' => [['name' => 'Pain_reserve_unique', 'quantity' => 12]]],
     ]);
 
     $user = $user->fresh();
@@ -240,7 +245,7 @@ test('le détail n\'est plus imprimé : ni postes, ni douane, ni inventaire, ni 
     foreach ([
         'message-maire-temoin', 'motif-maire-temoin', 'message-conseil-temoin', 'motif-conseil-temoin', 'forum.example',
         'Cible_secrete_unique', 'Raison_secrete_unique', 'Villageois_secret_unique',
-        'Texte_inventaire_ligne1', 'Armes_fr_unique', 'Weapons_en_unique', 'Epee_unique', 'Objet_masque_unique',
+        'Texte_inventaire_ligne1', 'Armes_fr_unique', 'Weapons_en_unique', 'Epee_unique', 'Objet_masque_unique', 'Reserve_secrete_unique', 'Pain_reserve_unique',
         'note-interne-temoin', 'jeton-de-memoire-temoin', $user->password,
         'Commissaire', 'Poste demandé', 'Inactivité', 'Liste rouge',
     ] as $detail) {
@@ -297,7 +302,7 @@ test('les trois explications de fin figurent dans les deux langues du PDF, et le
     // « modules publics ») : le JSON n'a pas changé d'un octet par la source unique.
     expect($data['not_included'])->toBe([
         'browser_storage' => 'Vos préférences (thème, langue, consentement) et vos saisies dans les modules accessibles sans compte (Bilan des mines, Guet) sont conservées dans votre navigateur uniquement — elles ne sont pas transmises à nos serveurs et n\'apparaissent donc pas ici. / Your preferences (theme, language, consent) and your entries in the modules available without an account (Mine Balance, Watch) are stored in your browser only — they are not sent to our servers and therefore do not appear here.',
-        'shared_data' => 'Les réglages et l\'inventaire de la ville ou de la province que vous gérez (maire, commissaire au commerce), ainsi que les naissances et les prix de la nourriture du Livre des naissances, appartiennent à la collectivité, pas à vous : ils n\'apparaissent pas ici. / The settings and inventory of the city or province you manage (mayor, Trade Minister), and the births and food prices of the Birth Register, belong to the community, not to you: they do not appear here.',
+        'shared_data' => 'Les réglages, les réserves et l\'inventaire de la ville ou de la province que vous gérez (maire, commissaire au commerce), ainsi que les naissances et les prix de la nourriture du Livre des naissances, sont rattachés au poste et transmis à votre successeur : ils n\'apparaissent pas ici. / The settings, reserves and inventory of the city or province you manage (mayor, Trade Minister), and the births and food prices of the Birth Register, are linked to the office and handed on to your successor: they do not appear here.',
         'credentials' => 'Votre mot de passe (stocké sous forme hachée, non réversible) et vos jetons de connexion sont exclus de cet export pour votre sécurité. / Your password (stored as a hash, non-reversible) and your login tokens are excluded from this export for your security.',
     ]);
 });

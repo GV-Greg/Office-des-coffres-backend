@@ -21,6 +21,7 @@ class ProvinceInventorySnapshot extends Model
         return [
             'taken_on' => 'date',
             'payload' => EncryptedModuleData::class,
+            'reserves' => EncryptedModuleData::class.':array',   // NULL = l'inscription n'en dit rien ; [] = aucune réserve notée
             'active' => 'boolean',
             'replaced_at' => 'datetime',
         ];

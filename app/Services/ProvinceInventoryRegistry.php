@@ -41,7 +41,7 @@ class ProvinceInventoryRegistry extends InventoryRegistry
         return self::OFFICE_KEY;
     }
 
-    protected function writablePlace(Character $character): ?Model
+    protected function writablePlace(Character $character): ?Province
     {
         return $this->authority->canManageProvinceInventory($character);
     }

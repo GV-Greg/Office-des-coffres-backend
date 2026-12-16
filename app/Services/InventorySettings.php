@@ -32,7 +32,9 @@ class InventorySettings
     /**
      * Ce que le personnage peut faire MAINTENANT, et pour qui : l'écran l'affiche avant tout envoi, la règle reste ici.
      *
-     * @return array{personal: array<string, mixed>, city: ?array<string, mixed>, province: ?array<string, mixed>}
+     * `reserves` : ce serveur connaît les réserves. Le frontend est mis en ligne AVANT lui et n'affiche le bloc qu'à cette annonce.
+     *
+     * @return array{personal: array<string, mixed>, city: ?array<string, mixed>, province: ?array<string, mixed>, reserves: true}
      */
     public function scopes(Character $character): array
     {
@@ -44,6 +46,7 @@ class InventorySettings
             'personal' => ['id' => $character->id, 'name' => $character->pseudo, 'can_write' => true, 'can_read' => true],
             'city' => $city ? ['id' => $city->id, 'name' => $city->city_name, 'can_write' => true, 'can_read' => true] : null,
             'province' => $read ? ['id' => $read->id, 'name' => $read->province_name, 'can_write' => $write?->id === $read->id, 'can_read' => true] : null,
+            'reserves' => true,
         ];
     }
 

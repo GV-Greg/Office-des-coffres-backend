@@ -1,6 +1,7 @@
 <?php
 
 use App\Console\Commands\CheckModuleData;
+use App\Support\InventoryReserveDocument;
 use App\Support\ModuleDataEncrypter;
 
 /*
@@ -23,6 +24,8 @@ const MEDIUMTEXT_CAPACITY = 16777215;
 function maximumPlainBytes(): array
 {
     $paste = 200000 * 4;   // InventoryText::MAX_LENGTH, `raw` de MineReportController
+    // Une réserve : son nom, et 300 objets (nom, quantité, enveloppe JSON).
+    $reserve = InventoryReserveDocument::MAX_NAME * 4 + 50 + InventoryReserveDocument::MAX_ITEMS * (InventoryReserveDocument::MAX_ITEM_NAME * 4 + 50);
 
     return [
         'mine_reports.payload' => $paste + 20000,                       // collage + relevé analysé + prix
@@ -31,6 +34,11 @@ function maximumPlainBytes(): array
         'city_inventory_settings.inventory' => $paste,
         'province_inventory_snapshots.payload' => $paste,
         'city_inventory_snapshots.payload' => $paste,
+        'character_inventory_reserves.payload' => $reserve,
+        'city_inventory_reserves.payload' => $reserve,
+        'province_inventory_reserves.payload' => $reserve,
+        'province_inventory_snapshots.reserves' => InventoryReserveDocument::MAX_ACTIVE * $reserve,
+        'city_inventory_snapshots.reserves' => InventoryReserveDocument::MAX_ACTIVE * $reserve,
         'customs_watchlist_entries.payload' => (40 + 300) * 4 + 100,    // pseudo (40) + raison (300)
         'livestock_births.payload' => 2000,
         'anim_decode_secrets.code' => 100,
@@ -46,7 +54,19 @@ function widenedByMigration(): array
     preg_match("/private const COLUMNS = \[(.*?)\n    \];/s", $source, $block);
     preg_match_all("/'(\w+)' => \['(\w+)' => (?:true|false)\]/", $block[1] ?? '', $found, PREG_SET_ORDER);
 
-    return array_map(fn (array $m) => $m[1].'.'.$m[2], $found);
+    return [...array_map(fn (array $m) => $m[1].'.'.$m[2], $found), ...bornWide()];
+}
+
+/** @return list<string> table.colonne créées d'emblée en MEDIUMTEXT par la migration des réserves (lues dans son fichier, pour la même raison). */
+function bornWide(): array
+{
+    $source = file_get_contents(database_path('migrations/2026_12_16_000001_create_inventory_reserves_tables.php'));
+    expect($source)->toContain("mediumText('payload')")->and($source)->toContain("mediumText('reserves')");
+
+    return [
+        'character_inventory_reserves.payload', 'city_inventory_reserves.payload', 'province_inventory_reserves.payload',
+        'province_inventory_snapshots.reserves', 'city_inventory_snapshots.reserves',
+    ];
 }
 
 function encryptedLength(int $plainBytes): int
@@ -56,7 +76,7 @@ function encryptedLength(int $plainBytes): int
 
 test('chaque colonne chiffrée déclare ce que sa validation laisse entrer', function () {
     $declared = array_keys(maximumPlainBytes());
-    $real = collect(CheckModuleData::ENCRYPTED_COLUMNS)->map(fn ($column, $table) => $table.'.'.$column)->values()->all();
+    $real = collect(CheckModuleData::ENCRYPTED_COLUMNS)->flatMap(fn ($columns, $table) => array_map(fn ($column) => $table.'.'.$column, $columns))->values()->all();
 
     expect(array_values(array_diff($real, $declared)))->toBe([], 'Colonne chiffrée sans taille maximale déclarée dans ce test.')
         ->and(array_values(array_diff($declared, $real)))->toBe([], 'Colonne déclarée ici qui n\'est plus chiffrée.');

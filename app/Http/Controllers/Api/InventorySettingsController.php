@@ -14,6 +14,7 @@ use App\Services\InventoryRegistry;
 use App\Services\InventorySettings;
 use App\Services\InventoryText;
 use App\Services\ProvinceInventoryRegistry;
+use App\Support\InventoryReserveDocument;
 use App\Support\MandateApiErrors;
 use Closure;
 use Illuminate\Http\JsonResponse;
@@ -129,16 +130,18 @@ class InventorySettingsController extends Controller
 
     private function record(Request $request, int $character, InventoryRegistry $registry): JsonResponse
     {
-        $input = $request->validate(['raw' => ['required', 'string'], 'confirm_replace' => ['sometimes', 'boolean'], 'date' => ['sometimes', 'nullable', 'date_format:Y-m-d']]);
+        $input = $request->validate(['raw' => ['required', 'string'], 'confirm_replace' => ['sometimes', 'boolean'], 'date' => ['sometimes', 'nullable', 'date_format:Y-m-d'], 'reserves' => ['sometimes', 'nullable', 'array']]);
+        // Seulement avec une date passée : les réserves notées pour ce jour-là (celles du jour même se lisent en base).
+        $reserves = isset($input['reserves']) ? InventoryReserveDocument::validateList($input['reserves']) : null;
 
-        return $this->withCharacter($request, $character, function (Character $c) use ($input, $registry) {
+        return $this->withCharacter($request, $character, function (Character $c) use ($input, $registry, $reserves) {
             try {
-                $result = $registry->record($c, $input['raw'], (bool) ($input['confirm_replace'] ?? false), $input['date'] ?? null);
+                $result = $registry->record($c, $input['raw'], (bool) ($input['confirm_replace'] ?? false), $input['date'] ?? null, $reserves);
             } catch (InventoryBeforeMandateLocked) {
                 // Aucun rédacteur nommé, aucun « Remplacer » : l'inscription antérieure à la prise de fonction est définitive.
                 return MandateApiErrors::error(409, 'inventory.api.registry_before_mandate_locked');
             } catch (InventoryReplacementNeedsConfirmation $pending) {
-                $response = MandateApiErrors::error(409, 'inventory.api.registry_needs_confirmation', [
+                $response = MandateApiErrors::error(409, $pending->reservesOnly ? 'inventory.api.registry_reserves_need_confirmation' : 'inventory.api.registry_needs_confirmation', [
                     'date' => $pending->existing->taken_on->format('d/m/Y'),
                     'place' => $pending->placeName,
                 ]);

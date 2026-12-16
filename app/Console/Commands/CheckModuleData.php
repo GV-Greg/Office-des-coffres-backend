@@ -26,8 +26,27 @@ class CheckModuleData extends Command
 
     protected $description = 'Vérifie la clé des données de module (forme, aller-retour, relecture des données existantes).';
 
-    /** Tables dont une colonne est chiffrée par EncryptedModuleData : table => colonne. */
-    public const ENCRYPTED_COLUMNS = ['mine_reports' => 'payload', 'anim_decode_secrets' => 'code', 'anim_decode_activities' => 'organizer_email', 'anim_rewards_grids' => 'organizer_email', 'character_inventory_settings' => 'inventory', 'city_inventory_settings' => 'inventory', 'province_inventory_snapshots' => 'payload', 'city_inventory_snapshots' => 'payload', 'customs_reports' => 'payload', 'customs_watchlist_entries' => 'payload', 'livestock_births' => 'payload'];
+    /**
+     * Colonnes chiffrées par EncryptedModuleData : table => colonnes.
+     *
+     * @var array<string, list<string>>
+     */
+    public const ENCRYPTED_COLUMNS = [
+        'mine_reports' => ['payload'],
+        'anim_decode_secrets' => ['code'],
+        'anim_decode_activities' => ['organizer_email'],
+        'anim_rewards_grids' => ['organizer_email'],
+        'character_inventory_settings' => ['inventory'],
+        'city_inventory_settings' => ['inventory'],
+        'province_inventory_snapshots' => ['payload', 'reserves'],
+        'city_inventory_snapshots' => ['payload', 'reserves'],
+        'character_inventory_reserves' => ['payload'],
+        'city_inventory_reserves' => ['payload'],
+        'province_inventory_reserves' => ['payload'],
+        'customs_reports' => ['payload'],
+        'customs_watchlist_entries' => ['payload'],
+        'livestock_births' => ['payload'],
+    ];
 
     public function handle(): int
     {
@@ -57,13 +76,15 @@ class CheckModuleData extends Command
 
         $failed = 0;
         $count = 0;
-        foreach (self::ENCRYPTED_COLUMNS as $table => $column) {
-            foreach (DB::table($table)->whereNotNull($column)->orderBy('id')->lazyById(200) as $row) {
-                $count++;
-                try {
-                    $encrypter->decrypt($row->{$column}, false);
-                } catch (Throwable) {
-                    $failed++;
+        foreach (self::ENCRYPTED_COLUMNS as $table => $columns) {
+            foreach ($columns as $column) {
+                foreach (DB::table($table)->whereNotNull($column)->orderBy('id')->lazyById(200) as $row) {
+                    $count++;
+                    try {
+                        $encrypter->decrypt($row->{$column}, false);
+                    } catch (Throwable) {
+                        $failed++;
+                    }
                 }
             }
         }

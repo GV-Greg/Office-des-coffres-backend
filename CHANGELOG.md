@@ -9,6 +9,28 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-16] — Bilan des stocks : les Réserves
+
+### Added
+- **Réserves** (un nom, des quantités par objet) aux trois niveaux d'inventaire : `character_inventory_reserves` (supprimées avec le personnage), `city_inventory_reserves` et `province_inventory_reserves` (rattachées au poste, sans aucune colonne d'auteur). Contenu chiffré, une ligne par réserve. `InventoryReserves` en est le seul écrivain : mêmes droits que les réglages (le dirigeant lit), écriture à version par réserve (409 `reserve_version_conflict` avec la liste à jour), 20 actives et 200 en tout par niveau.
+- **Routes** `GET`/`POST characters/{id}/inventory-reserves/{niveau}` et `PUT …/{niveau}/{réserve}`. Aucune route de suppression : une réserve se désactive. `inventory-scopes` annonce `reserves: true` : le frontend n'affiche le bloc qu'à cette annonce.
+- **Registre des stocks** : colonne chiffrée `reserves` sur les deux tables d'inscriptions. Une inscription du jour copie les réserves actives, lues en base ; une inscription à une date passée garde celles que le titulaire a notées pour ce jour-là (`reserves` du `POST`). Le même inventaire avec d'autres réserves demande confirmation (409 `registry_reserves_need_confirmation`). `null` = l'inscription n'en dit rien.
+- **Export du compte** : section `inventory_reserves` du JSON, hors du PDF résumé.
+- **Journal de la politique** : entrée `2026-12-16-reserves-bilan-des-stocks`, **substantielle**.
+
+### Fixed
+- **Registre des stocks** : `replaced` ne nomme plus le rédacteur qui a corrigé sa propre inscription, seulement un autre personnage, comme le dit la politique. Le rédacteur précédent reste nommé même si son successeur s'est corrigé ensuite.
+
+### Changed
+- `module-data:check` : `ENCRYPTED_COLUMNS` accepte plusieurs colonnes chiffrées par table.
+- **Export du compte** : la phrase sur les données d'une ville ou d'une province (`not_included.shared_data`) cite les réserves et dit que ces données sont rattachées au poste.
+
+### Tests
+- `Inventory/InventoryReservesTest` ; garde-fous complétés (cycle de vie, export, parité du PDF, taille des colonnes chiffrées, non-consultation, journal d'administration : les trois tables lui sont interdites).
+
+### Déploiement
+- **À fusionner après la PR du frontend qui porte le texte de la politique.** Une fois le déploiement terminé, aussitôt en SSH : `php artisan migrate --force` (d'ici là, une inscription au registre échoue), puis `php artisan route:cache`. Ensuite `bash scripts/probe-routes.sh --tout`, `php artisan module-data:check`, et `php artisan policy:notify 2026-12-16-reserves-bilan-des-stocks`. Aucun `config/*.php`, `.env` ni paquet.
+
 ## [2026-12-14] — Salle des gardes : prévôt et connétable, le jour même ou la veille
 
 ### Changed

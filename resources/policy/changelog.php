@@ -243,4 +243,15 @@ return [
         'substantial' => false,
         'decided_by' => 'Greg',
     ],
+    // Réserves du Bilan des stocks (§3, §5, §6 et « Vos données »). SUBSTANTIELLE (décision de Greg, 16/12/2026) : une donnée nouvelle est
+    // conservée. Résumé validé par Greg au mot près. Le texte passe AVANT le code ; l'e-mail part une fois les deux en ligne.
+    '2026-12-16-reserves-bilan-des-stocks' => [
+        'date' => '2026-12-16',
+        'summary' => [
+            'fr' => "Le Bilan des stocks permet désormais, avec un compte, de mettre des quantités de côté dans des « réserves ». L'Office en conserve le nom, les objets et les quantités, chiffrés. Vos réserves personnelles ne sont lisibles que de vous et sont supprimées avec votre personnage ; celles d'une ville sont lisibles du maire, celles d'une province du commissaire au commerce et du dirigeant, et elles restent au poste. Le Registre des stocks garde, avec chaque inscription, les réserves actives ce jour-là, ou celles que vous indiquez pour une date passée.",
+            'en' => "With an account, the Stock Report now lets you set quantities aside in “reserves”. The Office keeps their name, items and quantities, encrypted. Your personal reserves can be read only by you and are deleted with your character; a city's can be read by its mayor, a province's by its Trade Minister and its leader, and they stay with the office. With each entry, the Stock Registry keeps the reserves active that day, or those you enter for a past date.",
+        ],
+        'substantial' => true,
+        'decided_by' => 'Greg',
+    ],
 ];

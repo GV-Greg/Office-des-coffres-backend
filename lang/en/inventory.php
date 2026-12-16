@@ -22,5 +22,13 @@ return [
         'registry_date_out_of_range' => 'This date is outside the allowed range: from :min to :max.',
         'registry_before_mandate_locked' => 'An entry already exists on this date, before you took office. It cannot be replaced.',
         'copy_needs_confirmation' => ':target already has inventory settings: they will be replaced by those of :source. Confirm to continue.',
+        // Stock Report reserves (16/12/2026): texts approved word for word by Greg.
+        'reserve_province_not_authorized' => "Only the acting Trade Minister manages their province's reserves, and the Office knows of no such office for this character.",
+        'reserve_city_not_authorized' => "Only the acting mayor manages their city's reserves, and the Office knows of no current mayoral term for this character.",
+        'reserve_not_found' => 'This reserve does not exist at this inventory level.',
+        'reserve_version_conflict' => 'This reserve was changed elsewhere since you last read it: reload the page before changing it.',
+        'reserve_too_many' => 'Too many reserves at this level (at most :max).',
+        'reserve_malformed' => 'Give the reserve a name and at least one item, with a whole quantity of at least 1.',
+        'registry_reserves_need_confirmation' => 'This inventory is already saved for :date (:place), with different reserves. The entry will be replaced, not deleted: the old one is kept.',
     ],
 ];

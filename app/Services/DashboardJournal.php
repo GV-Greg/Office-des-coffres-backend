@@ -115,13 +115,14 @@ class DashboardJournal
     ];
 
     /**
-     * Tables que le journal n'ouvre JAMAIS : inventaires et réglages personnels, réglages de province, et tout ce qui se passe à
+     * Tables que le journal n'ouvre JAMAIS : inventaires et réglages personnels, réglages de province, réserves, et tout ce qui se passe à
      * l'intérieur d'une activité d'Animation (coffres, propositions, lots).
      *
      * @var list<string>
      */
     public const FORBIDDEN_TABLES = [
         'character_inventory_settings', 'province_inventory_settings',
+        'character_inventory_reserves', 'city_inventory_reserves', 'province_inventory_reserves',
         'anim_decode_secrets', 'anim_decode_proposals', 'anim_rewards_lists',
     ];
 

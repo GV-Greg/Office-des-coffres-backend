@@ -30,6 +30,7 @@ class AccountExportPdf
         'service' => 'enveloppe technique du JSON (le logo et l\'avertissement en tiennent lieu)',
         'generated_at' => 'imprimée en en-tête',
         'not_included' => 'imprimées en fin de document, depuis les mêmes fichiers de langue',
+        'inventory_reserves' => 'détail de l\'inventaire, comme les réglages : dans la copie complète',
     ];
 
     /** Sections du JSON rattachées à un personnage, imprimées en COMPTEUR : section => clé de l'élément qui nomme le personnage. */
