@@ -48,6 +48,9 @@ $exportDecisions = [
     // Section « inventory » de AccountExport, texte collé déchiffré compris.
     'character_inventory_settings' => 'exported',
 
+    // A — réserves du personnage : section « inventory_reserves » de AccountExport.
+    'character_inventory_reserves' => 'exported',
+
     // C — réglages et inventaire de la ville, réglages de la province et HISTORIQUE de ses inventaires : communautaires,
     // pas propriété de l'auteur. Non exportés (mêmes raisons que mine_reports) ; AccountExport le dit dans `not_included.shared_data`.
     'city_inventory_settings' => 'excluded',

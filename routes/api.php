@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\CharacterController;
 use App\Http\Controllers\Api\CustomsController;
 use App\Http\Controllers\Api\CustomsListController;
 use App\Http\Controllers\Api\CustomsReportController;
+use App\Http\Controllers\Api\InventoryReserveController;
 use App\Http\Controllers\Api\InventorySettingsController;
 use App\Http\Controllers\Api\ItemIconController;
 use App\Http\Controllers\Api\LivestockController;
@@ -174,7 +175,14 @@ Route::prefix('v1')->group(function () {
             ->where('character', '[0-9]+');
         Route::get('characters/{character}/inventory/{level}', [InventorySettingsController::class, 'textShow'])
             ->where(['character' => '[0-9]+', 'level' => 'personal|city']);
+        // Réserves du Bilan des stocks (16/12/2026), aux trois niveaux. Aucune route de suppression : une réserve se désactive. ⚠️ Routes ajoutées : route:cache en prod.
+        Route::get('characters/{character}/inventory-reserves/{level}', [InventoryReserveController::class, 'index'])
+            ->where(['character' => '[0-9]+', 'level' => 'personal|city|province']);
         Route::middleware('throttle:30,1')->group(function () {
+            Route::post('characters/{character}/inventory-reserves/{level}', [InventoryReserveController::class, 'store'])
+                ->where(['character' => '[0-9]+', 'level' => 'personal|city|province']);
+            Route::put('characters/{character}/inventory-reserves/{level}/{reserve}', [InventoryReserveController::class, 'update'])
+                ->where(['character' => '[0-9]+', 'level' => 'personal|city|province', 'reserve' => '[0-9]+']);
             Route::put('characters/{character}/inventory-settings/{level}', [InventorySettingsController::class, 'update'])
                 ->where(['character' => '[0-9]+', 'level' => 'personal|city|province']);
             Route::post('characters/{character}/inventory-settings/personal/copy', [InventorySettingsController::class, 'copy'])

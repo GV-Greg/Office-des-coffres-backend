@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Character;
+use App\Models\CharacterInventoryReserve;
 use App\Models\CharacterInventorySettings;
 use App\Models\CouncilMandate;
 use App\Models\CouncilOfficePeriod;
@@ -46,6 +47,7 @@ class AccountExport
             'characters'   => $this->charactersSection($user),
             'mandates'     => $this->mandatesSection($user),
             'inventory'    => $this->inventorySection($user),
+            'inventory_reserves' => $this->inventoryReservesSection($user),
             'customs_activity' => $this->customsActivitySection($user),
             'customs'      => $this->customsSection($user),
             'not_included' => $this->notIncludedSection(),
@@ -187,6 +189,32 @@ class AccountExport
             ])
             ->values()
             ->all();
+    }
+
+    /**
+     * Les réserves de chacun de ses personnages, actives et désactivées, déchiffrées. Celles d'une ville ou d'une province n'y sont PAS :
+     * donnée du poste (catégorie C).
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function inventoryReservesSection(User $user): array
+    {
+        $pseudos = $user->characters->pluck('pseudo', 'id');
+
+        $reserves = [];
+        foreach (CharacterInventoryReserve::query()->whereIn('character_id', $pseudos->keys())->orderBy('character_id')->orderBy('id')->get() as $row) {
+            $payload = $row->getAttribute('payload');
+            $reserves[] = [
+                'character'  => $pseudos[$row->getAttribute('character_id')],
+                'name'       => $payload['name'],
+                'items'      => $payload['items'],
+                'active'     => $row->getAttribute('active'),
+                'created_at' => $this->instant($row->getAttribute('created_at')),
+                'updated_at' => $this->instant($row->getAttribute('updated_at')),
+            ];
+        }
+
+        return $reserves;
     }
 
     /**

@@ -568,3 +568,18 @@ taire, et les trois autres voies (panneau, profil web, purge) ne laissaient rien
 - **Le texte légal d'abord** : la politique (site des joueurs, §3, §4 et §6) dit ce que ce journal montre **avant** que le code qui le montre soit en ligne.
 
 **Conséquence technique** — Les tables liées (personnages, villes, provinces, postes) sont lues une fois pour tout le journal et réduites aux mêmes colonnes permises, sans relation chargée : le garde-fou juge le texte de chaque requête, quelle que soit la façon dont elle est construite.
+
+## Réserves du Bilan des stocks : le serveur ne contrôle pas le stock (16/12/2026)
+
+**Contexte** — Une réserve ne doit pas dépasser le stock du dernier inventaire collé. Or le collage d'une province n'est jamais
+enregistré (son historique s'inscrit à la main) : le contrôler sur le serveur demandait de lui envoyer l'inventaire à chaque
+écriture, ou de conserver une donnée de plus.
+
+**Décision** (Greg) — Le contrôle se fait **à l'écran seulement**, contre l'inventaire affiché. Le serveur garde les droits, les
+bornes, la version de chaque réserve et le chiffrement. À une date passée, les réserves se notent dans la page et ne partent
+qu'avec l'inscription ; le jour même, le serveur copie lui-même les réserves actives. Une réserve se désactive et ne se supprime
+pas : celles d'une ville ou d'une province restent au poste, sans auteur enregistré.
+
+**Conséquences** — Deux appareils qui créent chacun une réserve peuvent dépasser ensemble le stock : chaque réponse porte la liste
+entière, et l'écran relit les réserves avant d'inscrire. Un client qui n'est pas le site peut enregistrer une réserve trop grande ;
+cela ne touche que sa propre collectivité et s'affiche en alerte.

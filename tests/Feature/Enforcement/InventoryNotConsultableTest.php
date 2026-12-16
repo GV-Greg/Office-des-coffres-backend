@@ -5,7 +5,7 @@ use App\Console\Commands\CheckModuleData;
 /*
 | Non-consultation par l'éditeur (donnees-utilisateur.md §5bis) — inventaires.
 |
-| Les réglages d'inventaire (personnage, ville, province), le dernier inventaire collé et l'historique des inventaires d'une
+| Les réglages d'inventaire (personnage, ville, province), les réserves, le dernier inventaire collé et l'historique des inventaires d'une
 | province ne sont lisibles que par leur propriétaire ou les titulaires du poste, via l'API. AUCUNE surface d'administration
 | (contrôleur, vue Blade, route admin) ne référence ces tables ni ces modèles : ce test échoue si l'une le fait. La promesse
 | faite aux joueurs cesse d'être une intention, elle devient une contrainte que la CI fait respecter.
@@ -18,11 +18,13 @@ use App\Console\Commands\CheckModuleData;
 
 const INVENTORY_TABLES = [
     'character_inventory_settings', 'city_inventory_settings', 'province_inventory_settings', 'province_inventory_snapshots', 'city_inventory_snapshots',
+    'character_inventory_reserves', 'city_inventory_reserves', 'province_inventory_reserves',
 ];
 
 const INVENTORY_MODELS = [
     'CharacterInventorySettings', 'CityInventorySettings', 'ProvinceInventorySettings', 'ProvinceInventorySnapshot', 'CityInventorySnapshot',
     'InventorySettings', 'InventoryText', 'InventoryRegistry', 'ProvinceInventoryRegistry', 'CityInventoryRegistry',
+    'CharacterInventoryReserve', 'CityInventoryReserve', 'ProvinceInventoryReserve', 'InventoryReserves',
 ];
 
 function adminSurfaceFiles(): array
@@ -68,13 +70,16 @@ test("les routes d'inventaire sont toutes derrière auth:api, aucune dans les ro
     }
 });
 
-test('les colonnes de texte collé sont déclarées chiffrées au contrôle du chiffrement', function () {
+test('les colonnes de texte collé et de réserves sont déclarées chiffrées au contrôle du chiffrement', function () {
     $columns = CheckModuleData::ENCRYPTED_COLUMNS;
 
     expect($columns)->toMatchArray([
-        'character_inventory_settings' => 'inventory',
-        'city_inventory_settings' => 'inventory',
-        'province_inventory_snapshots' => 'payload',
-        'city_inventory_snapshots' => 'payload',
+        'character_inventory_settings' => ['inventory'],
+        'city_inventory_settings' => ['inventory'],
+        'province_inventory_snapshots' => ['payload', 'reserves'],
+        'city_inventory_snapshots' => ['payload', 'reserves'],
+        'character_inventory_reserves' => ['payload'],
+        'city_inventory_reserves' => ['payload'],
+        'province_inventory_reserves' => ['payload'],
     ]);
 });

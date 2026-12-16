@@ -176,14 +176,18 @@ test('l\'auteur d\'un exemplaire en vigueur n\'est jamais nommé : l\'historique
     $body = provAs($this->comte)->getJson(provUrl($this->comte))->assertOk()->getContent();
 
     expect($body)->not->toContain('Marchand')->and($body)->not->toContain('character_id')
-        ->and(array_keys(json_decode($body, true)['snapshots'][0]))->toBe(['id', 'taken_on', 'saved_at', 'office_key', 'by_me', 'replaced', 'raw'])
+        ->and(array_keys(json_decode($body, true)['snapshots'][0]))->toBe(['id', 'taken_on', 'saved_at', 'office_key', 'by_me', 'replaced', 'raw', 'reserves'])
         ->and(json_decode($body, true)['snapshots'][0]['replaced'])->toBeNull();
 });
 
 test('le rédacteur REMPLACÉ reste nommé dans l\'historique, pour tout lecteur (politique §3) — sans son texte', function () {
     provAs($this->commerce)->postJson(provUrl($this->commerce), ['raw' => PROV_DAY1])->assertCreated();
     $second = '9Cailloux0'; // sans rien de commun avec le premier texte
-    $this->postJson(provUrl($this->commerce), ['raw' => $second, 'confirm_replace' => true])->assertCreated();
+    $successor = mandatePlayer($this->map['cityB'], ['pseudo' => 'Successeur']);
+    approvedCouncil($successor, $this->province, '2026-05-02', '2026-05-09', 'commissaire_commerce');
+    provAs($successor)->postJson(provUrl($successor), ['raw' => '5Cailloux0', 'confirm_replace' => true])->assertCreated();
+    // Le successeur se corrige ensuite : le rédacteur précédent reste nommé, pas le successeur.
+    $this->postJson(provUrl($successor), ['raw' => $second, 'confirm_replace' => true])->assertCreated();
 
     $body = provAs($this->comte)->getJson(provUrl($this->comte))->assertOk()
         ->assertJsonCount(1, 'snapshots')->assertJsonPath('snapshots.0.replaced.pseudo', 'Marchand')
@@ -191,7 +195,17 @@ test('le rédacteur REMPLACÉ reste nommé dans l\'historique, pour tout lecteur
 
     // Le texte de l'ancien n'est plus consultable : seul son rédacteur est nommé, pas le texte.
     expect(array_keys(json_decode($body, true)['snapshots'][0]['replaced']))->toBe(['id', 'pseudo', 'office_key', 'office_label', 'taken_on', 'saved_at', 'replaced_at'])
-        ->and($body)->not->toContain('Miches de pain')->and(substr_count($body, 'Cailloux'))->toBe(1);
+        ->and($body)->not->toContain('Miches de pain')->and(substr_count($body, 'Cailloux'))->toBe(1)
+        ->and($body)->not->toContain('Successeur');
+});
+
+test('corriger sa propre inscription n\'est pas signalé : personne n\'est nommé', function () {
+    provAs($this->commerce)->postJson(provUrl($this->commerce), ['raw' => PROV_DAY1])->assertCreated();
+    $this->postJson(provUrl($this->commerce), ['raw' => '9Cailloux0', 'confirm_replace' => true])->assertCreated();
+
+    $body = provAs($this->comte)->getJson(provUrl($this->comte))->assertOk()
+        ->assertJsonCount(1, 'snapshots')->assertJsonPath('snapshots.0.replaced', null)->getContent();
+    expect($body)->not->toContain('Marchand')->and(ProvinceInventorySnapshot::count())->toBe(2);
 });
 
 test('si le rédacteur remplacé a disparu, son pseudo est NULL : le lien est coupé, le fait reste', function () {

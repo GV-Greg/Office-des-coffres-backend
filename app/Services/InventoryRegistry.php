@@ -7,7 +7,10 @@ use App\Exceptions\InventoryBeforeMandateLocked;
 use App\Exceptions\InventoryReplacementNeedsConfirmation;
 use App\Exceptions\MandateRefusal;
 use App\Models\Character;
+use App\Models\City;
 use App\Models\Mandate;
+use App\Models\Province;
+use App\Support\InventoryReserveDocument;
 use App\Support\MandateCalendar;
 use App\Support\MandateLabels;
 use Illuminate\Database\Eloquent\Model;
@@ -23,8 +26,10 @@ use Illuminate\Support\Facades\DB;
  * date). Un second collage le même jour REMPLACE le premier — mais seulement avec `confirm_replace` (409 sinon, Q6) : l'ancien
  * passe `active` NULL avec `replaced_by_id` et reste en base, rien ne s'efface. Un texte identique à celui du jour ne crée rien.
  * LECTURE : un NOUVEAU titulaire voit l'historique COMPLET de ses prédécesseurs (des faits du territoire, pas des biens personnels).
- * AUTEURS (Q5) : jamais nommés dans la liste, sauf le rédacteur REMPLACÉ (`replaced`) et celui de l'exemplaire à remplacer (409) —
- * c'est ce que la politique §3 promet. Les bilans se calculent dans le navigateur : le serveur sert les textes déchiffrés.
+ * AUTEURS (Q5) : jamais nommés dans la liste, sauf le rédacteur REMPLACÉ par un autre (`replaced`) et celui de l'exemplaire à remplacer (409) —
+ * c'est ce que la politique §3 promet.
+ * RÉSERVES (16/12/2026) : une inscription du JOUR copie les réserves actives du lieu, lues ici ; une inscription à une date PASSÉE garde
+ * celles que le titulaire a notées pour ce jour-là (`$reserves`), sans toucher aux actuelles. Les bilans se calculent dans le navigateur : le serveur sert les textes déchiffrés.
  */
 abstract class InventoryRegistry
 {
@@ -50,7 +55,7 @@ abstract class InventoryRegistry
     abstract protected function officeKey(): string;
 
     /** Le lieu que le personnage peut ÉCRIRE maintenant, ou null. */
-    abstract protected function writablePlace(Character $character): ?Model;
+    abstract protected function writablePlace(Character $character): City|Province|null;
 
     /** Le lieu que le personnage peut LIRE maintenant, ou null. */
     abstract protected function readablePlace(Character $character): ?Model;
@@ -81,6 +86,10 @@ abstract class InventoryRegistry
      * cherche à CETTE date : pendant le mandat, un autre texte demande confirmation (409) ; avant le mandat, l'inscription existante ne se
      * remplace jamais (409 `registry_before_mandate_locked`, brief 10).
      *
+     * `$reserves` (date passée seulement) : les réserves notées pour ce jour-là ; null = la requête n'en dit rien, et une inscription en place
+     * garde alors les siennes. Le même texte avec d'AUTRES réserves est un remplacement comme un autre.
+     *
+     * @param  list<array{name: string, items: list<array{name: string, quantity: int}>}>|null  $reserves
      * @return array{snapshot: Model, replaced: ?Model, unchanged: bool}
      *
      * @throws InventoryAccessDenied
@@ -88,7 +97,7 @@ abstract class InventoryRegistry
      * @throws InventoryReplacementNeedsConfirmation
      * @throws MandateRefusal
      */
-    public function record(Character $character, string $raw, bool $confirmReplace = false, ?string $date = null): array
+    public function record(Character $character, string $raw, bool $confirmReplace = false, ?string $date = null, ?array $reserves = null): array
     {
         $place = $this->writablePlace($character) ?? throw new InventoryAccessDenied($this->deniedWriteKey());
         InventoryText::assertText($raw);
@@ -103,17 +112,25 @@ abstract class InventoryRegistry
                 'max' => Carbon::parse($today)->format('d/m/Y'),
             ]);
         }
+        // Les réserves du jour se lisent en base, jamais dans la requête.
+        if ($reserves !== null && $takenOn === $today) {
+            throw MandateRefusal::make('reserves', 'inventory.api.document_malformed', ['path' => 'reserves']);
+        }
         $model = $this->model();
 
-        return DB::transaction(function () use ($character, $raw, $place, $takenOn, $officeFrom, $confirmReplace, $model) {
+        return DB::transaction(function () use ($character, $raw, $place, $takenOn, $today, $officeFrom, $confirmReplace, $reserves, $model) {
+            $reserves = $takenOn === $today ? InventoryReserves::activeOf($place) : $reserves;
             $existing = $model::query()
                 ->where($this->placeColumn(), $place->id)
                 ->whereDate('taken_on', $takenOn)
                 ->where('active', true)
                 ->lockForUpdate()
                 ->first();
+            // Requête muette (page ouverte avant la mise en ligne des réserves) : celles de l'inscription en place restent, même si le texte change.
+            $reserves ??= $existing?->getAttribute('reserves');
 
-            if ($existing && $existing->payload === $raw) {
+            $sameText = $existing && $existing->payload === $raw;
+            if ($sameText && InventoryReserveDocument::same($existing->getAttribute('reserves'), $reserves)) {
                 return ['snapshot' => $existing, 'replaced' => null, 'unchanged' => true];
             }
             // Avant la prise de fonction : l'inscription en place est celle d'un prédécesseur (ou rétro-datée) — elle ne se remplace pas, même confirmée.
@@ -121,7 +138,7 @@ abstract class InventoryRegistry
                 throw new InventoryBeforeMandateLocked;
             }
             if ($existing && ! $confirmReplace) {
-                throw new InventoryReplacementNeedsConfirmation($existing->loadMissing('character'), $this->placeName($place));
+                throw new InventoryReplacementNeedsConfirmation($existing->loadMissing('character'), $this->placeName($place), $sameText);
             }
             // L'ancien d'abord : l'index unique (lieu, jour, active) n'accepte pas deux actifs.
             $existing?->update(['active' => null]);
@@ -132,6 +149,7 @@ abstract class InventoryRegistry
                 'character_id' => $character->id,
                 'office_key' => $this->officeKey(),
                 'payload' => $raw,
+                'reserves' => $reserves,
             ]);
             $existing?->update(['replaced_by_id' => $snapshot->id, 'replaced_at' => Carbon::now()]);
 
@@ -172,10 +190,11 @@ abstract class InventoryRegistry
                 'saved_at' => $s->created_at?->toIso8601String(),
                 'office_key' => $s->office_key,
                 // L'auteur de CET exemplaire n'est jamais nommé : seulement si c'est soi. Le pseudo n'apparaît que pour le rédacteur
-                // d'un exemplaire REMPLACÉ (`replaced`), comme la politique §3 le promet.
+                // d'un exemplaire REMPLACÉ par quelqu'un d'autre (`replaced`), comme la politique §3 le promet.
                 'by_me' => $s->character_id === $character->id,
-                'replaced' => $s->replaces ? self::author($s->replaces) + ['replaced_at' => $s->replaces->replaced_at?->toIso8601String()] : null,
+                'replaced' => ($other = self::replacedOther($s)) ? self::author($other) + ['replaced_at' => $other->getAttribute('replaced_at')?->toIso8601String()] : null,
                 'raw' => $s->payload,
+                'reserves' => $s->getAttribute('reserves'),
             ])
             ->values()
             ->all();
@@ -193,6 +212,22 @@ abstract class InventoryRegistry
             ] : null,
             'backdate_min' => $this->backdateMin($character),
         ];
+    }
+
+    /**
+     * Le dernier exemplaire remplacé dont le rédacteur est un AUTRE personnage, ou null. Corriger sa propre inscription n'est pas un
+     * remplacement à signaler (le nommer dirait qui a écrit celle en vigueur) ; le rédacteur précédent, lui, reste nommé même si son
+     * successeur s'est corrigé ensuite. Un rédacteur disparu (lien coupé) compte comme un autre.
+     */
+    private static function replacedOther(Model $snapshot): ?Model
+    {
+        $author = $snapshot->getAttribute('character_id');
+        $previous = $snapshot->replaces;
+        while ($previous && $author !== null && $previous->getAttribute('character_id') === $author) {
+            $previous = $previous->getRelationValue('replaces');
+        }
+
+        return $previous;
     }
 
     /** La plus ancienne date que le titulaire en fonction peut choisir (Y-m-d), ou null s'il n'écrit pas. */

@@ -90,7 +90,7 @@ test('une naissance s\'inscrit, chiffrée, et aucun auteur n\'est nommé', funct
 
     expect(DB::table('livestock_births')->value('payload'))->not->toContain('maize')
         ->and(LivestockBirth::sole()->payload)->toMatchArray(['species' => 'cow', 'quantity' => 1, 'wasted' => 0.75])
-        ->and(CheckModuleData::ENCRYPTED_COLUMNS['livestock_births'])->toBe('payload');
+        ->and(CheckModuleData::ENCRYPTED_COLUMNS['livestock_births'])->toBe(['payload']);
 
     $read = $this->getJson(livestock($this, $this->comte))->assertOk();
     expect($read->json('births.0.can_withdraw'))->toBeFalse()->and($read->getContent())->not->toContain('Intendant');

@@ -70,6 +70,11 @@ $declaredTables = [
     // Tenu par Inventory/InventorySettingsTest.
     'character_inventory_settings' => 'A',
 
+    // A — réserves du PERSONNAGE (16/12/2026) : des quantités mises de côté dans son propre inventaire, chiffrées ; elles disparaissent avec
+    // lui (cascade). Celles d'une ville et d'une province (`city_inventory_reserves`, `province_inventory_reserves`) ne portent AUCUN lien
+    // vers un compte : rattachées au poste, sans auteur enregistré. Tenu par Inventory/InventoryReservesTest.
+    'character_inventory_reserves' => 'A',
+
     // C — réglages et dernier inventaire de la VILLE (maire) et réglages de la PROVINCE (commissaire au commerce) : produits au titre
     // d'un poste, rattachés à la ville ou à la province par une vraie FK (§5ter) ; `updated_by_character_id` passe à NULL par la base
     // (nullOnDelete), les réglages restent pour le successeur. Absents de l'export art. 20 (communautaires). Tenu par Inventory/*.

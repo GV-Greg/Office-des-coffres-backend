@@ -118,9 +118,9 @@ test('avec confirm_replace, le second texte REMPLACE le premier : l\'ancien rest
         ->and($old->replaced_at)->not->toBeNull()
         ->and($new->payload)->toBe($second);
 
-    // Un seul exemplaire en vigueur ce jour-là, dans l'historique servi ; son texte n'est plus consultable, son rédacteur reste nommé.
+    // Un seul exemplaire en vigueur ce jour-là, dans l'historique servi ; l'ancien texte n'est plus consultable, et le maire qui se corrige n'est pas signalé.
     $body = $this->getJson(cityRegUrl($this->mayor))->assertOk()->assertJsonCount(1, 'snapshots')
-        ->assertJsonPath('snapshots.0.raw', $second)->assertJsonPath('snapshots.0.replaced.pseudo', 'Maire')->getContent();
+        ->assertJsonPath('snapshots.0.raw', $second)->assertJsonPath('snapshots.0.replaced', null)->getContent();
     expect($body)->not->toContain('Miches de pain');
 });
 
@@ -182,7 +182,7 @@ test('l\'auteur d\'un exemplaire en vigueur n\'est jamais nommé : ni son pseudo
     $body = cityRegAs($this->mayor)->getJson(cityRegUrl($this->mayor))->assertOk()->getContent();
 
     expect($body)->not->toContain('"pseudo":"Maire"')->and($body)->not->toContain('character_id')
-        ->and(array_keys(json_decode($body, true)['snapshots'][0]))->toBe(['id', 'taken_on', 'saved_at', 'office_key', 'by_me', 'replaced', 'raw']);
+        ->and(array_keys(json_decode($body, true)['snapshots'][0]))->toBe(['id', 'taken_on', 'saved_at', 'office_key', 'by_me', 'replaced', 'raw', 'reserves']);
 });
 
 // ─── Mémoire de la ville : transmission et survie ────────────────────────────

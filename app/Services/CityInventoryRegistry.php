@@ -43,7 +43,7 @@ class CityInventoryRegistry extends InventoryRegistry
         return self::OFFICE_KEY;
     }
 
-    protected function writablePlace(Character $character): ?Model
+    protected function writablePlace(Character $character): ?City
     {
         return $this->authority->inventoryCity($character);
     }
