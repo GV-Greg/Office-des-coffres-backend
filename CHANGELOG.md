@@ -23,6 +23,14 @@ n'en retient que le résumé daté.
 ### Déploiement
 - 🔴 En SSH, une fois le déploiement terminé : `php artisan migrate --force` (1 table), puis `php artisan route:cache`, puis `bash scripts/probe-routes.sh --tout`. Ni configuration, ni paquet. `php artisan policy:notify 2026-12-17-registre-financier` une fois le texte de la politique en ligne (PR frontend).
 
+## [2026-12-18] — Paquets : correctif de sécurité de Guzzle
+
+### Security
+- **`guzzlehttp/guzzle` 7.19.1** (avec `guzzlehttp/promises` 2.6.2 et `guzzlehttp/psr7` 2.13.8) : avis « high » du 17/12/2026 (en-tête `Proxy` d'une requête pris pour le mandataire HTTP), et trois avis plus légers du même paquet. Correctifs seulement, dans la même série ; `composer.json` inchangé.
+
+### Déploiement
+- 🔴 En SSH, une fois le déploiement terminé : `composer install --no-dev`. Le dossier `vendor/` n'est jamais envoyé : sans cette commande, la production garde l'ancien Guzzle. Ni migration, ni route, ni configuration.
+
 ## [2026-12-17] — Paquets : correctifs de Symfony et de Vite
 
 ### Security
