@@ -254,4 +254,16 @@ return [
         'substantial' => true,
         'decided_by' => 'Greg',
     ],
+    // Bilan financier et Registre financier (§3, §4, §5, §6 et « Vos données »). SUBSTANTIELLE (décision de Greg, 17/12/2026, Q8 de
+    // l'échange module-finances) : une donnée nouvelle est conservée. Résumé validé par Greg au mot près. Le texte passe AVANT le code ;
+    // l'e-mail part une fois les deux en ligne.
+    '2026-12-17-registre-financier' => [
+        'date' => '2026-12-17',
+        'summary' => [
+            'fr' => "Un nouvel outil, le Bilan financier, remet en ordre les comptes d'un jour du bureau du bailli ; sans compte, rien n'est enregistré. Avec un compte, le bailli pourra inscrire ces comptes au Registre financier : l'Office conserve sans limite de durée, chiffrés, les comptes du jour, leurs totaux, la trésorerie et, s'il a été collé, le cheptel ; jamais le texte collé ni les « Derniers événements », qui contiennent des noms de joueurs. Ils sont lisibles du bailli, du dirigeant et des anciens titulaires pour leur période ; ils ne figurent pas dans l'export de vos données. Consultez la politique de confidentialité mise à jour pour le détail.",
+            'en' => 'A new tool, the Financial Report, puts back in order a day\'s accounts from the Sheriff\'s office; without an account, nothing is recorded. With an account, the Sheriff will be able to record these accounts in the Financial Register: the Office keeps with no time limit, encrypted, the day\'s accounts, their totals, the treasury and, if it was pasted, the livestock; never the pasted text nor the “Recent events”, which contain player names. They can be read by the Sheriff, the leader and former holders for their period; they are not part of your data export. See the updated privacy policy for details.',
+        ],
+        'substantial' => true,
+        'decided_by' => 'Greg',
+    ],
 ];

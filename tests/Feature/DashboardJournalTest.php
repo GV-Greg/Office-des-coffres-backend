@@ -4,6 +4,7 @@ use App\Models\AnimActivityType;
 use App\Models\Character;
 use App\Models\CityInventorySnapshot;
 use App\Models\CustomsOfficer;
+use App\Models\FinanceReport;
 use App\Models\LivestockBirth;
 use App\Models\Province;
 use App\Models\ProvinceFeedPrice;
@@ -101,6 +102,13 @@ function jrEconomySources(): array
                 'withdrawn_at' => $at, 'withdrawn_by_character_id' => $author?->id,
             ]),
             'Naissance retirée : Artois par ',
+        ],
+        'bilans financiers inscrits' => [
+            fn (array $map, ?Character $author, Carbon $at, int $i) => FinanceReport::create([
+                'province_id' => $map['provinceA']->id, 'reported_on' => Carbon::parse('2026-01-01')->addDays($i)->toDateString(),
+                'character_id' => $author?->id, 'payload' => ['treasury' => $i], 'created_at' => $at, 'updated_at' => $at,
+            ]),
+            'Bilan financier inscrit : Artois par ',
         ],
         'prix du bétail enregistrés' => [
             fn (array $map, ?Character $author, Carbon $at, int $i) => ProvinceFeedPrice::create([

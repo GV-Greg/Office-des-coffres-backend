@@ -46,6 +46,7 @@ class CheckModuleData extends Command
         'customs_reports' => ['payload'],
         'customs_watchlist_entries' => ['payload'],
         'livestock_births' => ['payload'],
+        'finance_reports' => ['payload'],
     ];
 
     public function handle(): int

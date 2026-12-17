@@ -265,8 +265,8 @@ test('l\'entrée du journal des versions de la politique porte le texte validé,
 // ─── Règle 4 : export du compte ──────────────────────────────────────────────
 
 test('l\'export du compte dit, dans les deux langues, que réglages, réserves et inventaire du poste ne sont pas inclus', function () {
-    $fr = "Les réglages, les réserves et l'inventaire de la ville ou de la province que vous gérez (maire, commissaire au commerce), ainsi que les naissances et les prix de la nourriture du Livre des naissances, sont rattachés au poste et transmis à votre successeur : ils n'apparaissent pas ici.";
-    $en = 'The settings, reserves and inventory of the city or province you manage (mayor, Trade Minister), and the births and food prices of the Birth Register, are linked to the office and handed on to your successor: they do not appear here.';
+    $fr = "Les réglages, les réserves et l'inventaire de la ville ou de la province que vous gérez (maire, commissaire au commerce), ainsi que les naissances et les prix de la nourriture du Livre des naissances et les bilans du Registre financier, sont rattachés au poste et transmis à votre successeur : ils n'apparaissent pas ici.";
+    $en = 'The settings, reserves and inventory of the city or province you manage (mayor, Trade Minister), and the births and food prices of the Birth Register and the reports of the Financial Register, are linked to the office and handed on to your successor: they do not appear here.';
 
     $built = app(AccountExport::class)->build($this->mayor->user->fresh());
     expect($built['not_included']['shared_data'])->toBe("{$fr} / {$en}");

@@ -59,6 +59,11 @@ class MandateRefusal extends ValidationException
             return substr($key, strlen('livestock.api.'));
         }
 
+        // Registre financier : même contrat, ses clés sous finance.api.* (codes préfixés finance_).
+        if (str_starts_with($key, 'finance.api.')) {
+            return substr($key, strlen('finance.api.'));
+        }
+
         return str_starts_with($key, 'mandates.api.')
             ? substr($key, strlen('mandates.api.'))
             : 'admin.'.substr($key, strrpos($key, '.') + 1);

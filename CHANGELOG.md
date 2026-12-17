@@ -9,6 +9,20 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-18] — Registre financier : le bailli inscrit le bilan d'un jour
+
+### Added
+- **Table `finance_reports`** (catégorie C, contenu chiffré, ajout seul) : les comptes d'un jour d'une province, leurs totaux, la trésorerie et le cheptel. Jamais le texte collé ni les « Derniers événements ».
+- **API** `GET characters/{id}/finance`, `GET …/finance/days/{date}` (inscription en place sans auteur, veille inscrite, naissances et prix du jour), `POST …/finance/reports` : un jour du mandat jusqu'à aujourd'hui ; même contenu, rien n'est créé ; autre contenu, 409 puis remplacement confirmé. Refus si une section ne tombe pas sur son total.
+- **Journal d'administration** : « Bilan financier inscrit » et « Bilan financier remplacé ».
+- **Journal de la politique** : entrée substantielle `2026-12-17-registre-financier` (« le bailli pourra inscrire » : au lancement, le site grise encore « Inscrire au registre »).
+
+### Changed
+- **Export du compte** (JSON et PDF) : la phrase des données rattachées au poste cite aussi les bilans du Registre financier (texte validé par Greg).
+
+### Déploiement
+- 🔴 En SSH, une fois le déploiement terminé : `php artisan migrate --force` (1 table), puis `php artisan route:cache`, puis `bash scripts/probe-routes.sh --tout`. Ni configuration, ni paquet. `php artisan policy:notify 2026-12-17-registre-financier` une fois le texte de la politique en ligne (PR frontend).
+
 ## [2026-12-17] — Paquets : correctifs de Symfony et de Vite
 
 ### Security

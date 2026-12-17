@@ -117,6 +117,11 @@ $declaredTables = [
     'livestock_births' => 'C',
     'province_feed_prices' => 'C',
 
+    // C — Registre financier (17/12/2026, politique §5) : la mémoire de gestion de la province, transmise d'un titulaire au suivant.
+    // `character_id` passe à NULL par la base (nullOnDelete), le bilan reste ; comptes chiffrés, jamais le texte collé. Conservation
+    // sans limite ; « le lien est supprimé ». Absent de l'export art. 20. Tenu par Finance/FinanceReportTest.
+    'finance_reports' => 'C',
+
     // A — trace d'envoi de `policy:notify` PAR DESTINATAIRE (12/12/2026, corrections du contrôleur lot 4, `04` § 5) : « qui a reçu quel
     // e-mail de politique ». Elle disparaît avec le compte (`user_id` cascadeOnDelete), et 30 jours après la clôture de l'entrée (`policy:prune-recipients`). Tenu par Policy/PolicyNotifyTest.
     'policy_notification_recipients' => 'A',
