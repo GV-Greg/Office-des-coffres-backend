@@ -1,6 +1,7 @@
 <?php
 
 use App\Console\Commands\CheckModuleData;
+use App\Support\FinanceReportDocument;
 use App\Support\InventoryReserveDocument;
 use App\Support\ModuleDataEncrypter;
 
@@ -41,6 +42,7 @@ function maximumPlainBytes(): array
         'city_inventory_snapshots.reserves' => InventoryReserveDocument::MAX_ACTIVE * $reserve,
         'customs_watchlist_entries.payload' => (40 + 300) * 4 + 100,    // pseudo (40) + raison (300)
         'livestock_births.payload' => 2000,
+        'finance_reports.payload' => FinanceReportDocument::maxPlainBytes(),   // comptes bornés, jamais le texte collé : reste un TEXT
         'anim_decode_secrets.code' => 100,
         'anim_decode_activities.organizer_email' => 255 * 4,
         'anim_rewards_grids.organizer_email' => 255 * 4,

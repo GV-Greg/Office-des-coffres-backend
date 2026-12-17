@@ -63,7 +63,7 @@ return [
 
     'not_included' => [
         'browser_storage' => 'Your preferences (theme, language, consent) and your entries in the modules available without an account (Mine Balance, Watch) are stored in your browser only — they are not sent to our servers and therefore do not appear here.',
-        'shared_data' => 'The settings, reserves and inventory of the city or province you manage (mayor, Trade Minister), and the births and food prices of the Birth Register, are linked to the office and handed on to your successor: they do not appear here.',
+        'shared_data' => 'The settings, reserves and inventory of the city or province you manage (mayor, Trade Minister), and the births and food prices of the Birth Register and the reports of the Financial Register, are linked to the office and handed on to your successor: they do not appear here.',
         'credentials' => 'Your password (stored as a hash, non-reversible) and your login tokens are excluded from this export for your security.',
     ],
 ];

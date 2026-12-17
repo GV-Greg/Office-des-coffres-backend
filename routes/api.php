@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\CharacterController;
 use App\Http\Controllers\Api\CustomsController;
 use App\Http\Controllers\Api\CustomsListController;
 use App\Http\Controllers\Api\CustomsReportController;
+use App\Http\Controllers\Api\FinanceController;
 use App\Http\Controllers\Api\InventoryReserveController;
 use App\Http\Controllers\Api\InventorySettingsController;
 use App\Http\Controllers\Api\ItemIconController;
@@ -230,6 +231,16 @@ Route::prefix('v1')->group(function () {
                 ->where('character', '[0-9]+');
             Route::put('characters/{character}/livestock/prices/{price}', [LivestockController::class, 'updatePrice'])
                 ->where(['character' => '[0-9]+', 'price' => '[0-9]+']);
+        });
+        // Registre financier : tout passe par un personnage, la province vient de son poste de bailli. Pas de DELETE : un bilan
+        // se remplace. ⚠️ Routes ajoutées : route:cache en prod.
+        Route::get('characters/{character}/finance', [FinanceController::class, 'show'])
+            ->where('character', '[0-9]+');
+        Route::get('characters/{character}/finance/days/{date}', [FinanceController::class, 'day'])
+            ->where(['character' => '[0-9]+', 'date' => '[0-9]{4}-[0-9]{2}-[0-9]{2}']);
+        Route::middleware('throttle:30,1')->group(function () {
+            Route::post('characters/{character}/finance/reports', [FinanceController::class, 'store'])
+                ->where('character', '[0-9]+');
         });
         // Animation — Décode le code.
         // Autorisation par PROPRIÉTÉ (DecodeWorkflow), jamais par poste. ⚠️ Routes ajoutées : route:cache en prod.

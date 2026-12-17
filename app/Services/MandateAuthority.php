@@ -281,6 +281,21 @@ class MandateAuthority
         return $this->councilMandateHoldingOffice($character, self::LIVESTOCK_READER_OFFICES)->with('province')->first();
     }
 
+    /**
+     * Registre financier (Greg, 17/12/2026, échange module-finances `29`) : le BAILLI seul inscrit le bilan d'un jour, province du
+     * poste, attente du successeur comprise, comme les naissances. Au lot 1, le contexte d'un jour (veille, naissances) n'est servi
+     * qu'à lui ; la lecture du dirigeant arrive avec le Registre (lot 2).
+     */
+    public const FINANCE_WRITER_OFFICES = ['bailli'];
+
+    /** Mandat par lequel le personnage inscrit un bilan financier MAINTENANT, ou null. */
+    public function financeWriterMandate(Character $character): ?CouncilMandate
+    {
+        $mandate = $this->councilMandateHoldingOffice($character, self::FINANCE_WRITER_OFFICES)->with('province')->first();
+
+        return $mandate instanceof CouncilMandate ? $mandate : null;
+    }
+
     /** Province dont le personnage peut écrire les prix de la nourriture : jusqu'au TERME du mandat seulement. */
     public function canManageFeedPrices(Character $character): ?Province
     {

@@ -1,7 +1,7 @@
 # Architecture technique — Backend (Laravel 13)
 
 > Référence structurelle chargée automatiquement (voir `CLAUDE.md` racine). Mise à jour :
-> 14/12/2026. Vérifier le code avant de citer un détail précis si ce fichier date de plus de
+> 17/12/2026. Vérifier le code avant de citer un détail précis si ce fichier date de plus de
 > quelques semaines.
 
 Laravel 13 (PHP 8.4) + Passport (OAuth2) + Spatie Permission + MariaDB 11.4.13. Hébergement
@@ -30,6 +30,7 @@ hasMany `Province` → hasMany `City`. `CouncilMandate` → hasMany `CouncilOffi
 | `province_livestock_settings` | espèces élevées dans la province (Livre des naissances), sans lien vers un personnage | — |
 | `province_feed_prices` | prix de la nourriture du cheptel par date d'effet, auteurs nullables | C |
 | `livestock_births` | naissances, payload chiffré, retrait daté (jamais effacée), `character_id` nullable | C |
+| `finance_reports` | bilans financiers d'un jour (Registre financier), payload chiffré, ajout seul (`active` 1/NULL, `replaced_by_id`), `character_id` nullable | C |
 | `character_inventory_settings` | réglages + dernier inventaire collé, chiffré | A |
 | `city_inventory_settings` | idem ville, `updated_by_character_id` nullable | C |
 | `province_inventory_settings` | réglages province, `updated_by_character_id` nullable | C |
@@ -184,7 +185,7 @@ Bloc « Activité récente » de `/dashboard`. **Aucune table de journal** : `Ap
 - **Comptes** : compte créé, adresse confirmée (`email_verified_at`), personnage créé.
 - **Mandats** : demande (la ligne reste une fois la demande traitée), approbation, refus (`processed_at`), révocation (`revoked_at`), expiration ; poste du conseil déclaré (tant que la déclaration attend : `office_requested_at` est effacé ensuite), pris (`started_at`) et quitté (`ended_at`, sauf le poste gardé en attendant un successeur). Ni motif, ni message.
 - **Sécurité** (lignes à la couleur du module ; règle du 14/12/2026 : l'auteur d'un bilan ou d'une entrée de liste n'est **jamais montré aux joueurs**, il est montré à l'administrateur dans ce journal) : bilan de défense saisi, ou « complété ou corrigé » quand il en remplace un autre ; entrée ajoutée à une liste (**la ligne ne dit pas laquelle**) ; demande de douanier, douanier validé, refusé, révoqué ; réglage des douaniers modifié. `revocation_reason` est un code : il ne sert qu'à dire « pour inactivité » ou « par l'administration ». Une entrée retirée d'une liste et une demande retirée, que rien ne date, n'y sont pas.
-- **Sources d'Économie** : relevés de mines (« remplacé » quand le relevé en remplace un autre) ; **inventaire d'une ville enregistré**, seulement si son auteur est sûr (`updated_at` entre `inventory_saved_at` et `inventory_saved_at` + 2 s : un changement de réglage réécrit l'auteur de la ligne, et le journal se tait alors), jamais l'inventaire d'un personnage ; prix des mines créés, et **corrigés** (`updated_at` strictement postérieur à la création) ; inscriptions au Registre des stocks, province et ville (une ligne par inscription, datée de sa création et non du jour visé ; celle qui en remplace une autre dit « remplacés ») ; naissances déclarées, et retirées (`withdrawn_at`, `withdrawn_by_character_id`) ; prix du bétail enregistrés, et modifiés (même règle que les mines). `updated_at` étant écrasé, seule la **dernière** correction d'un prix est datable.
+- **Sources d'Économie** : relevés de mines (« remplacé » quand le relevé en remplace un autre) ; **inventaire d'une ville enregistré**, seulement si son auteur est sûr (`updated_at` entre `inventory_saved_at` et `inventory_saved_at` + 2 s : un changement de réglage réécrit l'auteur de la ligne, et le journal se tait alors), jamais l'inventaire d'un personnage ; prix des mines créés, et **corrigés** (`updated_at` strictement postérieur à la création) ; inscriptions au Registre des stocks, province et ville (une ligne par inscription, datée de sa création et non du jour visé ; celle qui en remplace une autre dit « remplacés ») ; naissances déclarées, et retirées (`withdrawn_at`, `withdrawn_by_character_id`) ; prix du bétail enregistrés, et modifiés (même règle que les mines) ; bilans financiers inscrits (« remplacé » quand le bilan en remplace un autre). `updated_at` étant écrasé, seule la **dernière** correction d'un prix est datable.
 - **Peu de requêtes** (14/12/2026) : une table qui porte plusieurs événements (`mayor_mandates`, `council_mandates`, `council_office_periods`, `customs_officers`) est lue **une fois**, et ses événements sont tirés de chaque ligne en PHP ; chaque source note les personnages, lieux et postes qu'elle cite (`later()`), et les lignes du journal ne sont écrites qu'après la lecture commune de ces quatre tables. Une nouvelle source suit ce modèle : aucun `with()`.
 - **Animation** : création, lancement, tirage et clôture seulement, avec le nom de l'activité et son **organisateur** sur chaque ligne (pseudo du personnage, ou nom saisi quand l'activité est sans compte) ; **rien de ce qui se passe à l'intérieur** (coffre percé, lot attribué : retirés le 14/12/2026). Chaque ligne porte un badge « Avec compte » / « Sans compte » ; une grille close avec `drawn_at` nul dit « clôturée sans tirage ».
 - **Limite de sécurité** : 300 lignes par table lue (`SOURCE_LIMIT`), les plus récentes (les mandats et les stocks lisent deux tables ; une ligne de mandat ou de douanier peut donner plusieurs lignes au journal) ; une source qui l'atteint est nommée dans un bandeau « Journal incomplet ».
@@ -267,6 +268,18 @@ Texte de la politique d'abord (« historique des naissances »). Tout passe par 
 | `App\Support\Livestock` | espèces et nourritures acceptées. Le serveur ne valide que la **forme** : quantité prise et perdue sont calculées par le site (seule table des coûts) |
 
 🔴 Aucun lecteur n'apprend qui a inscrit une naissance ou un prix (`can_withdraw` seulement). Mandat passé : de l'entrée en fonction à la fin enregistrée, étendu aux naissances que le personnage a inscrites en attendant son successeur ; rien de postérieur. Refus bilingues `livestock.api.*`. Hors export art. 20. Le cheptel et les ventes n'en font pas partie. ⚠️ **Prod** : `migrate` (3 tables), `route:cache`, aucun `config/*.php`, `.env` ni paquet ; `policy:notify 2026-11-28-historique-des-naissances` une fois le texte en ligne. Tests : `Livestock/LivestockTest`.
+
+## Registre financier (17/12/2026, lot 1 : inscription)
+
+Texte de la politique d'abord (« registre financier »). Le **Bilan financier** se lit dans le navigateur (sans compte : rien n'arrive ici). Avec un compte, le **bailli** inscrit le bilan d'un jour : `GET characters/{id}/finance` (droits, `today`, `first_day`), `GET …/finance/days/{date}` (contexte d'un jour : inscription en place, veille inscrite, naissances et prix de la nourriture du jour), `POST …/finance/reports` (`throttle:30,1`).
+
+| Pièce | Rôle |
+|---|---|
+| `MandateAuthority` | `financeWriterMandate` (bailli, province du poste, attente du successeur comprise). Au lot 1, le dirigeant ne lit rien ici |
+| `FinanceRegister` | **seul écrivain**. Un jour du mandat jusqu'à aujourd'hui ; même contenu → `unchanged`, rien n'est créé ; autre contenu → 409 `finance_needs_confirmation` (date et heure de l'inscription en place, `by_me`, **jamais l'auteur**) puis `confirm_replace` : l'ancien passe `active` NULL, gardé, plus montré |
+| `FinanceReportDocument` | forme du contenu : langue, trois sections (comptes `number`/`label`/`cents`, `total`), `treasury`, `livestock`, version du lecteur. Montants en **centimes entiers**. Refus si la somme d'une section ne tombe pas sur son total (1 centime toléré) ; « produits − charges = variation » n'est qu'une alerte de l'écran. Bornes calculées pour tenir dans un `TEXT` (`maxPlainBytes`) |
+
+🔴 Jamais le texte collé ni les « Derniers événements » (noms de personnages tiers) : le serveur ne reçoit que l'analyse. Contenu chiffré (`EncryptedModuleData`), catégorie C, hors export art. 20. Refus bilingues `finance.api.*`. ⚠️ **Prod** : `migrate` (1 table), `route:cache`, aucun `config/*.php`, `.env` ni paquet ; `policy:notify 2026-12-17-registre-financier` une fois le texte en ligne. Tests : `Finance/FinanceReportTest`, `Finance/FinanceRulesTest` (règles du serveur), `Finance/FinanceTextesTest` (textes validés).
 
 ## Animation — Décode le code (27/10/2026, refondue 28/10)
 

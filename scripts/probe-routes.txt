@@ -29,3 +29,4 @@ GET   characters/1/mine-registry        401
 GET   characters/1/inventory-scopes     401
 GET   characters/1/inventory-reserves/personal 401
 GET   characters/1/livestock              401
+GET   characters/1/finance                401

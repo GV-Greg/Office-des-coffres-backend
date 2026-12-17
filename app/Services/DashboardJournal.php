@@ -14,6 +14,7 @@ use App\Models\CouncilOfficePeriod;
 use App\Models\CustomsOfficer;
 use App\Models\CustomsReport;
 use App\Models\CustomsWatchlistEntry;
+use App\Models\FinanceReport;
 use App\Models\LivestockBirth;
 use App\Models\Mandate;
 use App\Models\MayorMandate;
@@ -103,6 +104,7 @@ class DashboardJournal
         'city_inventory_snapshots' => ['id', 'city_id', 'character_id', 'created_at', 'replaced_by_id'],
         'city_inventory_settings' => ['id', 'city_id', 'updated_by_character_id', 'inventory_saved_at', 'updated_at'],
         'livestock_births' => ['id', 'province_id', 'character_id', 'created_at', 'withdrawn_at', 'withdrawn_by_character_id'],
+        'finance_reports' => ['id', 'province_id', 'character_id', 'created_at', 'replaced_by_id'],
         'customs_reports' => ['id', 'city_id', 'character_id', 'created_at', 'replaced_by_id'],
         'customs_watchlist_entries' => ['id', 'province_id', 'added_by_character_id', 'created_at'],
         'customs_officers' => [
@@ -144,7 +146,7 @@ class DashboardJournal
         self::MANDATES => ['mandates', 'officePeriods'],
         self::ECONOMY => [
             'mineReports', 'minePrices', 'minePriceChanges', 'stockSnapshots', 'cityInventorySaves',
-            'births', 'withdrawnBirths', 'feedPrices', 'feedPriceChanges',
+            'births', 'withdrawnBirths', 'feedPrices', 'feedPriceChanges', 'financeReports',
         ],
         self::ANIMATION => ['decodeCreated', 'decodeLaunched', 'decodeClosed', 'gridsCreated', 'gridsDrawn', 'gridsClosed'],
         self::SECURITY => ['customsReports', 'watchlistAdditions', 'customsOfficers', 'securitySettings'],
@@ -518,6 +520,21 @@ class DashboardJournal
             ['characters' => ['withdrawn_by_character_id'], 'rk_provinces' => ['province_id']],
             fn (Model $b) => $this->push($domain, $b->getAttribute('withdrawn_at'), 'fa-rotate-left', 'text-amber-400',
                 __('dashboard.event_birth_withdrawn', $this->placeAndAuthor($b->getAttribute('province_id'), $b->getAttribute('withdrawn_by_character_id')))));
+    }
+
+    /**
+     * Bilans financiers inscrits ; celui qui en remplace un autre le dit. Une ligne par inscription, datée du moment où elle est
+     * faite (jamais du jour qu'elle vise). Le contenu (`payload`) n'est pas sélectionné.
+     */
+    private function financeReports(string $domain): void
+    {
+        $rows = $this->rows($this->source(FinanceReport::class), 'created_at', 'finance_reports');
+        $replacing = $this->replacing(FinanceReport::class, $rows);
+
+        $this->later($rows, ['characters' => ['character_id'], 'rk_provinces' => ['province_id']],
+            fn (Model $r) => $this->push($domain, $r->getAttribute('created_at'), 'fa-coins', 'text-amber-400',
+                __(isset($replacing[$r->getKey()]) ? 'dashboard.event_finance_report_replaced' : 'dashboard.event_finance_report',
+                    $this->placeAndAuthor($r->getAttribute('province_id'), $r->getAttribute('character_id')))));
     }
 
     /** Prix du bétail enregistrés (un nouveau jeu de prix). Les montants ne sont pas sélectionnés. */

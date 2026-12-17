@@ -79,6 +79,10 @@ $exportDecisions = [
     'livestock_births' => 'excluded',
     'province_feed_prices' => 'excluded',
 
+    // C — Registre financier : comptes de la province, transmis au successeur. Non exportés ; AccountExport le dit dans
+    // `not_included.shared_data`.
+    'finance_reports' => 'excluded',
+
     // A — trace d'envoi des e-mails de politique (`policy:notify`, lot 4 des corrections du contrôleur) : entrée du journal, compte,
     // date d'envoi. Trace d'exploitation sans contenu, qui disparaît avec le compte : non exportée (l'e-mail lui-même est une
     // information légale que le compte a reçue à son adresse).
