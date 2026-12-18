@@ -283,8 +283,8 @@ class MandateAuthority
 
     /**
      * Registre financier (Greg, 17/12/2026, échange module-finances `29`) : le BAILLI seul inscrit le bilan d'un jour, province du
-     * poste, attente du successeur comprise, comme les naissances. Au lot 1, le contexte d'un jour (veille, naissances) n'est servi
-     * qu'à lui ; la lecture du dirigeant arrive avec le Registre (lot 2).
+     * poste, attente du successeur comprise, comme les naissances. Le contexte d'un jour à inscrire (veille, naissances) n'est servi
+     * qu'à lui ; la lecture du Registre (lot 2) passe par FINANCE_READER_OFFICES.
      */
     public const FINANCE_WRITER_OFFICES = ['bailli'];
 
@@ -294,6 +294,51 @@ class MandateAuthority
         $mandate = $this->councilMandateHoldingOffice($character, self::FINANCE_WRITER_OFFICES)->with('province')->first();
 
         return $mandate instanceof CouncilMandate ? $mandate : null;
+    }
+
+    /**
+     * Lecture du Registre financier (lot 2, échange module-finances `45` et `46`) : le bailli et le dirigeant de la province du poste,
+     * maintenant ; les anciens titulaires de ces deux postes relisent la période de leur mandat (FinanceRegistryReader).
+     */
+    public const FINANCE_READER_OFFICES = ['bailli', 'leader'];
+
+    /** Mandat par lequel le personnage consulte le Registre financier MAINTENANT, ou null. */
+    public function financeReaderMandate(Character $character): ?CouncilMandate
+    {
+        $mandate = $this->councilMandateHoldingOffice($character, self::FINANCE_READER_OFFICES)->with('province')->first();
+
+        return $mandate instanceof CouncilMandate ? $mandate : null;
+    }
+
+    /**
+     * Mandats PASSÉS par lesquels le personnage a consulté le Registre financier : la règle des mines (approuvés, jamais révoqués, entrés
+     * en fonction, terminés, avec une période de poste de FINANCE_READER_OFFICES). Un mandat qui attend son successeur est « en cours ».
+     *
+     * @return Collection<int, CouncilMandate> `province` et `officePeriods.office` chargées, du plus récent au plus ancien
+     */
+    public function pastFinanceReaderMandates(Character $character): Collection
+    {
+        $current = $this->financeReaderMandate($character);
+
+        return CouncilMandate::query()
+            ->when($current, fn ($query) => $query->whereKeyNot($current->id))
+            ->where('character_id', $character->id)
+            ->where('status', CouncilMandate::APPROVED)
+            ->whereNotNull('in_office_from')
+            ->where('holds_until', '<=', Carbon::now())
+            ->whereHas('officePeriods', fn ($periods) => $periods->whereHas('office', fn ($office) => $office->whereIn('key', self::FINANCE_READER_OFFICES)))
+            ->with(['province', 'officePeriods' => fn ($periods) => $periods->with('office')->orderByDesc('started_at')])
+            ->orderByDesc('holds_until')
+            ->get();
+    }
+
+    /** Le DERNIER poste de FINANCE_READER_OFFICES tenu sur ce mandat, ou null. */
+    public function lastFinanceReaderOffice(CouncilMandate $mandate): ?CouncilOffice
+    {
+        return $mandate->officePeriods->loadMissing('office')
+            ->sortByDesc('started_at')
+            ->first(fn ($period) => in_array($period->office?->key, self::FINANCE_READER_OFFICES, true))
+            ?->office;
     }
 
     /** Province dont le personnage peut écrire les prix de la nourriture : jusqu'au TERME du mandat seulement. */

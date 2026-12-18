@@ -9,6 +9,16 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-19] — Registre financier : la lecture, par le bailli, le dirigeant et les anciens titulaires
+
+### Added
+- **Lecture du Registre financier** (`FinanceRegistryReader`) : le bailli et le dirigeant en fonction lisent tous les jours inscrits de leur province, depuis toujours ; un ancien bailli ou dirigeant relit la période de son mandat (de son entrée en fonction au jour où il a pris fin, exclu), jamais un mandat révoqué. Jamais un auteur, jamais un bilan remplacé.
+- **API** `GET characters/{id}/finance/registry` (chaque jour en résumé : trésorerie et totaux ; le détail des comptes à partir de la veille de l'entrée en fonction du lecteur, avec les naissances et les prix de la nourriture), `GET …/finance/registry/days/{date}` (un jour plus ancien, en entier, avec sa veille), `GET …/finance/mandates/{mandate}` (un mandat passé, lecture seule ; 403, jamais 404). `GET characters/{id}/finance` dit aussi `read` et `past_mandates`.
+- Message de refus `finance_not_reader` (français et anglais).
+
+### Déploiement
+- 🔴 En SSH, une fois le déploiement terminé : `php artisan route:cache` (trois routes), puis `bash scripts/probe-routes.sh --tout`. Ni migration, ni configuration, ni paquet.
+
 ## [2026-12-18] — Registre financier : le bailli inscrit le bilan d'un jour
 
 ### Added
