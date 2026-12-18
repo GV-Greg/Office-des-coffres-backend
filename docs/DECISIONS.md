@@ -583,3 +583,16 @@ pas : celles d'une ville ou d'une province restent au poste, sans auteur enregis
 **Conséquences** — Deux appareils qui créent chacun une réserve peuvent dépasser ensemble le stock : chaque réponse porte la liste
 entière, et l'écran relit les réserves avant d'inscrire. Un client qui n'est pas le site peut enregistrer une réserve trop grande ;
 cela ne touche que sa propre collectivité et s'affiche en alerte.
+
+## Registre financier : qui lit quoi (18/12/2026)
+
+**Décision** (Greg, échange `module-finances`, `46`) —
+- Le **bailli** et le **dirigeant** en fonction lisent **tous** les jours inscrits de leur province, depuis toujours (comme le Registre
+  des mines), et non la seule période de leur mandat. Le dirigeant n'inscrit rien.
+- Un **ancien bailli** ou un **ancien dirigeant** relit la période de son mandat seulement, de son entrée en fonction au jour où il a
+  pris fin, exclu ; jamais un mandat révoqué. Il ne lit pas les jours d'avant son mandat.
+- Jamais un auteur ni un bilan remplacé n'est servi à un lecteur.
+
+**Conséquence technique** — Pour garder la réponse légère avec tout l'historique, chaque jour est servi en **résumé** (trésorerie,
+totaux) ; le **détail** des comptes ne l'est qu'à partir de la veille de l'entrée en fonction du lecteur, et un jour plus ancien se
+lit à la demande (`GET …/finance/registry/days/{date}`, titulaire en fonction seulement ; un jour à venir est refusé).

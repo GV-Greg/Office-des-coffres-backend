@@ -721,7 +721,7 @@ test('les messages de refus existent en français et en anglais, avec les mêmes
     $fr = trans('finance.api', [], 'fr');
     $en = trans('finance.api', [], 'en');
 
-    expect(array_keys($fr))->toBe(['finance_not_recorder', 'finance_outside_term', 'finance_malformed', 'finance_section_mismatch', 'finance_needs_confirmation'])
+    expect(array_keys($fr))->toBe(['finance_not_recorder', 'finance_not_reader', 'finance_outside_term', 'finance_malformed', 'finance_section_mismatch', 'finance_needs_confirmation'])
         ->and(array_keys($en))->toBe(array_keys($fr));
     foreach ($fr as $key => $text) {
         expect($text)->toBeString()->not->toBe('')->and($en[$key])->toBeString()->not->toBe('')->and($en[$key])->not->toBe($text)

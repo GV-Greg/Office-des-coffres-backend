@@ -238,6 +238,13 @@ Route::prefix('v1')->group(function () {
             ->where('character', '[0-9]+');
         Route::get('characters/{character}/finance/days/{date}', [FinanceController::class, 'day'])
             ->where(['character' => '[0-9]+', 'date' => '[0-9]{4}-[0-9]{2}-[0-9]{2}']);
+        // Lecture du Registre financier (lot 2) : bailli et dirigeant ; un mandat passé, lecture seule et fenêtré. ⚠️ Routes ajoutées : route:cache en prod.
+        Route::get('characters/{character}/finance/registry', [FinanceController::class, 'registry'])
+            ->where('character', '[0-9]+');
+        Route::get('characters/{character}/finance/registry/days/{date}', [FinanceController::class, 'registryDay'])
+            ->where(['character' => '[0-9]+', 'date' => '[0-9]{4}-[0-9]{2}-[0-9]{2}']);
+        Route::get('characters/{character}/finance/mandates/{mandate}', [FinanceController::class, 'mandate'])
+            ->where(['character' => '[0-9]+', 'mandate' => '[0-9]+']);
         Route::middleware('throttle:30,1')->group(function () {
             Route::post('characters/{character}/finance/reports', [FinanceController::class, 'store'])
                 ->where('character', '[0-9]+');
