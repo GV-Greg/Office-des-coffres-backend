@@ -106,6 +106,8 @@ class LivestockController extends Controller
             'species' => ['required', Rule::in(array_keys(Livestock::SPECIES))],
             'ingredient' => ['required', Rule::in(Livestock::FEEDS)],
             'quantity' => ['required', 'integer', 'min:1', 'max:'.Livestock::MAX_BATCH],
+            // Le multiplicateur : `quantity`, `taken` et `wasted` restent ceux d'UNE opération ; absent = une fois.
+            'times' => ['sometimes', 'integer', 'min:1', 'max:'.Livestock::MAX_TIMES],
             'taken' => ['required', 'integer', 'min:1', 'max:1000'],
             'wasted' => ['required', 'numeric', 'min:0', 'lt:1'],
         ]);

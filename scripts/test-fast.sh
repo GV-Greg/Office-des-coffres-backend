@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Passe rapide de Pest : copie le code dans le système de fichiers PROPRE du conteneur `odc-backend`, puis y lance `php artisan test`.
+# Passe rapide de Pest : copie le code dans le système de fichiers PROPRE du conteneur `atelier-odc-backend`, puis y lance `php artisan test`.
 #
 # POURQUOI : en dev, `./backend` est monté dans le conteneur depuis le disque Windows (`/mnt/d`, pont 9P) : chaque ouverture de fichier PHP en paie le prix.
 # Mesuré le 25/11/2026, même commit, même machine : la suite complète prend 294 à 299 s sur ce montage et 48 s sur une copie interne au conteneur (÷ 6).
@@ -9,7 +9,7 @@
 # Usage :   bash scripts/test-fast.sh                           toute la suite
 #           bash scripts/test-fast.sh tests/Feature/Security    un dossier ou un fichier
 #           bash scripts/test-fast.sh --filter=CustomsProvince  tout argument est passé à `php artisan test`
-# Variable : ODC_FAST_CONTAINER = nom du conteneur (défaut : odc-backend) ; ODC_FAST_DIR = dossier de la copie dans le conteneur (défaut : /tmp/odc-be).
+# Variable : ODC_FAST_CONTAINER = nom du conteneur (défaut : atelier-odc-backend) ; ODC_FAST_DIR = dossier de la copie dans le conteneur (défaut : /tmp/odc-be).
 # Code de sortie : celui de `php artisan test`.
 #
 # Ce que le script ne fait PAS : il ne modifie jamais le dossier de travail ni la base de dev (les tests tournent sur SQLite en mémoire, `APP_ENV=testing` imposé par
@@ -19,7 +19,7 @@
 set -uo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CONTAINER="${ODC_FAST_CONTAINER:-odc-backend}"
+CONTAINER="${ODC_FAST_CONTAINER:-atelier-odc-backend}"
 DEST="${ODC_FAST_DIR:-/tmp/odc-be}"
 
 die() { echo "✗ $*" >&2; exit 2; }

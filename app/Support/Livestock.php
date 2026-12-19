@@ -21,4 +21,7 @@ final class Livestock
 
     /** Nombre d'animaux par opération du jeu. */
     public const MAX_BATCH = 4;
+
+    /** Nombre de fois qu'une même opération est inscrite en une ligne, le même jour (multiplicateur). */
+    public const MAX_TIMES = 10;
 }

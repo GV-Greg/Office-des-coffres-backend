@@ -9,6 +9,18 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-19] — Livre des naissances : le multiplicateur
+
+### Added
+- **Multiplicateur** : une naissance s'inscrit avec `times` (entier de 1 à 10, `Livestock::MAX_TIMES`), le nombre de fois que la même opération a été faite ce jour-là ; `quantity`, `taken` et `wasted` restent ceux d'une opération, bornes inchangées. `times` absent vaut 1 (un site encore en cache pendant le déploiement reste servi). Il est gardé dans le `payload` chiffré.
+- Une naissance inscrite avant le multiplicateur est servie avec `times: 1`, sans migration.
+
+### Changed
+- `scripts/test-fast.sh` vise par défaut le conteneur `atelier-odc-backend` (l'ancien `odc-backend` n'existe plus) ; `README.md` et `docs/TESTS.md` citent les mêmes conteneurs (`atelier-odc-backend`, `atelier-odc-db`).
+
+### Déploiement
+- Rien à lancer en SSH : ni route, ni migration, ni configuration, ni paquet.
+
 ## [2026-12-19] — Sonde des routes : les trois routes de lecture du Registre financier
 
 ### Changed

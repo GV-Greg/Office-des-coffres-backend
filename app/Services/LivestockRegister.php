@@ -43,7 +43,9 @@ class LivestockRegister
     }
 
     /**
-     * @param  array{born_on: string, species: string, ingredient: string, quantity: int, taken: int, wasted: numeric}  $data
+     * `quantity`, `taken` et `wasted` valent pour UNE opération du jeu ; `times` dit combien de fois elle a été faite ce jour-là.
+     *
+     * @param  array{born_on: string, species: string, ingredient: string, quantity: int, taken: int, wasted: numeric, times?: int}  $data
      *
      * @throws MandateRefusal
      */
@@ -75,6 +77,7 @@ class LivestockRegister
                 'quantity' => (int) $data['quantity'],
                 'taken' => (int) $data['taken'],
                 'wasted' => (float) $data['wasted'],
+                'times' => (int) ($data['times'] ?? 1),
             ],
         ]);
     }
@@ -115,13 +118,17 @@ class LivestockRegister
             ->values();
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * Une naissance d'avant le multiplicateur n'a pas de `times` dans son payload : elle est servie à 1 (sans migration).
+     *
+     * @return array<string, mixed>
+     */
     public function present(LivestockBirth $birth, ?Character $writer = null): array
     {
         return [
             'id' => $birth->id,
             'born_on' => $birth->born_on->toDateString(),
-        ] + $birth->payload + [
+        ] + $birth->payload + ['times' => 1] + [
             'can_withdraw' => $writer !== null && $this->canWithdraw($writer, $birth),
         ];
     }

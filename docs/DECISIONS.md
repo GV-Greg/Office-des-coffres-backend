@@ -596,3 +596,16 @@ cela ne touche que sa propre collectivité et s'affiche en alerte.
 **Conséquence technique** — Pour garder la réponse légère avec tout l'historique, chaque jour est servi en **résumé** (trésorerie,
 totaux) ; le **détail** des comptes ne l'est qu'à partir de la veille de l'entrée en fonction du lecteur, et un jour plus ancien se
 lit à la demande (`GET …/finance/registry/days/{date}`, titulaire en fonction seulement ; un jour à venir est refusé).
+
+## Livre des naissances : une opération et son nombre de fois (19/12/2026)
+
+**Décision** (Greg et Cowork, échange `naissances-multiplicateur`) — Une inscription garde les valeurs d'**une** opération du jeu
+(`quantity` 1 à 4, `taken`, `wasted`), plus `times` (1 à 10), le nombre de fois qu'elle a été faite ce jour-là. Le serveur ne
+multiplie rien ; le site fait les totaux. Les bornes de `taken` et `wasted` restent celles d'une opération.
+
+**Écarté** — Écrire les totaux dans `taken` et `wasted` : il aurait fallu relever les bornes (jusqu'à 2 760 brins), et `taken`
+aurait voulu dire « par opération » sur les anciennes lignes et « total » sur les nouvelles.
+
+**Conséquences** — Une naissance d'avant le multiplicateur, sans `times`, est servie à `times: 1`, sans migration. `times` absent à
+l'inscription vaut 1 : un site encore en cache pendant un déploiement continue d'inscrire. `times: null` est refusé (règle
+`integer` sans `nullable`).
