@@ -263,7 +263,7 @@ Texte de la politique d'abord (« historique des naissances »). Tout passe par 
 | Pièce | Rôle |
 |---|---|
 | `MandateAuthority` | `birthWriterMandate` (bailli, attente du successeur comprise), `livestockReaderMandate` (bailli, dirigeant : lecture et réglage des espèces), `canManageFeedPrices` / `canEditFeedPriceOn` (bailli, **jusqu'au terme** — même règle que les prix des mines), `pastLivestockReaderMandates` (approuvés, jamais révoqués) |
-| `LivestockRegister` | **seul écrivain** des naissances et des espèces. Naissance : un jour du mandat jusqu'à aujourd'hui, espèce réglée, nourriture compatible ; retrait **le jour du jeu même** par son auteur, jamais d'effacement ; au plus 500 servies |
+| `LivestockRegister` | **seul écrivain** des naissances et des espèces. Naissance : un jour du mandat jusqu'à aujourd'hui, espèce réglée, nourriture compatible ; `quantity` (1 à 4), `taken`, `wasted` valent pour **une opération** du jeu, `times` (1 à 10, absent = 1, 19/12/2026) pour le nombre de fois ; une ligne d'avant le multiplicateur est servie à `times: 1`, sans migration ; retrait **le jour du jeu même** par son auteur, jamais d'effacement ; au plus 500 servies |
 | `FeedPrices` | **seul écrivain** des prix : au moins une nourriture, ni futur ni hors mandat, un jeu par date, correction sans suppression |
 | `App\Support\Livestock` | espèces et nourritures acceptées. Le serveur ne valide que la **forme** : quantité prise et perdue sont calculées par le site (seule table des coûts) |
 

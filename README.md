@@ -143,33 +143,33 @@ sur le site, supprimer la copie (`rm ~/env-avant-passport`).
 **Laravel Boost** (18/11/2026, `laravel/boost` en `require-dev` : absent de la prod, `composer install --no-dev` l'ignore) — serveur MCP
 de Laravel pour les assistants de code (schéma de la base, journaux, documentation, dernière erreur…). PHP n'existe que dans le
 conteneur : le serveur se déclare donc **par Docker**, pas par `php artisan boost:mcp` seul :
-`claude mcp add -s local -t stdio laravel-boost -- docker exec -i odc-backend php artisan boost:mcp` (conteneur `odc-backend` démarré).
+`claude mcp add -s local -t stdio laravel-boost -- docker exec -i atelier-odc-backend php artisan boost:mcp` (conteneur `atelier-odc-backend` démarré).
 `boost.json` ne retient que le volet MCP (`php artisan boost:install --mcp`) : ni fichier de consignes (`CLAUDE.md`, `AGENTS.md`),
 ni skills dans le dépôt.
 
-Via Docker (`docker-compose.dev.yml` à la racine du workspace, conteneurs `odc-backend` +
-`odc-db`) — PHP/Composer ne sont généralement pas installés sur l'hôte :
+Via Docker (`docker-compose.dev.yml` à la racine du workspace, conteneurs `atelier-odc-backend` +
+`atelier-odc-db`) — PHP/Composer ne sont généralement pas installés sur l'hôte :
 
 ```bash
 docker compose -f ../docker-compose.dev.yml up -d db backend
-docker exec odc-backend composer install
-docker exec odc-backend sh -c '[ -f .env ] || cp .env.example .env'   # jamais par-dessus un .env existant
-docker exec -e APP_ENV=local odc-backend php artisan key:generate     # première installation seulement ; `.env.example` dit APP_ENV=production, où la commande est refusée
-docker exec odc-backend php artisan migrate
+docker exec atelier-odc-backend composer install
+docker exec atelier-odc-backend sh -c '[ -f .env ] || cp .env.example .env'   # jamais par-dessus un .env existant
+docker exec -e APP_ENV=local atelier-odc-backend php artisan key:generate     # première installation seulement ; `.env.example` dit APP_ENV=production, où la commande est refusée
+docker exec atelier-odc-backend php artisan migrate
 ```
 
 ⚠️ **Poste déjà installé : ne recopier ni `.env.example` sur `.env`, ni relancer `key:generate`.**
 `MODULE_DATA_KEY` chiffre les données de module (relevés, inventaires, activités…) : un `.env` écrasé
 sans copie de cette clé rend les données déjà chiffrées de la base **définitivement illisibles**. Gardez
 une copie du `.env` hors du dépôt avant toute manipulation, puis vérifiez avec
-`docker exec odc-backend php artisan module-data:check`.
+`docker exec atelier-odc-backend php artisan module-data:check`.
 
 Le démarrage du conteneur (`docker-entrypoint.sh`) lance `composer install` si `vendor/` est absent ;
 s'il échoue (réseau, `composer.lock`), le conteneur s'arrête avec un message : il ne bascule **jamais**
 sur `composer update`, qui réécrirait `composer.lock`.
 
 Les assets Vite (`resources/js`, `resources/sass`) doivent être compilés **depuis l'hôte**
-(Node n'est pas installé dans le conteneur `odc-backend`) :
+(Node n'est pas installé dans le conteneur `atelier-odc-backend`) :
 
 ```bash
 npm install
@@ -184,7 +184,7 @@ encadrée, ou en badge de statut) pour en comparer la mise en forme. Il **suppri
 prévisualiser tout autre email : changer le tableau de lignes et le gabarit passé à `buildMail()`.
 
 ```bash
-docker exec odc-backend php artisan tinker --execute="include 'gen_proposals.php';"
+docker exec atelier-odc-backend php artisan tinker --execute="include 'gen_proposals.php';"
 ```
 
 ---
@@ -287,7 +287,7 @@ seul l'email doit être vérifié.
 `admin` (middleware `role:admin`) en plus de `auth`+`verified`. Pour attribuer ce rôle à un
 compte :
 ```bash
-docker exec odc-backend php artisan tinker --execute="
+docker exec atelier-odc-backend php artisan tinker --execute="
 \App\Models\Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
 \App\Models\User::where('email', 'ton@email.com')->first()->assignRole('admin');
 "
@@ -318,10 +318,10 @@ docker exec odc-backend php artisan tinker --execute="
 ## Tests
 
 ```bash
-docker exec odc-backend composer pest              # Tous les tests, one-shot
-docker exec odc-backend composer test:auth         # Un domaine ciblé — voir docs/TESTS.md
-docker exec odc-backend ./vendor/bin/pint --test    # Vérifier le style (sans corriger)
-docker exec odc-backend ./vendor/bin/pint           # Corriger le style
+docker exec atelier-odc-backend composer pest              # Tous les tests, one-shot
+docker exec atelier-odc-backend composer test:auth         # Un domaine ciblé — voir docs/TESTS.md
+docker exec atelier-odc-backend ./vendor/bin/pint --test    # Vérifier le style (sans corriger)
+docker exec atelier-odc-backend ./vendor/bin/pint           # Corriger le style
 ```
 
 Base SQLite in-memory configurée dans `phpunit.xml`. Attention : `CharacterFactory` utilise `RAND()` (MySQL/MariaDB) — passer `'city_id' => null` explicitement dans les factories de test.

@@ -24,7 +24,7 @@ alors le `.env` de la machine (en CI, une copie de `.env.example`).
 - ⚠️ Hors des tests, `php artisan … --env=testing` lit désormais le `.env` de la machine, **donc sa base** : ne pas s'en
   servir pour viser une base jetable.
 
-## Scripts (`composer <script>`, à exécuter via `docker exec odc-backend composer <script>`)
+## Scripts (`composer <script>`, à exécuter via `docker exec atelier-odc-backend composer <script>`)
 
 | Script | Ce qu'il fait | Périmètre |
 |---|---|---|
