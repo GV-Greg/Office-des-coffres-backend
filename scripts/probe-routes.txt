@@ -30,3 +30,6 @@ GET   characters/1/inventory-scopes     401
 GET   characters/1/inventory-reserves/personal 401
 GET   characters/1/livestock              401
 GET   characters/1/finance                401
+GET   characters/1/finance/registry       401
+GET   characters/1/finance/registry/days/2026-12-01 401
+GET   characters/1/finance/mandates/1     401

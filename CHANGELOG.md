@@ -9,6 +9,11 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-19] — Sonde des routes : les trois routes de lecture du Registre financier
+
+### Changed
+- `scripts/probe-routes.txt` : `finance/registry`, `finance/registry/days/{date}` et `finance/mandates/{mandate}` sont sondées après chaque déploiement (401 sans jeton). Codes vérifiés en production avant le commit (18 routes sur 18).
+
 ## [2026-12-19] — Registre financier : la lecture, par le bailli, le dirigeant et les anciens titulaires
 
 ### Added
