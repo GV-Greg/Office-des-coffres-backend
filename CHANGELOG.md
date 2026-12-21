@@ -9,6 +9,14 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-21] — Mise à jour de sécurité : phpseclib 4.0.5
+
+### Security
+- `phpseclib/phpseclib` passe de 4.0.4 à 4.0.5 (dépendance de Passport ; seul `composer.lock` change) : la version corrige les avis de gravité haute que l'audit des paquets relevait. Aucun code du projet n'appelle ses fonctions SSH ou SFTP.
+
+### Déploiement
+- 🔴 En SSH, une fois le déploiement terminé : `composer install --no-dev` (`vendor/` ne part jamais par FTP). Ni route, ni migration, ni configuration.
+
 ## [2026-12-19] — Livre des naissances : le multiplicateur
 
 ### Added
