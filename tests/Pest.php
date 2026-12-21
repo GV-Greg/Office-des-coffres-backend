@@ -72,6 +72,12 @@ function activateRewardsType(): void
     AnimActivityType::where('key', 'rewards')->update(['is_active' => true]);
 }
 
+/** Le Carrousel naît inactif (seeder) : ses tests l'activent, comme le ferait l'administrateur. */
+function activateCarrouselType(): void
+{
+    AnimActivityType::where('key', 'carrousel')->update(['is_active' => true]);
+}
+
 /**
  * Les tables rattachées à un compte ou à un personnage, détectées sur le schéma : un nom de colonne qui le dit
  * (`user_id`, `character_id`, `email`, avec ou sans préfixe : `reviewed_by_character_id`), le pivot de Spatie

@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 
 /**
- * Ferme les activités d'Animation (Décode le code, Grille des lots : `AnimKinds`) restées 30 jours sans action (brief : « auto après 30
+ * Ferme les activités d'Animation (Décode le code, Grille des lots, compétitions du Carrousel : `AnimKinds`) restées 30 jours sans action (brief : « auto après 30
  * jours sans action »). Dernière action = `lastActionAt` du service de chaque activité (dernière proposition, dernier lot, lancement, tirage,
  * création ou réouverture) ; une activité jamais commencée se mesure depuis sa création. La fermeture d'une activité SANS COMPTE est la
  * clôture définitive de son service : photo figée, effacement des données personnelles (Décode envoie en plus un compte rendu à l'adresse
@@ -20,7 +20,7 @@ class CloseInactiveAnimActivities extends Command
 {
     protected $signature = 'anim:close-inactive';
 
-    protected $description = 'Ferme les activités d\'Animation (Décode le code, Grille des lots) sans action depuis 30 jours.';
+    protected $description = 'Ferme les activités d\'Animation (Décode le code, Grille des lots, Carrousel) sans action depuis 30 jours.';
 
     public function handle(): int
     {

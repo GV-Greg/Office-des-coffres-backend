@@ -17,7 +17,8 @@ use Throwable;
  * LA porte unique de suppression d'un compte ou d'un personnage (fil mandats-historique, 12).
  *
  * Elle archive d'abord l'historique des postes (catégorie D, décision de Greg du 03/10/2026 : il
- * survit à la suppression), puis supprime. La cascade SQL (`users` → `characters` → mandats) ne
+ * survit à la suppression), clôt les compétitions du Carrousel encore ouvertes (catégorie C : elles
+ * restent, closes et sans lien), puis supprime. La cascade SQL (`users` → `characters` → mandats) ne
  * déclenche AUCUN évènement Eloquent sur les personnages : un `$user->delete()` écrit ailleurs
  * effacerait l'historique en silence.
  *
@@ -26,7 +27,10 @@ use Throwable;
  */
 class AccountDeletion
 {
-    public function __construct(private readonly OfficeHistory $history) {}
+    public function __construct(
+        private readonly OfficeHistory $history,
+        private readonly CarrouselCompetitions $competitions,
+    ) {}
 
     /**
      * Archive, efface les traces sans clé étrangère, puis supprime un compte — pour TOUS les
@@ -50,9 +54,13 @@ class AccountDeletion
                 $user = $recheck(User::query()->lockForUpdate()->find($user->getKey()));
             }
 
-            foreach ($user->characters()->get() as $character) {
+            $characters = $user->characters()->get();
+            foreach ($characters as $character) {
                 $this->history->archiveCharacter($character);
             }
+            // Le Carrousel (catégorie C) : une compétition survit à son organisateur, mais CLOSE. La base ne fait que vider le lien
+            // (nullOnDelete), sans prévenir le code : elle est donc close ici, avant la suppression, dans la même transaction.
+            $this->competitions->closeForCharacters($characters->modelKeys());
             $this->deleteTracesWithoutForeignKey($user);
             $user->delete();
         });
@@ -100,6 +108,7 @@ class AccountDeletion
     {
         DB::transaction(function () use ($character) {
             $this->history->archiveCharacter($character);
+            $this->competitions->closeForCharacters([$character->getKey()]);
             $character->delete();
         });
     }

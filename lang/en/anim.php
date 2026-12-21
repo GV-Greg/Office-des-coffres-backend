@@ -45,6 +45,13 @@ return [
         'reset_invalid' => 'This link is no longer valid: ask for a new one.',
         'reset_unavailable' => 'No link can be issued for this activity (created with an account, or closed).',
         'email_confirm_invalid' => 'This address cannot be confirmed: the link has expired or the activity no longer exists.',
+        // The Carousel: the competition (always with an account).
+        'competition_not_found' => 'This competition does not exist.',
+        'competition_not_owner' => 'Only the character who created this competition can manage it.',
+        'competition_closed' => 'This competition is closed: reopen it to change it.',
+        'competition_not_closed' => 'This competition is not closed.',
+        'competition_place_required' => 'Pick the competition\'s place: at least a kingdom.',
+        'competition_place_mismatch' => 'The chosen place does not hold together: the city must be in the province, and the province in the kingdom.',
     ],
 
     'status' => [
@@ -57,9 +64,14 @@ return [
         'filled' => 'Filled',
         'drawed' => 'Drawn',
         'confirmed' => 'Drawn',
+        // The Carousel.
+        'open' => 'Open',
     ],
 
     'types' => [
+        'carrousel' => [
+            'name' => 'Carousel',
+        ],
         'rewards' => [
             'name' => 'Prize Grid',
         ],

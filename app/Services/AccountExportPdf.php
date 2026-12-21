@@ -8,7 +8,8 @@ use Illuminate\Support\Carbon;
  * Le PDF de l'export « mes données » : un RÉSUMÉ, tiré de la même structure que le JSON (`AccountExport::build()`).
  *
  * Décision de Greg du 11/12/2026 : le PDF donne le compte en entier et, pour chaque personnage, sa résidence et des
- * compteurs (postes, demandes de douanier, activité de douane, inventaire enregistré ou non), sans le détail. La copie
+ * compteurs (postes, demandes de douanier, activité de douane, inventaire enregistré ou non), sans le détail. Une exception
+ * (21/12/2026) : les compétitions du Carrousel, une ligne chacune (DETAILED_WHEN_PRESENT). La copie
  * complète est le JSON, que le profil propose en second bouton. Un inventaire peut peser 200 000 caractères : le
  * reproduire en entier faisait générer le PDF en 11 minutes, le résumé le fait en quelques centièmes de seconde.
  *
@@ -38,6 +39,17 @@ class AccountExportPdf
         'mandates' => 'character',
         'customs' => 'character',
         'customs_activity' => 'character',
+    ];
+
+    /**
+     * Sections rattachées à un personnage et imprimées EN DÉTAIL, une ligne par élément, seulement pour un personnage qui en a :
+     * section => clé de l'élément qui nomme le personnage. Seule exception au résumé (décision de Greg du 21/12/2026) : les
+     * compétitions du Carrousel, avec leur nom, leur adresse, leur lieu, leurs dates et leur état. Le décor, texte libre de
+     * 2 000 caractères, reste dans la copie complète. Sans compétition, pas de ligne : elle annoncerait dans chaque PDF une
+     * activité que le site ne montre pas encore.
+     */
+    public const DETAILED_WHEN_PRESENT = [
+        'carrousel_competitions' => 'character',
     ];
 
     /** Section du JSON résumée par « enregistré le … » ou « non enregistré », par personnage (clé `character`, texte `last_inventory`). */
@@ -138,7 +150,7 @@ class AccountExportPdf
                 continue;
             }
 
-            $by = $name === self::INVENTORY ? 'character' : (self::COUNTED[$name] ?? null);
+            $by = $name === self::INVENTORY ? 'character' : (self::COUNTED[$name] ?? self::DETAILED_WHEN_PRESENT[$name] ?? null);
             if ($by === null) {
                 $missing[] = (string) $name;
 
@@ -217,12 +229,43 @@ class AccountExportPdf
                 $count = count(array_filter((array) ($data[$section] ?? []), fn ($element) => ($element[$by] ?? null) === $pseudo));
                 $rows[] = ['label' => trans('export.counters.'.$section, [], $locale), 'lines' => [(string) $count]];
             }
+            foreach (self::DETAILED_WHEN_PRESENT as $section => $by) {
+                $own = array_values(array_filter((array) ($data[$section] ?? []), fn ($element) => ($element[$by] ?? null) === $pseudo));
+                if ($own !== []) {
+                    $rows[] = ['label' => trans('export.counters.'.$section, [], $locale), 'lines' => array_map(fn ($element) => $this->competitionLine((array) $element, $locale), $own)];
+                }
+            }
             $rows[] = ['label' => trans('export.counters.'.self::INVENTORY, [], $locale), 'lines' => [$this->inventoryLine($data, $pseudo, $locale)]];
 
             $items[] = ['title' => $pseudo === null ? null : (string) $pseudo, 'rows' => $rows];
         }
 
         return $items;
+    }
+
+    /**
+     * Une compétition du Carrousel en une ligne : nom, adresse, lieu, date d'ouverture et, close, date de clôture. Jamais le décor.
+     *
+     * @param  array<string, mixed>  $competition  un élément de la section `carrousel_competitions` du JSON
+     */
+    private function competitionLine(array $competition, string $locale): string
+    {
+        $place = [];
+        foreach (['city', 'province', 'kingdom'] as $level) {
+            $value = $competition['place'][$level] ?? null;
+            if ($value !== null && $value !== '') {
+                $place[] = $this->format($level, $value, $locale);
+            }
+        }
+        $closed = $competition['closed_at'] ?? null;
+
+        return trans($closed === null ? 'export.competition_open' : 'export.competition_closed', [
+            'name' => (string) ($competition['name'] ?? ''),
+            'slug' => (string) ($competition['slug'] ?? ''),
+            'place' => implode(', ', $place),
+            'created' => $this->format('created_at', $competition['created_at'] ?? '', $locale),
+            'closed' => $this->format('closed_at', $closed ?? '', $locale),
+        ], $locale);
     }
 
     /**

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\AnimCarrouselCompetition;
 use App\Models\CharacterInventoryReserve;
 use App\Models\CharacterInventorySettings;
 use App\Models\CustomsReport;
@@ -84,6 +85,11 @@ function completeExportAccount(): array
     CharacterInventoryReserve::create([
         'character_id' => $mayorChar->id,
         'payload' => ['name' => 'Reserve_secrete_unique', 'items' => [['name' => 'Pain_reserve_unique', 'quantity' => 12]]],
+    ]);
+
+    AnimCarrouselCompetition::create([
+        'slug' => 'tournoi-temoin', 'name' => 'Tournoi_temoin_unique', 'character_id' => $mayorChar->id, 'kingdom_id' => $map['provinceA']->kingdom_id,
+        'province_id' => $map['provinceA']->id, 'city_id' => $map['cityA']->id, 'setting' => 'Decor_secret_unique', 'status' => 'open',
     ]);
 
     $user = $user->fresh();
@@ -209,6 +215,42 @@ test('les compteurs de chaque personnage sont le nombre d\'éléments du JSON, d
         ->and($fr('Berthe')['Postes déclarés et demandes de poste'])->toBe(['1'])
         ->and($fr('Berthe')['Demandes de douanier'])->toBe(['1'])
         ->and($fr('Berthe')['Activité de douane (entrées et bilans)'])->toBe(['2']);
+});
+
+test('les compétitions du Carrousel sont détaillées, une ligne chacune, pour le personnage qui en a ; la ligne manque pour celui qui n\'en a pas', function () {
+    [, $data] = completeExportAccount();
+    $docs = app(AccountExportPdf::class)->documents($data);
+
+    expect($data['carrousel_competitions'])->toHaveCount(1)
+        ->and($data['carrousel_competitions'][0])->toMatchArray([
+            'character' => 'Aldegonde', 'name' => 'Tournoi_temoin_unique', 'slug' => 'tournoi-temoin', 'setting' => 'Decor_secret_unique', 'status' => 'open', 'closed_at' => null,
+            'place' => ['city' => 'Arras', 'province' => 'Artois', 'kingdom' => 'Royaume'],
+        ])
+        ->and(characterLines($docs['fr'], 'Berthe'))->not->toHaveKey('Compétitions du Carrousel')
+        ->and(characterLines($docs['en'], 'Berthe'))->not->toHaveKey('Carousel competitions');
+
+    // Une ligne par compétition : nom, adresse, lieu, date d'ouverture (décision de Greg du 21/12/2026).
+    $fr = characterLines($docs['fr'], 'Aldegonde')['Compétitions du Carrousel'];
+    $en = characterLines($docs['en'], 'Aldegonde')['Carousel competitions'];
+    expect($fr)->toHaveCount(1)->and($en)->toHaveCount(1)
+        ->and($fr[0])->toStartWith('Tournoi_temoin_unique (adresse : tournoi-temoin) — Arras, Artois, Royaume — ouverte le ')
+        ->and($fr[0])->not->toContain('close le')
+        ->and($en[0])->toStartWith('Tournoi_temoin_unique (address: tournoi-temoin) — Arras, Artois, Royaume — opened on ');
+
+    // Le décor, texte libre, reste dans la copie complète.
+    expect(renderExportPdfHtml($data))->toContain('Tournoi_temoin_unique')->not->toContain('Decor_secret_unique');
+});
+
+test('une compétition close du Carrousel porte sa date de clôture dans le PDF, dans chaque langue', function () {
+    [, $data] = completeExportAccount();
+    $data['carrousel_competitions'][0]['created_at'] = '2026-12-01T10:00:00Z';
+    $data['carrousel_competitions'][0]['closed_at'] = '2026-12-20T10:00:00Z';
+    $docs = app(AccountExportPdf::class)->documents($data);
+
+    expect(characterLines($docs['fr'], 'Aldegonde')['Compétitions du Carrousel'])
+        ->toBe(['Tournoi_temoin_unique (adresse : tournoi-temoin) — Arras, Artois, Royaume — ouverte le 01/12/2026, close le 20/12/2026'])
+        ->and(characterLines($docs['en'], 'Aldegonde')['Carousel competitions'])
+        ->toBe(['Tournoi_temoin_unique (address: tournoi-temoin) — Arras, Artois, Royaume — opened on 1 December 2026, closed on 20 December 2026']);
 });
 
 test('l\'inventaire se lit « enregistré le … » ou « non enregistré », dans chaque langue', function () {
