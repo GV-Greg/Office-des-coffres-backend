@@ -40,6 +40,10 @@ $exportDecisions = [
     // dédiée sera ajoutée à AccountExport lors du lot export animation.
     'anim_decode_activities' => 'excluded',
 
+    // C — compétitions du Carrousel : ce que l'organisateur a saisi (nom, lieu, décor, dates, état). Section « carrousel_competitions »
+    // de AccountExport.
+    'anim_carrousel_competitions' => 'exported',
+
     // C — relevé communautaire de la province. character_id -> NULL à la suppression.
     // Non exporté : données communautaires, pas propriété exclusive de l'auteur.
     'mine_reports' => 'excluded',

@@ -33,11 +33,15 @@ return [
         'mandates' => 'Postes déclarés et demandes de poste',
         'customs' => 'Demandes de douanier',
         'customs_activity' => 'Activité de douane (entrées et bilans)',
+        'carrousel_competitions' => 'Compétitions du Carrousel',
         'inventory' => 'Inventaire',
     ],
     'inventory_saved' => 'enregistré le :date',
     'inventory_saved_undated' => 'enregistré',
     'inventory_none' => 'non enregistré',
+    // Une compétition du Carrousel, en une ligne (seule section détaillée du PDF) : nom, adresse, lieu, dates. Jamais le décor.
+    'competition_open' => ':name (adresse : :slug) — :place — ouverte le :created',
+    'competition_closed' => ':name (adresse : :slug) — :place — ouverte le :created, close le :closed',
 
     'fields' => [
         'account.email' => 'Email',

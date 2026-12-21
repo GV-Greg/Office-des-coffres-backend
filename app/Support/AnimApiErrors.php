@@ -22,6 +22,8 @@ class AnimApiErrors
             'api/v1/decode-activities/*',
             'api/v1/characters/*/rewards-grids',
             'api/v1/rewards-grids/*',
+            'api/v1/characters/*/carrousel-competitions',
+            'api/v1/carrousel-competitions/*',
         );
     }
 

@@ -45,6 +45,13 @@ return [
         'reset_invalid' => "Ce lien n'est plus valable : demandez-en un nouveau.",
         'reset_unavailable' => 'Aucun lien ne peut être émis pour cette activité (créée avec un compte, ou close).',
         'email_confirm_invalid' => "Cette adresse ne peut pas être confirmée : le lien est périmé ou l'activité n'existe plus.",
+        // Le Carrousel : la compétition (toujours avec un compte).
+        'competition_not_found' => "Cette compétition n'existe pas.",
+        'competition_not_owner' => 'Seul le personnage qui a créé cette compétition peut la gérer.',
+        'competition_closed' => 'Cette compétition est close : rouvrez-la pour la modifier.',
+        'competition_not_closed' => "Cette compétition n'est pas close.",
+        'competition_place_required' => 'Choisissez le lieu de la compétition : au moins un royaume.',
+        'competition_place_mismatch' => 'Le lieu choisi ne se tient pas : la ville doit être dans la province, et la province dans le royaume.',
     ],
 
     'status' => [
@@ -57,9 +64,14 @@ return [
         'filled' => 'Remplie',
         'drawed' => 'Tirée',
         'confirmed' => 'Tirée',
+        // Le Carrousel.
+        'open' => 'Ouverte',
     ],
 
     'types' => [
+        'carrousel' => [
+            'name' => 'Carrousel',
+        ],
         'rewards' => [
             'name' => 'Grille des lots',
         ],
@@ -106,8 +118,7 @@ return [
         'title' => 'Animation',
         'nav' => 'Animation',
         'types_title' => "Types d'activité",
-        'types_help' => "Un type désactivé n'apparaît plus dans le module des joueurs ; les activités déjà créées restent lisibles.",
-        'recent_title' => 'Activités récentes',
+        'types_help' => "Un type désactivé n'apparaît plus dans le module des joueurs ; les activités déjà créées restent lisibles. Une ligne en retrait dépend du type placé au-dessus d'elle : active sous un type désactivé, elle ne montre rien.",        'recent_title' => 'Activités récentes',
         'recent_help' => "Surveillance, et recours pour les activités SANS COMPTE (clore, retirer, émettre un lien de réinitialisation). Les activités créées avec un compte appartiennent à leur organisateur : elles ne se gèrent pas d'ici.",
         'recent_empty' => 'Aucune activité pour le moment.',
         'type' => 'Type',

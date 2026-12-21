@@ -9,6 +9,23 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-21] — Le Carrousel : la compétition (interrupteur éteint)
+
+### Added
+- **Compétition du Carrousel** (`anim_carrousel_competitions`, `CarrouselCompetitions`) : un personnage crée une compétition (nom, adresse, lieu, décor), la retrouve, la modifie, la clôt, la rouvre et la supprime. Toujours avec un compte ; plusieurs compétitions ouvertes à la fois. Aucune épreuve à ce lot.
+- **API** : `GET anim/carrousel-competitions/{slug}` (page partagée, sans compte, dès la création) ; avec un compte, `GET anim/carrousel-slug`, `GET` et `POST characters/{id}/carrousel-competitions`, `PATCH` et `DELETE carrousel-competitions/{id}`, `POST …/close`, `POST …/reopen`. Messages de refus en français et en anglais.
+- **Interrupteur à deux niveaux** : `anim_activity_types.parent_id` ; le type `carrousel` est semé **inactif**. À `/anim`, une ligne dépendante se lit en retrait sous son entrée de menu.
+- **Vie des données** : à la suppression d'un compte ou d'un personnage, ses compétitions ouvertes sont closes, puis le lien est vidé (elles restent en ligne, sans nom d'organisateur). `anim:close-inactive` les clôt après 30 jours sans action ; `anim:purge-closed` retire celles qui n'ont plus de personnage rattaché, 10 ans après leur clôture.
+- **Administration** : une ligne par compétition à `/anim` (nom, organisateur, date, état), sans geste ; création et clôture dans l'« Activité récente ».
+- **Export du compte** : section `carrousel_competitions` du JSON (nom, adresse, lieu, décor, dates, état) ; au PDF, une ligne par compétition (nom, adresse, lieu, dates, jamais le décor) pour le personnage qui en a : seule section détaillée du résumé (`AccountExportPdf::DETAILED_WHEN_PRESENT`).
+
+### Changed
+- `GET anim/activity-types` ne rend que les entrées de menu (lignes sans `parent_id`). Garde de déploiement : tant que la colonne n'existe pas (code arrivé avant `migrate`), la liste se lit sans ce filtre et le menu d'Animation ne tombe pas ; à retirer au lot suivant.
+- `AnimKinds` dit pour chaque genre s'il a un mode sans compte et ce que la purge peut y prendre (`purgeable()`) ; rien ne change pour Décode le code ni pour la Grille des lots (5 ans, activités sans compte seulement).
+
+### Déploiement
+- 🔴 En SSH, une fois le déploiement terminé : `php artisan migrate --force`, puis `php artisan route:cache`, puis `bash scripts/probe-routes.sh --tout`. Ni configuration, ni paquet. Le Carrousel reste éteint : ne pas l'activer à `/anim`.
+
 ## [2026-12-21] — Mise à jour de sécurité : phpseclib 4.0.5
 
 ### Security

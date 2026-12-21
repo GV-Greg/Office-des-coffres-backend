@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AnimCarrouselCompetition;
 use App\Models\Character;
 use App\Models\CharacterInventoryReserve;
 use App\Models\CharacterInventorySettings;
@@ -50,6 +51,7 @@ class AccountExport
             'inventory_reserves' => $this->inventoryReservesSection($user),
             'customs_activity' => $this->customsActivitySection($user),
             'customs'      => $this->customsSection($user),
+            'carrousel_competitions' => $this->carrouselCompetitionsSection($user),
             'not_included' => $this->notIncludedSection(),
         ];
     }
@@ -279,6 +281,39 @@ class AccountExport
         ]);
 
         return $entries->concat($reports)->sortBy('at')->values()->all();
+    }
+
+    /**
+     * Les compétitions du Carrousel que ses personnages organisent : nom, adresse, lieu (en noms), décor, dates, état. Ce que le joueur a
+     * lui-même saisi (art. 20) ; l'adresse lui permet de retrouver la page partagée de chacune.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function carrouselCompetitionsSection(User $user): array
+    {
+        $pseudos = $user->characters->pluck('pseudo', 'id');
+
+        return AnimCarrouselCompetition::query()
+            ->whereIn('character_id', $pseudos->keys())
+            ->with('kingdom', 'province', 'city')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (AnimCarrouselCompetition $row) => [
+                'character'  => $pseudos[$row->character_id],
+                'name'       => $row->name,
+                'slug'       => $row->slug,
+                'place'      => [
+                    'city'     => $row->city?->city_name,
+                    'province' => $row->province?->province_name,
+                    'kingdom'  => $row->kingdom?->kingdom_name,
+                ],
+                'setting'    => $row->setting,
+                'status'     => $row->status,
+                'created_at' => $this->instant($row->created_at),
+                'closed_at'  => $this->instant($row->closed_at),
+            ])
+            ->values()
+            ->all();
     }
 
     /**

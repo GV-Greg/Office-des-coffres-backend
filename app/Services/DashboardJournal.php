@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AnimCarrouselCompetition;
 use App\Models\AnimDecodeActivity;
 use App\Models\AnimRewardsGrid;
 use App\Models\Character;
@@ -114,6 +115,8 @@ class DashboardJournal
         'province_security_settings' => ['id', 'province_id', 'updated_by_character_id', 'updated_at'],
         'anim_decode_activities' => ['id', 'name', 'character_id', 'is_anonymous', 'organizer_name', 'created_at', 'launched_at', 'closed_at'],
         'anim_rewards_grids' => ['id', 'name', 'character_id', 'is_anonymous', 'organizer_name', 'created_at', 'drawn_at', 'closed_at'],
+        // Le Carrousel : le nom de la compétition, son organisateur, ses deux dates. Jamais l'adresse, le lieu ni le décor.
+        'anim_carrousel_competitions' => ['id', 'name', 'character_id', 'created_at', 'closed_at'],
     ];
 
     /**
@@ -148,7 +151,10 @@ class DashboardJournal
             'mineReports', 'minePrices', 'minePriceChanges', 'stockSnapshots', 'cityInventorySaves',
             'births', 'withdrawnBirths', 'feedPrices', 'feedPriceChanges', 'financeReports',
         ],
-        self::ANIMATION => ['decodeCreated', 'decodeLaunched', 'decodeClosed', 'gridsCreated', 'gridsDrawn', 'gridsClosed'],
+        self::ANIMATION => [
+            'decodeCreated', 'decodeLaunched', 'decodeClosed', 'gridsCreated', 'gridsDrawn', 'gridsClosed',
+            'competitionsCreated', 'competitionsClosed',
+        ],
         self::SECURITY => ['customsReports', 'watchlistAdditions', 'customsOfficers', 'securitySettings'],
     ];
 
@@ -598,6 +604,18 @@ class DashboardJournal
     {
         $this->activityEvents($domain, AnimRewardsGrid::class, 'closed_at', 'grids_closed', 'checkered-flag',
             fn (Model $grid) => $grid->getAttribute('drawn_at') !== null ? 'dashboard.event_grid_closed' : 'dashboard.event_grid_closed_undrawn');
+    }
+
+    /** Le Carrousel : création d'une compétition. Toujours avec un compte ; l'organisateur supprimé depuis se lit « personnage supprimé ». */
+    private function competitionsCreated(string $domain): void
+    {
+        $this->activityEvents($domain, AnimCarrouselCompetition::class, 'created_at', 'competitions_created', 'trophy', 'dashboard.event_competition_created');
+    }
+
+    /** Clôture d'une compétition (une réouverture efface `closed_at`, donc aussi cette ligne : limite connue). */
+    private function competitionsClosed(string $domain): void
+    {
+        $this->activityEvents($domain, AnimCarrouselCompetition::class, 'closed_at', 'competitions_closed', 'trophy', 'dashboard.event_competition_closed');
     }
 
     /**

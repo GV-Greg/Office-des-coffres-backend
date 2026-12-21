@@ -17,7 +17,7 @@ use Illuminate\Database\Seeder;
 class AnimActivityTypeSeeder extends Seeder
 {
     /** clé du type => actif à sa création. */
-    public const TYPES = ['decode' => true, 'rewards' => false];
+    public const TYPES = ['decode' => true, 'rewards' => false, 'carrousel' => false];
 
     public function run(): void
     {

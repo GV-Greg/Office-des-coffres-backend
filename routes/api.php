@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AdminCharacterController;
+use App\Http\Controllers\Api\Anim\CarrouselCompetitionController;
 use App\Http\Controllers\Api\Anim\DecodeActivityController;
 use App\Http\Controllers\Api\Anim\DecodeAnonymousController;
 use App\Http\Controllers\Api\Anim\RewardsAnonymousController;
@@ -149,6 +150,11 @@ Route::prefix('v1')->group(function () {
     Route::get('anim/rewards-grids/{slug}', [RewardsGridController::class, 'show'])
         ->where('slug', '[a-z-]{1,60}');
 
+    // Le Carrousel — page partagée d'une compétition, par son adresse, sans compte. Aucun mode sans compte pour organiser.
+    // ⚠️ Routes ajoutées : route:cache en prod.
+    Route::get('anim/carrousel-competitions/{slug}', [CarrouselCompetitionController::class, 'show'])
+        ->where('slug', '[a-z-]{1,60}');
+
     Route::middleware('auth:api')->group(function () {
         Route::get('characters', [CharacterController::class, 'index']);
         Route::post('characters', [CharacterController::class, 'store']);
@@ -283,6 +289,22 @@ Route::prefix('v1')->group(function () {
             Route::post('reopen', [RewardsGridController::class, 'reopen']);
             Route::post('close', [RewardsGridController::class, 'close']);
             Route::delete('', [RewardsGridController::class, 'destroy']);
+        });
+
+        // Animation — le Carrousel : les compétitions du Tenant. Autorisation par PROPRIÉTÉ (CarrouselCompetitions).
+        // ⚠️ Routes ajoutées : route:cache en prod.
+        Route::get('anim/carrousel-slug', [CarrouselCompetitionController::class, 'slug'])->middleware('throttle:anim-slug');
+        Route::get('characters/{character}/carrousel-competitions', [CarrouselCompetitionController::class, 'index'])
+            ->where('character', '[0-9]+');
+        Route::middleware('throttle:6,1')->group(function () {
+            Route::post('characters/{character}/carrousel-competitions', [CarrouselCompetitionController::class, 'store'])
+                ->where('character', '[0-9]+');
+        });
+        Route::prefix('carrousel-competitions/{competition}')->where(['competition' => '[0-9]+'])->group(function () {
+            Route::patch('', [CarrouselCompetitionController::class, 'update']);
+            Route::post('close', [CarrouselCompetitionController::class, 'close']);
+            Route::post('reopen', [CarrouselCompetitionController::class, 'reopen']);
+            Route::delete('', [CarrouselCompetitionController::class, 'destroy']);
         });
         Route::middleware('throttle:6,1')->group(function () {
             Route::post('characters/{character}/mandates', [MandateController::class, 'store']);

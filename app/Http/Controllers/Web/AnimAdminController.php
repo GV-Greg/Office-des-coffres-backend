@@ -28,10 +28,16 @@ class AnimAdminController extends Controller
     /** Activités affichées dans la vue de surveillance (tous types confondus). */
     private const RECENT = 50;
 
+    /** Ce que la surveillance lit d'une activité tenue avec un compte seulement (le Carrousel) : jamais le contenu. */
+    private const WATCHED = ['id', 'name', 'character_id', 'status', 'created_at', 'closed_at'];
+
     public function index(): View
     {
+        // Un genre avec compte seulement (le Carrousel) n'est montré que par son nom, son organisateur, ses dates et son état : ni lieu, ni
+        // type. Liste FERMÉE de colonnes, comme le journal : l'adresse, le lieu et le décor ne sont même pas lus.
         $activities = collect(AnimKinds::all())
-            ->flatMap(fn (array $kind) => $kind['model']::with(['character', 'type', 'kingdom', 'province', 'city'])
+            ->flatMap(fn (array $kind) => $kind['model']::with($kind['anonymous'] ? ['character', 'type', 'kingdom', 'province', 'city'] : ['character:id,pseudo'])
+                ->when(! $kind['anonymous'], fn ($query) => $query->select(self::WATCHED))
                 ->latest('id')
                 ->limit(self::RECENT)
                 ->get()
@@ -40,8 +46,14 @@ class AnimAdminController extends Controller
             ->take(self::RECENT)
             ->values();
 
+        // Les entrées de menu dans l'ordre, chacune suivie des lignes qui dépendent d'elle (montrées en retrait).
+        $all = AnimActivityType::orderBy('id')->get();
+        $types = $all->whereNull('parent_id')
+            ->flatMap(fn (AnimActivityType $entry) => [$entry, ...$all->where('parent_id', $entry->id)])
+            ->values();
+
         return view('anim.index', [
-            'types' => AnimActivityType::orderBy('id')->get(),
+            'types' => $types,
             'activities' => $activities,
         ]);
     }
@@ -119,13 +131,14 @@ class AnimAdminController extends Controller
     }
 
     /**
-     * Le type (404 s'il est inconnu) et l'activité (404 si elle n'existe pas).
+     * Le type (404 s'il est inconnu, ou s'il n'a pas de mode sans compte : le Carrousel n'a aucun geste ici) et l'activité (404 si elle
+     * n'existe pas).
      *
      * @return array{0: array<string, mixed>, 1: AnimDecodeActivity|AnimRewardsGrid}
      */
     private function resolve(string $kind, int $id): array
     {
-        $entry = AnimKinds::find($kind) ?? abort(404);
+        $entry = collect(AnimKinds::anonymous())->firstWhere('key', $kind) ?? abort(404);
 
         return [$entry, $entry['model']::findOrFail($id)];
     }

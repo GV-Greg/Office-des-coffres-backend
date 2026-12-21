@@ -65,6 +65,12 @@ $declaredTables = [
     // Tenu par Anim/RewardsGridWorkflowTest.
     'anim_rewards_grids' => 'A',
 
+    // C — compétition du Carrousel (21/12/2026, décision 9 du moteur, Greg) : elle SURVIT à la suppression du personnage ou du compte de son
+    // organisateur, close et sans lien. `AccountDeletion` la clôt d'abord, puis `character_id` passe à NULL par la base (nullOnDelete). Le nom
+    // de l'organisateur n'est jamais recopié. Sans personnage rattaché, elle est purgée 10 ans après sa clôture (`anim:purge-closed`).
+    // Tenu par Anim/CarrouselCompetitionTest.
+    'anim_carrousel_competitions' => 'C',
+
     // A — réglages d'inventaire du PERSONNAGE (11/11/2026, Greg : « c'est l'inventaire du personnage ») et son dernier
     // inventaire collé, chiffré : produit au titre de soi-même (§5ter), il disparaît avec le personnage ou le compte (cascade).
     // Tenu par Inventory/InventorySettingsTest.

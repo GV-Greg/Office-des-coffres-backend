@@ -43,8 +43,9 @@
                         </thead>
                         <tbody>
                             @foreach($types as $type)
-                                <tr class="border-b border-gray-100 dark:border-gray-600">
-                                    <td class="py-2">{{ __('anim.types.'.$type->key.'.name') }}</td>
+                                {{-- Une ligne qui dépend d'une entrée de menu (type d'épreuve du Carrousel) est montrée en retrait sous elle. --}}
+                                <tr class="border-b border-gray-100 dark:border-gray-600" @if($type->parent_id) data-testid="type-child" @endif>
+                                    <td class="py-2 {{ $type->parent_id ? 'pl-8' : '' }}">@if($type->parent_id)<span aria-hidden="true">↳ </span>@endif{{ __('anim.types.'.$type->key.'.name') }}</td>
                                     <td class="py-2"><code>{{ $type->key }}</code></td>
                                     <td class="py-2">{{ $type->is_active ? __('anim.admin.active') : __('anim.admin.inactive') }}</td>
                                     <td class="py-2 text-right">
@@ -89,6 +90,27 @@
                             </thead>
                             <tbody>
                                 @foreach($activities as $activity)
+                                    {{-- Le Carrousel, avec compte seulement : nom, organisateur, dates, état. Jamais l'adresse, le lieu ni le contenu, et aucun geste. --}}
+                                    @if($activity->anim_kind === 'carrousel')
+                                        <tr class="border-b border-gray-100 dark:border-gray-600 align-top" data-testid="competition-row">
+                                            <td class="py-2" data-testid="activity-type">{{ __('anim.types.carrousel.name') }}</td>
+                                            <td class="py-2">{{ $activity->name }}</td>
+                                            <td class="py-2">{{ __('anim.admin.mode_private') }}</td>
+                                            <td class="py-2">{{ $activity->character?->pseudo ?? __('anim.admin.organizer_deleted') }}</td>
+                                            <td class="py-2 hidden md:table-cell">—</td>
+                                            <td class="py-2 hidden md:table-cell">—</td>
+                                            <td class="py-2">{{ $activity->created_at->setTimezone(config('mandates.timezone'))->format('d/m/Y H:i') }}</td>
+                                            <td class="py-2">
+                                                {{ __('anim.status.'.$activity->status) }}
+                                                @if($activity->closed_at)
+                                                    <br><span class="text-xs">{{ $activity->closed_at->setTimezone(config('mandates.timezone'))->format('d/m/Y H:i') }}</span>
+                                                @endif
+                                            </td>
+                                            <td class="py-2 hidden md:table-cell">—</td>
+                                            <td class="py-2"></td>
+                                        </tr>
+                                        @continue
+                                    @endif
                                     <tr class="border-b border-gray-100 dark:border-gray-600 align-top">
                                         <td class="py-2" data-testid="activity-type">{{ __('anim.types.'.$activity->anim_kind.'.name') }}</td>
                                         <td class="py-2">{{ $activity->name }}<br><code class="text-xs">{{ $activity->slug }}</code></td>

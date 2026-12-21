@@ -27,11 +27,14 @@ return [
         'mandates' => 'Declared offices and office requests',
         'customs' => 'Customs officer requests',
         'customs_activity' => 'Customs activity (entries and reports)',
+        'carrousel_competitions' => 'Carousel competitions',
         'inventory' => 'Inventory',
     ],
     'inventory_saved' => 'saved on :date',
     'inventory_saved_undated' => 'saved',
     'inventory_none' => 'not saved',
+    'competition_open' => ':name (address: :slug) — :place — opened on :created',
+    'competition_closed' => ':name (address: :slug) — :place — opened on :created, closed on :closed',
 
     'fields' => [
         'account.email' => 'Email',
