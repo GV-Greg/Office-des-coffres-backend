@@ -45,7 +45,11 @@
                             @foreach($types as $type)
                                 {{-- Une ligne qui dépend d'une entrée de menu (type d'épreuve du Carrousel) est montrée en retrait sous elle. --}}
                                 <tr class="border-b border-gray-100 dark:border-gray-600" @if($type->parent_id) data-testid="type-child" @endif>
-                                    <td class="py-2 {{ $type->parent_id ? 'pl-8' : '' }}">@if($type->parent_id)<span aria-hidden="true">↳ </span>@endif{{ __('anim.types.'.$type->key.'.name') }}</td>
+                                    <td class="py-2 {{ $type->parent_id ? 'pl-8' : '' }}">@if($type->parent_id)<span aria-hidden="true">↳ </span>@endif{{ __('anim.types.'.$type->key.'.name') }}
+                                        @if($type->parent_id && ! $types->firstWhere('id', $type->parent_id)?->is_active)
+                                            <span class="block text-xs italic" data-testid="type-no-effect">{{ __('anim.admin.no_effect', ['type' => __('anim.types.'.$types->firstWhere('id', $type->parent_id)->key.'.name')]) }}</span>
+                                        @endif
+                                    </td>
                                     <td class="py-2"><code>{{ $type->key }}</code></td>
                                     <td class="py-2">{{ $type->is_active ? __('anim.admin.active') : __('anim.admin.inactive') }}</td>
                                     <td class="py-2 text-right">

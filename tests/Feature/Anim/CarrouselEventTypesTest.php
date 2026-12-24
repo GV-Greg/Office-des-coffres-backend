@@ -125,6 +125,16 @@ test('à /anim, l\'administrateur active puis désactive chaque type d\'épreuve
         ->and(readEventTypes($this)['types'])->toBe([]);
 })->with(EVENT_TYPE_KEYS);
 
+test('à /anim, « sans effet » est écrit à côté de chaque type tant que le Carrousel est inactif, et plus ensuite', function () {
+    $admin = mandateAdmin();
+
+    $off = $this->actingAs($admin)->get('/anim')->assertOk()->assertSee('Sans effet tant que le Carrousel est inactif.')->getContent();
+    expect(substr_count($off, 'data-testid="type-no-effect"'))->toBe(count(EVENT_TYPE_KEYS));
+
+    activateCarrouselType();
+    $this->actingAs($admin)->get('/anim')->assertOk()->assertDontSee('data-testid="type-no-effect"', false);
+});
+
 test('un compte sans le rôle administrateur ne peut pas activer un type d\'épreuve', function () {
     $type = eventType('duel');
 

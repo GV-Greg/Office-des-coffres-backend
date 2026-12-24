@@ -140,6 +140,7 @@ return [
         'inactive' => 'Inactif',
         'activate' => 'Activer',
         'deactivate' => 'Désactiver',
+        'no_effect' => 'Sans effet tant que le :type est inactif.',
         'toggled' => 'Type « :type » : :state.',
         'activity' => 'Activité',
         'organizer' => 'Organisateur',

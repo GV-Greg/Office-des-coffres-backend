@@ -67,6 +67,7 @@ return [
             'admin.mode_anonymous',
             'admin.mode_private',
             'admin.nav',
+            'admin.no_effect',
             'admin.not_anonymous',
             'admin.organizer',
             'admin.organizer_deleted',

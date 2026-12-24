@@ -12,7 +12,7 @@ n'en retient que le résumé daté.
 ## [2026-12-24] — Le Carrousel : les quatre types d'épreuve (éteints)
 
 ### Added
-- **Types d'épreuve** course, duel, prouesse et mêlée dans `anim_activity_types`, rattachés à `carrousel`, semés **inactifs** ; chacun s'active à `/anim`.
+- **Types d'épreuve** course, duel, prouesse et mêlée dans `anim_activity_types`, rattachés à `carrousel`, semés **inactifs** ; chacun s'active à `/anim`, qui écrit « sans effet tant que le Carrousel est inactif » à côté tant qu'il l'est.
 - ⚠️ **Après le déploiement, en SSH** : `php artisan migrate --force`, puis `php artisan route:cache` (route neuve).
 - **API** : `GET anim/carrousel-event-types` (avec compte) : les types actifs, aucun si le Carrousel est éteint. Aucune épreuve n'est encore enregistrée.
 
