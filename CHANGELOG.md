@@ -9,6 +9,16 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2026-12-24] — Le Carrousel : les quatre types d'épreuve (éteints)
+
+### Added
+- **Types d'épreuve** course, duel, prouesse et mêlée dans `anim_activity_types`, rattachés à `carrousel`, semés **inactifs** ; chacun s'active à `/anim`.
+- ⚠️ **Après le déploiement, en SSH** : `php artisan migrate --force`, puis `php artisan route:cache` (route neuve).
+- **API** : `GET anim/carrousel-event-types` (avec compte) : les types actifs, aucun si le Carrousel est éteint. Aucune épreuve n'est encore enregistrée.
+
+### Changed
+- `GET anim/activity-types` : garde de déploiement sur `parent_id` retirée (la migration est passée partout).
+
 ## [2026-12-21] — Le Carrousel : la compétition (interrupteur éteint)
 
 ### Added

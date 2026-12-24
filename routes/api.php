@@ -294,6 +294,7 @@ Route::prefix('v1')->group(function () {
         // Animation — le Carrousel : les compétitions du Tenant. Autorisation par PROPRIÉTÉ (CarrouselCompetitions).
         // ⚠️ Routes ajoutées : route:cache en prod.
         Route::get('anim/carrousel-slug', [CarrouselCompetitionController::class, 'slug'])->middleware('throttle:anim-slug');
+        Route::get('anim/carrousel-event-types', [CarrouselCompetitionController::class, 'eventTypes']);
         Route::get('characters/{character}/carrousel-competitions', [CarrouselCompetitionController::class, 'index'])
             ->where('character', '[0-9]+');
         Route::middleware('throttle:6,1')->group(function () {

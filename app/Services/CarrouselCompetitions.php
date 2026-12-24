@@ -33,6 +33,18 @@ use Illuminate\Support\Carbon;
 class CarrouselCompetitions
 {
     /**
+     * Les types d'épreuve ouverts, dans l'ordre d'affichage. Carrousel éteint : aucun, même si un type est actif.
+     *
+     * @return list<string>
+     */
+    public function eventTypes(): array
+    {
+        $carrousel = AnimActivityType::where('key', 'carrousel')->where('is_active', true)->first();
+
+        return $carrousel ? array_values($carrousel->children()->where('is_active', true)->pluck('key')->all()) : [];
+    }
+
+    /**
      * Le personnage du compte qui possède cette compétition.
      *
      * @throws MandateRefusal 403
