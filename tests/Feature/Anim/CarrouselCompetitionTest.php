@@ -190,25 +190,25 @@ test('interrupteur éteint : la création est refusée ; une compétition déjà
 
 test('une ligne dépendante (type d\'épreuve) n\'est jamais une entrée de menu, même active', function () {
     $carrousel = AnimActivityType::where('key', 'carrousel')->firstOrFail();
-    AnimActivityType::create(['key' => 'course', 'is_active' => true, 'parent_id' => $carrousel->id]);
+    AnimActivityType::where('key', 'course')->update(['is_active' => true]);
 
     $types = $this->getJson('/api/v1/anim/activity-types')->assertOk()->json('types');
 
     expect($types)->toContain('carrousel')->not->toContain('course')
-        ->and($carrousel->children()->pluck('key')->all())->toBe(['course'])
+        ->and($carrousel->children()->pluck('key')->all())->toBe(['course', 'duel', 'prouesse', 'melee'])
         ->and(AnimActivityType::where('key', 'course')->firstOrFail()->parent->key)->toBe('carrousel');
 });
 
 test('l\'administration montre une ligne dépendante en retrait sous son entrée, avec le même bouton', function () {
     $carrousel = AnimActivityType::where('key', 'carrousel')->firstOrFail();
     $rewards = AnimActivityType::where('key', 'rewards')->firstOrFail();
-    $course = AnimActivityType::create(['key' => 'course', 'is_active' => false, 'parent_id' => $carrousel->id]);
+    $course = AnimActivityType::where('key', 'course')->firstOrFail();
     // Une entrée de menu créée APRÈS la ligne dépendante : elle ne doit pas se glisser entre le Carrousel et son type.
     AnimActivityType::create(['key' => 'plus-tard', 'is_active' => false]);
 
     $html = $this->actingAs(mandateAdmin())->get('/anim')->assertOk()->assertSee('Carrousel')->assertDontSee('Le Carrousel')->getContent();
 
-    expect(substr_count($html, 'data-testid="type-child"'))->toBe(1)
+    expect(substr_count($html, 'data-testid="type-child"'))->toBe(4)
         ->and(strpos($html, '<code>carrousel</code>'))->toBeLessThan(strpos($html, '<code>course</code>'))
         ->and(strpos($html, '<code>course</code>'))->toBeLessThan(strpos($html, '<code>plus-tard</code>'))
         ->and(strpos($html, '<code>rewards</code>'))->toBeLessThan(strpos($html, '<code>carrousel</code>'))

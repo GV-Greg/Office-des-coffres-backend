@@ -72,6 +72,18 @@ return [
         'carrousel' => [
             'name' => 'Carrousel',
         ],
+        'course' => [
+            'name' => 'Course',
+        ],
+        'duel' => [
+            'name' => 'Duel',
+        ],
+        'prouesse' => [
+            'name' => 'Prouesse',
+        ],
+        'melee' => [
+            'name' => 'Mêlée',
+        ],
         'rewards' => [
             'name' => 'Grille des lots',
         ],
@@ -128,6 +140,7 @@ return [
         'inactive' => 'Inactif',
         'activate' => 'Activer',
         'deactivate' => 'Désactiver',
+        'no_effect' => 'Sans effet tant que le :type est inactif.',
         'toggled' => 'Type « :type » : :state.',
         'activity' => 'Activité',
         'organizer' => 'Organisateur',

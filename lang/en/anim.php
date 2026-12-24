@@ -72,6 +72,18 @@ return [
         'carrousel' => [
             'name' => 'Carousel',
         ],
+        'course' => [
+            'name' => 'Race',
+        ],
+        'duel' => [
+            'name' => 'Duel',
+        ],
+        'prouesse' => [
+            'name' => 'Feat',
+        ],
+        'melee' => [
+            'name' => 'Melee',
+        ],
         'rewards' => [
             'name' => 'Prize Grid',
         ],

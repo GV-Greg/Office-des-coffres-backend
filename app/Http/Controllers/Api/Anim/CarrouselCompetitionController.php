@@ -46,6 +46,12 @@ class CarrouselCompetitionController extends Controller
         ]);
     }
 
+    /** Les types d'épreuve proposés dans « Ajouter une épreuve ». */
+    public function eventTypes(): JsonResponse
+    {
+        return response()->json(['success' => true, 'types' => $this->competitions->eventTypes()]);
+    }
+
     /** Page partagée par l'ADRESSE, lecture seule, sans compte : visible dès la création, ouverte ou close. */
     public function show(string $slug): JsonResponse
     {

@@ -14,7 +14,6 @@ use App\Services\DecodeWorkflow;
 use App\Support\AnimApiErrors;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * Décode le code — API du mode PRIVÉ (lié à un personnage, `auth:api`) et lecture publique des deux modes. Ne valide que
@@ -37,11 +36,7 @@ class DecodeActivityController extends Controller
      */
     public function types(): JsonResponse
     {
-        // Garde de déploiement (lot L1, décision de Greg du 21/12/2026) : en production, le code arrive avant `migrate`. Tant que
-        // `parent_id` n'existe pas, aucune ligne ne dépend d'une autre : la liste se lit sans ce filtre, et le menu ne tombe pas.
-        // À RETIRER au lot suivant du Carrousel, une fois la migration passée partout.
-        $types = AnimActivityType::where('is_active', true)
-            ->when(Schema::hasColumn('anim_activity_types', 'parent_id'), fn ($query) => $query->whereNull('parent_id'));
+        $types = AnimActivityType::where('is_active', true)->whereNull('parent_id');
 
         return response()->json([
             'success' => true,
