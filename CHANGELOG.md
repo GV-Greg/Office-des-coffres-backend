@@ -9,6 +9,16 @@ merge sur `main` déclenche un déploiement. L'historique détaillé (raisonneme
 décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du workspace ; ce fichier
 n'en retient que le résumé daté.
 
+## [2027-01-02] — Mise à jour de sécurité : douze paquets Composer
+
+### Security
+- Seul `composer.lock` change. Deux paquets portaient des avis de gravité haute, qui bloquaient l'audit des paquets depuis le 30/12/2026 : `egulias/email-validator` 4.0.4 → 4.0.7 (validation des adresses e-mail) et `masterminds/html5` 2.12.0 → 2.15.1.
+- Sept autres paquets portaient des avis de gravité moyenne ou basse : `league/commonmark` 2.10.7 → 2.13.3, `nesbot/carbon` 3.15.2 → 3.17.0, `vlucas/phpdotenv` 5.8.0 → 5.8.1, `lcobucci/jwt` 5.6.1 → 5.7.2, `nette/utils` 4.1.6 → 4.1.7, `symfony/error-handler` 8.1.10 → 8.2.3, `laravel/pint` 1.29.3 → 1.33.0 (outil de développement). Trois paquets Symfony suivent (`clock` 8.2.3, `translation` 8.1.16, `var-dumper` 8.1.16).
+- Après la mise à jour, l'audit Composer ne relève plus aucun avis.
+
+### Déploiement
+- 🔴 En SSH, une fois le déploiement terminé : `composer install --no-dev` (`vendor/` ne part jamais par FTP), puis `bash scripts/probe-routes.sh --tout`. Ni route, ni migration, ni configuration.
+
 ## [2026-12-24] — Le Carrousel : les quatre types d'épreuve (éteints)
 
 ### Added
